@@ -1,4 +1,4 @@
-import { useRef } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Board as BoardData, Cell, Tile } from "../engine";
 import { SuitIcon } from "./SuitIcon";
 import "./Board.css";
@@ -30,6 +30,38 @@ export function Board({
 }: Props) {
   const grid = useRef<HTMLDivElement>(null);
   const drag = useRef<{ cell: Cell; x: number; y: number } | null>(null);
+  const lastPos = useRef(new Map<string, DOMRect>());
+
+  // Tiles keep their id as they move, so after each board change we can
+  // slide every tile from where it was to where it is now (FLIP). Tiles
+  // with no previous position drop in from above the board.
+  useLayoutEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const reduce =
+      typeof matchMedia === "function" &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = el.getBoundingClientRect().top;
+    const next = new Map<string, DOMRect>();
+    for (const btn of el.querySelectorAll<HTMLElement>("[data-id]")) {
+      const now = btn.getBoundingClientRect();
+      next.set(btn.dataset.id!, now);
+      if (reduce || typeof btn.animate !== "function") continue;
+      const was = lastPos.current.get(btn.dataset.id!);
+      const dx = was ? was.left - now.left : 0;
+      const dy = was ? was.top - now.top : top - now.bottom;
+      if (dx === 0 && dy === 0) continue;
+      const cells = Math.abs(dy) / (now.height || 1);
+      btn.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+        {
+          duration: Math.min(140 + cells * 35, 380),
+          easing: was && dy === 0 ? "ease-out" : "cubic-bezier(.5,0,.6,1.25)",
+        },
+      );
+    }
+    lastPos.current = next;
+  }, [board]);
 
   const focusCell = (cell: Cell) => {
     grid.current
@@ -121,6 +153,7 @@ export function Board({
             ]
               .filter(Boolean)
               .join(" ")}
+            data-id={tile.id}
             data-row={cell.row}
             data-col={cell.col}
             tabIndex={
