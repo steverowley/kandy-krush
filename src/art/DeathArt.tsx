@@ -100,21 +100,36 @@ export function DeathArt() {
         fill="none"
       />
 
-      {/* Skull */}
+      {/* Skull: angular sockets, cheekbones, nasal cavity, two rows of teeth */}
       <path
-        d="M100 50C114 50 123 60 123 74 123 84 118 90 112 92V100Q112 103 109 103H91Q88 103 88 100V92C82 90 77 84 77 74 77 60 86 50 100 50Z"
+        d="M100 47C115 47 125 58 125 73 125 81 122 86 118 89L117 96 112 99V106H88V99L83 96 82 89C78 86 75 81 75 73 75 58 85 47 100 47Z"
         fill={PAPER}
         stroke={INK}
         stroke-width="1.5"
+        stroke-linejoin="round"
       />
-      <ellipse cx="91" cy="74" rx="6" ry="7" fill={INK} />
-      <ellipse cx="109" cy="74" rx="6" ry="7" fill={INK} />
-      <path d="M100 82L97 88H103Z" fill={INK} />
       <path
-        d="M89 96H111M93 92V100M97 92V101M101 92V101M105 92V100M83 80L86 83M117 80L114 83"
+        d="M83 72C85 67 92 66 96 69 97 74 94 79 89 79 85 79 82 76 83 72ZM117 72C115 67 108 66 104 69 103 74 106 79 111 79 115 79 118 76 117 72Z"
+        fill={INK}
+      />
+      <path
+        d="M100 81L96 89C98 90 99 89.5 100 88.5 101 89.5 102 90 104 89Z"
+        fill={INK}
+      />
+      <path
+        d="M88 96H112M88 101.5H112M92 93V99M96 92.5V105M100 92.5V105M104 92.5V105M108 93V99M92 101.5V105M108 101.5V105"
         stroke={INK}
-        stroke-width="1.1"
+        stroke-width="1"
         stroke-linecap="round"
+        fill="none"
+      />
+      {/* Temple hatching and a hairline crack */}
+      <path
+        d="M80 60L85 57M79 64L85 60.5M79 68L84.5 65M109 50L107 55 110 58 108 63"
+        stroke={INK}
+        stroke-width="0.8"
+        stroke-linecap="round"
+        fill="none"
       />
 
       {/* Scythe: outlined handle and blade */}

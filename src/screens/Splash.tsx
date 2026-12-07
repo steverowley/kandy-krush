@@ -1,4 +1,4 @@
-import { MoonRow } from "../components/Ornaments";
+import { Divider } from "../components/Ornaments";
 import { Sprig } from "../components/Sprig";
 import { TarotCard } from "../components/TarotCard";
 import { DeathArt } from "../art/DeathArt";
@@ -8,7 +8,7 @@ import "./Splash.css";
 export function Splash({ onBegin }: { onBegin: () => void }) {
   return (
     <main class="splash">
-      <MoonRow />
+      <Divider />
       <h1 class="splash__title">Arcana Cascada</h1>
       <p class="splash__tagline">A fortune-teller's match-three</p>
       <div class="splash__stage">

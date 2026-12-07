@@ -9,7 +9,7 @@ import {
   type GameState,
 } from "../game/engine";
 import { isMuted, setMuted, sound } from "../audio/sound";
-import { DripRow, MoonRow } from "../components/Ornaments";
+import { Divider } from "../components/Ornaments";
 import { Board } from "../game/view/Board";
 import "./FreeReading.css";
 
@@ -129,7 +129,7 @@ export function FreeReading({
   return (
     <main class="reading">
       <header class="reading__header">
-        <MoonRow />
+        <Divider />
         <p class="reading__eyebrow">I · Free Reading</p>
         <h1 class="reading__title">Arcana Cascada</h1>
       </header>
@@ -158,7 +158,7 @@ export function FreeReading({
         onSwap={(a, b) => void swap(a, b)}
       />
 
-      <DripRow />
+      <Divider />
 
       <div class="reading__actions">
         <button type="button" class="reading__button" onClick={restart}>

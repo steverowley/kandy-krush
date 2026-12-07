@@ -14,12 +14,8 @@
   text-align: center;
 }
 
-.ornament--moons {
-  width: min(64vw, 240px);
-}
-
-.ornament--drips {
-  width: 56px;
+.ornament--divider {
+  width: min(70vw, 260px);
 }
 
 .reading__eyebrow {

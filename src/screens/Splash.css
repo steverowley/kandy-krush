@@ -8,8 +8,8 @@
   overflow-x: clip;
 }
 
-.splash .ornament--moons {
-  width: min(64vw, 240px);
+.ornament--divider {
+  width: min(70vw, 260px);
 }
 
 .splash__title {
