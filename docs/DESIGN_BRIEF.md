@@ -57,6 +57,8 @@ Serious, graphic and a little ominous. Never cute, never cartoon.
 - **Shading:** large solid black masses (robes, smoke, chalices) against
   fine detail; diagonal hatching for hills and shadow; radiating rays for
   halos and suns.
+- **Proportions:** natural — full figures with small heads, never
+  mascot shapes or oversized heads.
 - **Figures:** realistic skulls (angular sockets, nasal cavity, two rows
   of teeth), robed figures, swords, crowns, hands — drawn straight, not
   goofy.
@@ -71,7 +73,8 @@ Serious, graphic and a little ominous. Never cute, never cartoon.
   told apart by weight, not hue: solid black cups, red pentacles,
   outlined swords, leafy wands.
 
-Reference: owner-supplied fine-line tarot cards (2 and Ace of Swords).
+Reference: owner-supplied fine-line tarot cards (2 and Ace of Swords) —
+the only reference; the earlier cute-ink moodboard is retired.
 All game art is original — inspired by the style, never copying
 specific pieces.
 
