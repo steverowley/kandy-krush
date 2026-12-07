@@ -1,6 +1,7 @@
 /** Decorative ink ornaments that frame screens. Purely visual. */
 
-const INK = "var(--ink)";
+// Ornaments take the surrounding text colour, so they work on any ground.
+const INK = "currentColor";
 
 /** A row of moon phases with a little crown in the middle. */
 export function MoonRow() {
