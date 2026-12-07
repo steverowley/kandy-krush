@@ -1,16 +1,19 @@
-# Design Brief — <game name>
+# Design Brief — Arcana Cascada
 
-Fill this in freely — rough notes and prose are fine. This document is the
-spec everything else gets built from, so opinions beat completeness.
+This document is the spec everything else gets built from. Unmarked lines
+are decisions; anything marked _(proposal)_ is open to change.
 
-> **Draft status.** The theme is decided: **occult / fortune-telling stays.**
-> Everything marked _(proposal)_ is a starting suggestion carried over from
-> v1 — edit, cut or replace it. Unmarked lines are decisions.
+## Why rebuild
+
+v1 wasn't abandoned because the design was wrong — the core idea stays. It's
+being rebuilt from clean foundations because the tools available to build it
+are now much better. Goal: **the same game, made properly** — tighter code,
+better feel, better art, fewer rough edges.
 
 ## The pitch
 
-_(proposal)_ A fortune-teller's match-three. Every move is a card turned;
-every cascade is the reading coming true.
+A fortune-teller's match-three roguelite. Every move is a card turned; every
+cascade is the reading coming true.
 
 ## The player fantasy
 
@@ -23,10 +26,24 @@ showmanship, not dread.
 
 ## Core loop
 
-_(proposal)_ Swap tiles to match three or more of a suit (cups, wands,
-swords, pentacles). Bigger matches create special tiles; chains of cascades
-multiply the score. The "one more go" pull comes from a reading that builds:
-each round draws a fortune card that bends the rules.
+**Match-three + roguelite, in the spirit of deck-building score-chasers.**
+
+1. **Match.** Swap tiles to match three or more of a suit (cups, wands,
+   swords, pentacles). Match-4 plants a special tile; match-5+ plants a wild.
+   Cascades chain.
+2. **Score as Chips × Mult.** Cleared tiles earn chips; match size and
+   cascade depth build the multiplier. The big number reveal at the end of
+   each move is the payoff moment.
+3. **Beat the chamber.** Each chamber has a score target and a move budget.
+   Some are bosses with a rule twist.
+4. **Visit the Parlour (shop).** Spend coins on **Major Arcana** (passive
+   rule-benders that stack into builds) and **Minor Arcana** (one-shot
+   consumables), plus vouchers and rerolls.
+5. **Go deeper.** Targets climb. A run ends in victory or permanent loss;
+   unlocks carry across runs.
+
+The "one more go" pull: discovering combinations of Arcana that break the
+scoring wide open.
 
 ## Look & feel
 
@@ -42,33 +59,48 @@ backdrop, bone-cream cardstock, gold foil accents, heavy serif headlines with
 a cursive flourish.
 
 **Must NOT look like:** gore or horror, Halloween costume-shop kitsch, or a
-generic candy match-three.
+generic candy match-three. All art and names are original — inspired by the
+genre, not copied from any existing game.
 
 ## Structure
 
-_(proposal)_ Carried over from v1 — decide which survive:
+All four v1 modes stay:
 
-- **Free Reading** — endless, relaxed practice
-- **The Spread** — hand-made levels themed on the Major Arcana
-- **Daily Draw** — one shared puzzle per day (the daily hook)
-- **The Querent's Path** — roguelike run with bosses and unlocks
+- **Free Reading** — endless, relaxed practice. No target, no budget.
+- **The Spread** — hand-made chapters themed on the Major Arcana, with
+  objectives and up to three stars each.
+- **Daily Draw** — one shared seeded puzzle per day (the daily hook).
+- **The Querent's Path** — the full roguelite run: pick a class, walk the
+  chambers, shop in the Parlour, face bosses, reach The World.
 
-## What changes from v1 — and why
+## What changes from v1
 
-v1 was Arcana Cascada: a tarot-themed match-three with four modes and a
-roguelike path.
-
-- **Stays:** the occult / fortune-telling theme.
-- _To decide:_ what felt wrong with v1? (Too many modes? Too complex? Didn't
-  look right? Something else?) This answer shapes the rebuild most.
+- **Stays:** the name, theme, match-three + roguelite design and all four
+  modes.
+- **Changes:** the build quality. Rebuilt from scratch on the new scaffold,
+  with v1 used as a reference rather than copied wholesale.
 
 ## Deliberately out of scope
 
-- _To decide._
+- _(proposal)_ Online accounts, leaderboards, multiplayer, payments or ads.
+
+## Build roadmap
+
+Each phase is one or more pull requests, and the game is playable from the
+end of phase 1 onward. The live site keeps serving v1 until phase 6.
+
+1. **Engine + board.** Match-three rules, cascades, special tiles, Chips ×
+   Mult scoring, seeded randomness — fully tested. A playable board in
+   Free Reading.
+2. **Look & feel.** Visual system, tarot card component, tile art, motion,
+   sound.
+3. **The Querent's Path.** Chambers, targets, bosses, Parlour shop, Major
+   and Minor Arcana, coins, classes, unlocks.
+4. **The Spread + Daily Draw.** Hand-made chapters with stars; daily seed.
+5. **Polish.** Tutorial, settings, save/resume, accessibility, offline
+   install.
+6. **Launch.** Replace v1 on the live site.
 
 ## Open questions
 
-- What's the game called? (Keep "Arcana Cascada" or rename?)
-- Is it still a match-three, or a different kind of game with the same theme?
-- Which v1 modes make the cut?
-- What was the main thing about v1 that made you want to start again?
+- Which v1 Arcana and bosses are worth keeping, and which need rethinking?
