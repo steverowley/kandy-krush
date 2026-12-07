@@ -1,20 +1,16 @@
-/* Cute-spooky ink style — see docs/DESIGN_BRIEF.md "Look & feel".
-   One dark teal ink everywhere; each screen sets its own --ground. */
+/* Fine-line engraved tarot — black line on white with one red spot colour.
+   See docs/DESIGN_BRIEF.md "Look & feel". */
 :root {
-  --ink: #0b3b36;
-  --shine: #fffaf0;
-  --ground: #4fd8b9; /* mint — Free Reading */
-  --ground-deep: #3cc4a6;
+  --ink: #151515;
+  --paper: #ffffff;
+  --ground: #f6f4ef; /* page, a touch warmer than the cards */
+  --accent: #e2262b; /* the single red spot colour */
 
-  /* One flat colour per suit; silhouettes differ too, for colour-blind play. */
-  --cups: #ff8a3d;
-  --wands: #c8f04a;
-  --swords: #8ab8ff;
-  --pentacles: #ffd23f;
-  --wild-iris: #ff8a3d;
+  /* Kept so the title text shadow etc. resolve; tiles are all paper. */
+  --shine: var(--paper);
 
-  --font-display: "Lilita One", "Arial Black", system-ui, sans-serif;
-  --font-body: "Nunito", system-ui, sans-serif;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Josefin Sans", system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -28,6 +24,6 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font: 600 16px/1.5 var(--font-body);
+  font: 400 16px/1.5 var(--font-body);
   -webkit-tap-highlight-color: transparent;
 }

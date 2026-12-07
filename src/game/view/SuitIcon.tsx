@@ -1,58 +1,51 @@
+import { Rays } from "../../art/Rays";
 import type { Suit, TileKind } from "../engine";
 
 /**
- * Hand-inked suit glyphs: bold ink silhouettes with white shine marks,
- * drawn on a 48×48 grid. Each suit has a distinct silhouette so tiles
- * read without relying on colour.
+ * Fine-line engraved suit glyphs on a 48×48 grid: thin even strokes,
+ * one solid black mass or the red spot colour per suit. Each suit has a
+ * different visual weight so tiles read at a glance without colour:
+ * cups = solid black, pentacles = red, swords = open line, wands = leafy.
  */
 const INK = "var(--ink)";
-const SHINE = "var(--shine)";
-const line = {
+const PAPER = "var(--paper)";
+const RED = "var(--accent)";
+const thin = {
   fill: "none",
-  stroke: SHINE,
+  stroke: INK,
+  "stroke-width": 1.8,
   "stroke-linecap": "round",
+  "stroke-linejoin": "round",
 } as const;
 
 function Cups() {
   return (
     <>
-      <path d="M11 11H37C37 23 31.5 29 24 29S11 23 11 11Z" fill={INK} />
-      <path
-        d="M15.5 14.5C16 18.5 17.5 21.5 20 23"
-        {...line}
-        stroke-width="2.5"
-      />
-      <rect x="21.5" y="28" width="5" height="8" fill={INK} />
-      <path d="M14 41C14 36.5 18.5 35 24 35S34 36.5 34 41Z" fill={INK} />
-      <path
-        d="M40 24C42.2 27.2 42.6 29.6 40 31 37.4 29.6 37.8 27.2 40 24Z"
-        fill={INK}
-      />
+      <path d="M11 10H37C37 22 31.5 28 24 28S11 22 11 10Z" fill={INK} />
+      <path d="M8.5 10H39.5" {...thin} stroke-width="2.4" />
+      <path d="M15.5 13.5C16 17 17.5 20 20 22" {...thin} stroke={PAPER} />
+      <rect x="21.75" y="27" width="4.5" height="9" fill={INK} />
+      <path d="M15 41C15 37 19 35.5 24 35.5S33 37 33 41Z" fill={INK} />
+      <path d="M12 44H36" {...thin} />
     </>
   );
 }
 
 function Wands() {
+  const leaf = (x: number, y: number, angle: number) => (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <path d="M0 0C3 -4 9 -4 12 0 9 4 3 4 0 0Z" {...thin} fill={PAPER} />
+      <path d="M1 0H10" {...thin} stroke-width="1.2" />
+    </g>
+  );
   return (
     <>
-      <path
-        d="M13 39L35 9"
-        stroke={INK}
-        stroke-width="6"
-        stroke-linecap="round"
-      />
-      <path d="M27 21C20.5 18 19 12.5 21 8.5 26.5 10 29 15 27 21Z" fill={INK} />
-      <path
-        d="M19.5 31C26.5 30.5 31 34 31.5 39 25.5 39.5 21 36 19.5 31Z"
-        fill={INK}
-      />
-      <path d="M30 17.5L33 13.5" {...line} stroke-width="1.8" />
-      <path
-        d="M40 9l3-1.5M39 14.5l3.5.5M36 5l.5-3"
-        {...line}
-        stroke={INK}
-        stroke-width="2"
-      />
+      <path d="M12 42L36 6" {...thin} stroke-width="2.6" />
+      {leaf(27, 20, -120)}
+      {leaf(23, 25, -20)}
+      {leaf(19, 32, -130)}
+      {leaf(31, 13, -10)}
+      <circle cx="36" cy="6" r="2.2" fill={INK} />
     </>
   );
 }
@@ -60,11 +53,20 @@ function Wands() {
 function Swords() {
   return (
     <>
-      <path d="M24 4L28.5 9.5V30H19.5V9.5Z" fill={INK} />
-      <path d="M22.5 11.5V26.5" {...line} stroke-width="2" />
-      <rect x="12" y="29" width="24" height="4.5" rx="2.25" fill={INK} />
-      <rect x="21.5" y="33" width="5" height="7.5" fill={INK} />
-      <circle cx="24" cy="42.5" r="3.5" fill={INK} />
+      <path d="M24 3L27.5 8V31H20.5V8Z" {...thin} fill={PAPER} />
+      <path
+        d="M24 9V28"
+        {...thin}
+        stroke-width="1.2"
+        stroke-dasharray="2.5 2"
+      />
+      <path d="M11 31.5H37" {...thin} stroke-width="3.2" />
+      <path
+        d="M22 33.5V40.5M26 33.5V40.5M22 36H26M22 38.5H26"
+        {...thin}
+        stroke-width="1.4"
+      />
+      <circle cx="24" cy="43" r="2.6" {...thin} fill={PAPER} />
     </>
   );
 }
@@ -72,51 +74,33 @@ function Swords() {
 function Pentacles() {
   return (
     <>
-      <circle cx="24" cy="24" r="17" fill={INK} />
+      <circle cx="24" cy="24" r="18" {...thin} />
+      <circle cx="24" cy="24" r="15" fill={RED} />
       <polygon
-        points="24,13 30.5,32.9 13.5,20.6 34.5,20.6 17.5,32.9"
+        points="24,12.5 30.5,32.5 13.5,20.2 34.5,20.2 17.5,32.5"
         fill="none"
-        stroke={SHINE}
-        stroke-width="2.4"
+        stroke={PAPER}
+        stroke-width="1.8"
         stroke-linejoin="round"
       />
-      <path d="M11.5 19C12.5 15 15 12 18.5 10.5" {...line} stroke-width="2.2" />
     </>
   );
 }
 
-/** The wild: an all-seeing eye, light on an ink tile. */
+/** The wild: an all-seeing eye in a ray halo, pale lines on a black tile. */
 function Eye() {
   return (
     <>
+      <Rays r1={15} r2={21} n={24} color={PAPER} />
       <path
-        d="M24 7V11.5M13 10.5L15.5 14M35 10.5L32.5 14"
-        {...line}
-        stroke-width="2.6"
+        d="M8 24C14 15 34 15 40 24 34 33 14 33 8 24Z"
+        {...thin}
+        stroke={PAPER}
+        fill={INK}
       />
-      <path
-        d="M5 26C12 14.5 36 14.5 43 26 36 37.5 12 37.5 5 26Z"
-        fill={SHINE}
-      />
-      <circle cx="24" cy="26" r="8" fill="var(--wild-iris)" />
-      <circle cx="24" cy="26" r="4" fill={INK} />
-      <circle cx="21.5" cy="23.5" r="1.6" fill={SHINE} />
+      <circle cx="24" cy="24" r="6" fill={RED} />
+      <circle cx="24" cy="24" r="2.6" fill={INK} />
     </>
-  );
-}
-
-/** Lightning flicks around the edge of a spark tile. */
-function Flicks() {
-  return (
-    <path
-      class="suit-icon__flicks"
-      d="M3 9l3 2.5-1.5 1L8 15M45 9l-3 2.5 1.5 1L40 15M3 39l3-2.5-1.5-1L8 33M45 39l-3-2.5 1.5-1L40 33"
-      fill="none"
-      stroke={INK}
-      stroke-width="2.6"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
   );
 }
 
@@ -131,8 +115,12 @@ export function SuitIcon({ suit, kind }: { suit: Suit; kind?: TileKind }) {
   const Glyph = kind === "wild" ? Eye : GLYPHS[suit];
   return (
     <svg class="suit-icon" viewBox="0 0 48 48" aria-hidden="true">
+      {kind === "spark" && (
+        <g class="suit-icon__rays">
+          <Rays r1={19} r2={23.5} n={16} color={RED} width={1.6} />
+        </g>
+      )}
       <Glyph />
-      {kind === "spark" && <Flicks />}
     </svg>
   );
 }

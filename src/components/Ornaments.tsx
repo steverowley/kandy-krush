@@ -23,7 +23,7 @@ export function MoonRow() {
           r={r}
           fill="none"
           stroke={INK}
-          stroke-width="2.5"
+          stroke-width="1.5"
         />
         <path d={half} fill={INK} />
       </g>
@@ -58,7 +58,7 @@ export function DripRow() {
       d={`M${x} 2C${x + 6} 11 ${x + 7} 15 ${x} 20C${x - 7} 15 ${x - 6} 11 ${x} 2Z`}
       fill={filled ? INK : "none"}
       stroke={INK}
-      stroke-width="2.2"
+      stroke-width="1.4"
       stroke-linejoin="round"
     />
   );

@@ -1,98 +1,159 @@
 import { useId } from "preact/hooks";
+import { Rays } from "./Rays";
 
 const INK = "var(--ink)";
-const SHINE = "var(--shine)";
+const PAPER = "var(--paper)";
+const RED = "var(--accent)";
 
-/** XIII · Death — a friendly hooded reaper. Original art, 200×240 grid. */
+/**
+ * XIII · Death — fine-line engraving. A black-robed reaper with a ray
+ * halo before hatched hills, the red sun of renewal on the horizon.
+ * Original art on a 200×240 grid.
+ */
 export function DeathArt() {
-  const dots = `dots-${useId()}`;
+  const hatch = `hatch-${useId()}`;
   return (
     <svg
       viewBox="0 0 200 240"
       role="img"
-      aria-label="A friendly hooded reaper holding a scythe"
+      aria-label="A robed reaper with a scythe before hills and a rising red sun"
     >
       <defs>
-        <pattern id={dots} width="5" height="5" patternUnits="userSpaceOnUse">
-          <circle cx="2.5" cy="2.5" r="1.1" fill={INK} />
+        <pattern
+          id={hatch}
+          width="4"
+          height="4"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <path d="M0 0V4" stroke={INK} stroke-width="1" />
         </pattern>
       </defs>
 
-      {/* Sparkles */}
+      {/* Sky: crescent moon and drifting circles */}
       <path
-        d="M32 44l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM176 176l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"
-        fill={INK}
-      />
-
-      {/* Scythe: handle, blade, blade shine */}
-      <path
-        d="M166 34L158 226"
-        stroke={INK}
-        stroke-width="9"
-        stroke-linecap="round"
-      />
-      <path d="M168 40C148 16 106 10 74 20 104 26 136 38 160 62Z" fill={INK} />
-      <path
-        d="M150 34C134 28 116 25 100 24"
-        stroke={SHINE}
-        stroke-width="3"
-        stroke-linecap="round"
+        d="M30 22A10 10 0 1 0 40 36 8 8 0 1 1 30 22Z"
         fill="none"
+        stroke={INK}
+        stroke-width="1.4"
+      />
+      <circle
+        cx="22"
+        cy="66"
+        r="2.4"
+        fill="none"
+        stroke={INK}
+        stroke-width="1.2"
+      />
+      <circle cx="34" cy="86" r="1.4" fill={INK} />
+      <circle
+        cx="176"
+        cy="96"
+        r="2.4"
+        fill="none"
+        stroke={INK}
+        stroke-width="1.2"
+      />
+      <circle cx="186" cy="114" r="1.4" fill={INK} />
+
+      {/* Rising sun, half hidden by the ground */}
+      <Rays cx={168} cy={170} r1={18} r2={26} n={24} color={INK} width={1} />
+      <circle cx="168" cy="170" r="14" fill={RED} />
+      <rect x="0" y="170" width="200" height="70" fill={PAPER} />
+
+      {/* Hatched hills and the horizon */}
+      <path
+        d="M0 170L14 158 28 165 46 150 62 166 70 170Z"
+        fill={`url(#${hatch})`}
+        stroke={INK}
+        stroke-width="1.3"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M138 170L150 161 162 167 180 154 200 166V170Z"
+        fill={`url(#${hatch})`}
+        stroke={INK}
+        stroke-width="1.3"
+        stroke-linejoin="round"
+      />
+      <path d="M0 170H200" stroke={INK} stroke-width="1.4" />
+      <path
+        d="M6 184H26M38 184H52M10 198H22M150 184H170M180 184H194M160 198H190M8 214H40M164 214H186"
+        stroke={INK}
+        stroke-width="1.1"
+        stroke-linecap="round"
       />
 
-      {/* Hood */}
+      {/* Halo */}
+      <Rays cx={100} cy={72} r1={38} r2={49} n={64} color={INK} width={0.9} />
+
+      {/* Robe and hood: one solid black mass */}
       <path
-        d="M92 30C138 30 154 76 154 122L158 208C128 196 56 196 20 210L30 122C30 76 46 30 92 30Z"
+        d="M100 30C124 30 138 50 138 76 138 100 133 114 140 150 146 182 149 210 151 236H49C51 210 54 182 60 150 67 114 62 100 62 76 62 50 76 30 100 30Z"
         fill={INK}
       />
       <path
-        d="M58 54C66 44 76 39 86 37"
-        stroke={SHINE}
-        stroke-width="3"
+        d="M74 52C79 42 87 37 96 36"
+        stroke={PAPER}
+        stroke-width="1.2"
         stroke-linecap="round"
         fill="none"
       />
 
       {/* Skull */}
       <path
-        d="M92 66C121 66 136 87 136 112 136 132 126 144 114 148V158Q114 164 108 164H76Q70 164 70 158V148C58 144 48 132 48 112 48 87 63 66 92 66Z"
-        fill={SHINE}
-      />
-      <ellipse cx="62" cy="128" rx="9" ry="6" fill={`url(#${dots})`} />
-      <ellipse cx="122" cy="128" rx="9" ry="6" fill={`url(#${dots})`} />
-      <ellipse cx="74" cy="108" rx="13" ry="15" fill={INK} />
-      <ellipse cx="110" cy="108" rx="13" ry="15" fill={INK} />
-      <circle cx="69" cy="102" r="3.5" fill={SHINE} />
-      <circle cx="105" cy="102" r="3.5" fill={SHINE} />
-      <path d="M92 124L86 134H98Z" fill={INK} />
-      <path
-        d="M84 148V164M92 148V164M100 148V164"
+        d="M100 50C114 50 123 60 123 74 123 84 118 90 112 92V100Q112 103 109 103H91Q88 103 88 100V92C82 90 77 84 77 74 77 60 86 50 100 50Z"
+        fill={PAPER}
         stroke={INK}
-        stroke-width="3"
+        stroke-width="1.5"
+      />
+      <ellipse cx="91" cy="74" rx="6" ry="7" fill={INK} />
+      <ellipse cx="109" cy="74" rx="6" ry="7" fill={INK} />
+      <path d="M100 82L97 88H103Z" fill={INK} />
+      <path
+        d="M89 96H111M93 92V100M97 92V101M101 92V101M105 92V100M83 80L86 83M117 80L114 83"
+        stroke={INK}
+        stroke-width="1.1"
         stroke-linecap="round"
       />
 
-      {/* Little bony fingers wrapped round the handle */}
+      {/* Scythe: outlined handle and blade */}
       <path
-        d="M148 140H170M148 150H170"
+        d="M148 34H153L146 236H141Z"
+        fill={PAPER}
         stroke={INK}
-        stroke-width="10"
-        stroke-linecap="round"
+        stroke-width="1.4"
+        stroke-linejoin="round"
       />
       <path
-        d="M148 140H170M148 150H170"
-        stroke={SHINE}
-        stroke-width="4.5"
+        d="M151 38C134 18 100 14 74 24 100 26 128 34 148 54Z"
+        fill={PAPER}
+        stroke={INK}
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M138 32C122 25 104 23 90 24"
+        stroke={INK}
+        stroke-width="1"
         stroke-linecap="round"
+        fill="none"
+        stroke-dasharray="3 2.5"
       />
 
-      {/* Ink pooling at the hem */}
+      {/* Bony fingers round the handle */}
       <path
-        d="M16 222C34 208 52 226 72 214S110 226 130 212 168 224 186 214V226Q186 236 176 236H26Q16 236 16 226Z"
-        fill={INK}
+        d="M134 122H151M134 128H151M134 134H150"
+        stroke={INK}
+        stroke-width="5"
+        stroke-linecap="round"
       />
-      <circle cx="40" cy="206" r="4" fill={INK} />
-      <circle cx="148" cy="204" r="3" fill={INK} />
+      <path
+        d="M134 122H151M134 128H151M134 134H150"
+        stroke={PAPER}
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
     </svg>
   );
 }
