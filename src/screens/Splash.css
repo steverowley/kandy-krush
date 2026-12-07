@@ -36,17 +36,17 @@
 }
 
 .sprig {
-  width: clamp(48px, 16vw, 90px);
+  width: clamp(60px, 20vw, 104px);
   color: var(--ink);
 }
 .sprig:first-child {
   justify-self: end;
-  margin-right: -26px;
+  margin-right: -36px;
   transform: rotate(-12deg);
 }
 .sprig--flip {
   justify-self: start;
-  margin-left: -26px;
+  margin-left: -36px;
   transform: scaleX(-1) rotate(-12deg);
 }
 

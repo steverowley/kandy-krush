@@ -1,19 +1,24 @@
-/* A printed card: paper, thin black frame, numeral above, spaced caption below. */
+/* A printed card: full-bleed art in a bold black frame, numeral on the art, spaced caption below. */
 .tarot {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   justify-items: center;
   width: min(68vw, 280px);
   aspect-ratio: 5 / 8;
   margin: 0;
-  padding: 14px 12px 0;
-  border: 2px solid var(--ink);
+  border: 2.5px solid var(--ink);
   background: var(--card-ground, var(--paper));
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+  overflow: hidden;
 }
 
 .tarot__numeral {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  text-align: center;
   font: 500 1.35rem/1.2 var(--font-display);
   letter-spacing: 0.06em;
 }
@@ -21,7 +26,6 @@
 .tarot__art {
   width: 100%;
   min-height: 0;
-  padding: 6px 0;
 }
 
 .tarot__art svg {
@@ -34,9 +38,9 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  width: calc(100% + 24px);
+  width: 100%;
   padding: 10px 0 11px;
-  border-top: 2px solid var(--ink);
+  border-top: 2.5px solid var(--ink);
   font: 600 0.8rem/1 var(--font-body);
   letter-spacing: 0.28em;
   text-transform: uppercase;

@@ -13,11 +13,11 @@ const RED = "var(--accent)";
 const line = {
   fill: "none",
   stroke: INK,
-  "stroke-width": 1.3,
+  "stroke-width": 1.7,
   "stroke-linecap": "round",
   "stroke-linejoin": "round",
 } as const;
-const fine = { ...line, "stroke-width": 0.75 } as const;
+const fine = { ...line, "stroke-width": 1 } as const;
 
 function Cups() {
   return (

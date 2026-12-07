@@ -6,9 +6,9 @@ export function Sprig({ flip = false }: { flip?: boolean }) {
         d="M0 0C5 -6 15 -6 20 0 15 6 5 6 0 0Z"
         fill="var(--paper)"
         stroke="currentColor"
-        stroke-width="1.3"
+        stroke-width="1.8"
       />
-      <path d="M2 0H16" stroke="currentColor" stroke-width="0.9" />
+      <path d="M2 0H16" stroke="currentColor" stroke-width="1.2" />
     </g>
   );
   return (
@@ -21,7 +21,7 @@ export function Sprig({ flip = false }: { flip?: boolean }) {
         d="M70 156C50 120 36 80 40 6"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.4"
+        stroke-width="2"
         stroke-linecap="round"
       />
       {leaf(41, 22, -140)}
@@ -36,7 +36,7 @@ export function Sprig({ flip = false }: { flip?: boolean }) {
         r="2.4"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.1"
+        stroke-width="1.6"
       />
       <circle cx="12" cy="120" r="1.6" fill="currentColor" />
       <circle
@@ -45,7 +45,7 @@ export function Sprig({ flip = false }: { flip?: boolean }) {
         r="2.4"
         fill="none"
         stroke="currentColor"
-        stroke-width="1.1"
+        stroke-width="1.6"
       />
     </svg>
   );
