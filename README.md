@@ -9,7 +9,7 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [x] Best-practice scaffold: app skeleton, tests, lint, format, CI
 - [x] Design brief — [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) (includes the build roadmap)
 - [x] Phase 1 — engine + playable Free Reading board
-- [ ] Phase 2 — look & feel
+- [x] Phase 2 — look & feel (cute-spooky ink style, tarot cards, motion, sound)
 - [ ] Phase 3 — The Querent's Path (roguelite run)
 - [ ] Phase 4 — The Spread + Daily Draw
 - [ ] Phase 5 — polish
@@ -42,9 +42,12 @@ npm run preview    # serve dist/ locally
 ```
 src/
   game/engine/   pure game rules — no UI, deterministic from a seed, fully tested
-  game/view/     the board component (tap, swipe or keyboard to swap)
-  screens/       one file per screen (currently Free Reading)
-  styles.css     placeholder palette until phase 2
+  game/view/     the board and suit tile art (tap, swipe or keyboard to swap)
+  art/           tarot card illustrations (inline SVG)
+  audio/         synthesised sound effects (Web Audio, no files)
+  components/    shared UI: tarot card, ornaments
+  screens/       one file per screen: title (Splash), Free Reading
+  styles.css     colour and type tokens for the ink style
 ```
 
 ## Continuous integration
