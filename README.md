@@ -1,4 +1,4 @@
-# Kandy Krush — rebuild (working title)
+# Arcana Cascada — rebuild
 
 Fresh foundations for the next version of the game. The previous game
 (**Arcana Cascada**, v1) has been cleared from the working tree but is fully
@@ -7,9 +7,13 @@ recoverable — see [Where v1 went](#where-v1-went).
 ## Status
 
 - [x] Best-practice scaffold: app skeleton, tests, lint, format, CI
-- [ ] Design brief — fill in [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md)
-- [ ] Name the game (then rename `package.json` and this README)
-- [ ] Build the game
+- [x] Design brief — [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) (includes the build roadmap)
+- [x] Phase 1 — engine + playable Free Reading board
+- [ ] Phase 2 — look & feel
+- [ ] Phase 3 — The Querent's Path (roguelite run)
+- [ ] Phase 4 — The Spread + Daily Draw
+- [ ] Phase 5 — polish
+- [ ] Phase 6 — launch (replace v1 on the live site)
 
 ## Commands
 
@@ -32,6 +36,16 @@ npm run preview    # serve dist/ locally
 - **TypeScript (strict)** — full strict mode, no unused locals/parameters
 - **Vitest** + **happy-dom** + **@testing-library/preact** — test runner with one placeholder test to build on
 - **ESLint (flat config)** + **Prettier** — linting and formatting, enforced in CI
+
+## Layout
+
+```
+src/
+  game/engine/   pure game rules — no UI, deterministic from a seed, fully tested
+  game/view/     the board component (tap, swipe or keyboard to swap)
+  screens/       one file per screen (currently Free Reading)
+  styles.css     placeholder palette until phase 2
+```
 
 ## Continuous integration
 
