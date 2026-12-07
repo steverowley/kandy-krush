@@ -14,7 +14,7 @@ describe("App", () => {
       screen.getByRole("heading", { name: /arcana cascada/i }),
     ).toBeDefined();
     expect(screen.getByText("XIII")).toBeDefined();
-    expect(screen.getByRole("img", { name: /reaper/i })).toBeDefined();
+    expect(screen.getByRole("img", { name: /skeleton/i })).toBeDefined();
   });
 
   it("begins a Free Reading and records it in the address", () => {
