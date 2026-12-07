@@ -21,8 +21,8 @@ The player is the **reader at the table** — a fortune-teller in a candlelit
 parlour, turning cards for strangers. Five minutes of play should feel
 mysterious, a little theatrical, and rewarding: small rituals, big reveals.
 
-_(proposal)_ The mood is "carnival mystic" rather than "horror": wonder and
-showmanship, not dread.
+The mood is **cute-spooky**: playful and mischievous, a wink rather than
+dread.
 
 ## Core loop
 
@@ -47,20 +47,29 @@ scoring wide open.
 
 ## Look & feel
 
-Occult and fortune-telling throughout. Reference points:
+**Cute-spooky ink illustration** — macabre but friendly, like a sticker
+sheet or a screen-printed gig poster. Never gory, never genuinely scary.
 
-- Tarot decks (Major and Minor Arcana), suit symbols, card frames
-- Fortune-teller's parlour: crystal ball, candles, velvet cloth, incense smoke
-- Astrology and esoterica: moons, stars, zodiac, sigils, palmistry hands
-- Vintage carnival and sideshow signage for headlines
+- **Colour:** one dark teal ink (`#0b3b36`) for all line work, over bold
+  flat background colours that fill the frame. Each screen gets its own
+  background (mint, orange, turquoise…); each suit gets its own tile
+  colour. Two or three colours per composition, no gradients on figures.
+- **Line:** thick, confident hand-inked outlines; thin lines for detail.
+- **Shading:** flat shapes, halftone-dot patches, small white shine marks,
+  hatching strokes.
+- **Characters:** friendly skulls with big round eye sockets, hooded
+  reapers, eyes in palms, ram skulls — goofy, not threatening.
+- **Composition:** symmetrical, badge- or tarot-card-like, framed by
+  occult motifs.
+- **Motifs:** moon phases, the all-seeing eye, palmistry hands, crowns,
+  crossed bones, drips, lightning flicks, ribbons, Roman numerals.
 
-_(proposal)_ Keep v1's look as the starting point: deep green / near-black
-backdrop, bone-cream cardstock, gold foil accents, heavy serif headlines with
-a cursive flourish.
+Reference: owner-supplied moodboard of cute occult ink illustrations
+(reaper, eye-in-palm, ram skull, skull with mug). All game art is
+original — inspired by the style, never copying specific pieces.
 
-**Must NOT look like:** gore or horror, Halloween costume-shop kitsch, or a
-generic candy match-three. All art and names are original — inspired by the
-genre, not copied from any existing game.
+**Must NOT look like:** gore or realistic horror, Halloween costume-shop
+kitsch, glossy 3D, or a generic candy match-three.
 
 ## Structure
 
