@@ -1,0 +1,25 @@
+/* Placeholder palette from v1 (deep green, bone cream, gold).
+   Phase 2 replaces this with the full visual system. */
+:root {
+  --page: #10241c;
+  --felt: #1b3a2f;
+  --card: #f5efdc;
+  --ink: #15131f;
+  --gold: #d4a845;
+  --gold-dim: #8a6d2c;
+  --font-display: Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, var(--felt), var(--page) 70%);
+  color: var(--card);
+  font-family: system-ui, sans-serif;
+}
