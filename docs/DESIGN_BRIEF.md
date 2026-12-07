@@ -53,17 +53,22 @@ Serious, graphic and a little ominous. Never cute, never cartoon.
 - **Colour:** black ink (`#151515`) on white paper, with **one red spot
   colour** (`#e2262b`) used sparingly — one red element per card or tile.
   The page is a warm off-white (`#f6f4ef`).
-- **Line:** thin, even, precise strokes.
+- **Line:** bold, even outlines like tattoo flash, with thinner strokes
+  only for inner detail.
 - **Shading:** large solid black masses (robes, smoke, chalices) against
   fine detail; diagonal hatching for hills and shadow; radiating rays for
   halos and suns.
-- **Proportions:** natural — full figures with small heads, never
-  mascot shapes or oversized heads.
+- **Proportions:** natural anatomy, never mascot shapes or cartoon
+  features.
+- **Composition:** one big emblem fills the card — a bust, a hand, an
+  object — usually running off the bottom edge, with a diagonal (sword,
+  scythe) cutting across it. Never a small figure floating in space.
 - **Figures:** realistic skulls (angular sockets, nasal cavity, two rows
   of teeth), robed figures, swords, crowns, hands — drawn straight, not
   goofy.
-- **Card layout:** paper card with a thin black frame, Roman numeral at
-  the top, a landscape band (hills, water lines) behind the figure, and
+- **Card layout:** full-bleed art in a bold black frame, Roman numeral
+  over the art at the top, a full-width landscape band (hills, water
+  lines) behind the figure, and
   the name in spaced small capitals at the bottom between two short rules.
 - **Decoration:** botanical sprigs and small circles around cards;
   engraved divider rules (line, crescent, star, crescent, line).
