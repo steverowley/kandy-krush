@@ -102,3 +102,32 @@
   outline: 3px solid var(--shine);
   outline-offset: 3px;
 }
+
+.reading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.reading__mute {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 800 0.85rem var(--font-body);
+  cursor: pointer;
+}
+
+.reading__mute[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--shine);
+}
+
+.reading__mute:focus-visible {
+  outline: 3px solid var(--shine);
+  outline-offset: 2px;
+}

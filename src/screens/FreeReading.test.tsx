@@ -87,3 +87,15 @@ describe("FreeReading", () => {
     expect(screen.getByTestId("moves").textContent).toBe("0");
   });
 });
+
+describe("FreeReading sound toggle", () => {
+  it("switches sound off and on", () => {
+    render(<FreeReading seed={SEED} stepMs={0} />);
+    const toggle = screen.getByRole("button", { name: /sound/i });
+    const wasOn = toggle.getAttribute("aria-pressed") === "true";
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe(String(!wasOn));
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe(String(wasOn));
+  });
+});

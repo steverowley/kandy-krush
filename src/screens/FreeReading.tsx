@@ -8,6 +8,7 @@ import {
   type Cell,
   type GameState,
 } from "../game/engine";
+import { isMuted, setMuted, sound } from "../audio/sound";
 import { DripRow, MoonRow } from "../components/Ornaments";
 import { Board } from "../game/view/Board";
 import "./FreeReading.css";
@@ -40,6 +41,7 @@ export function FreeReading({
   const [reading, setReading] = useState(
     "Swap two neighbouring cards to make a row of three.",
   );
+  const [muted, setMutedState] = useState(isMuted);
   // Bumped on every new move or reading so stale animations stop.
   const run = useRef(0);
 
@@ -51,6 +53,7 @@ export function FreeReading({
     setSelected(null);
     const result = trySwap(game, a, b);
     if (!result.ok) {
+      sound.refuse();
       setReading(
         result.reason === "no-match"
           ? "The cards refuse — that swap makes no match."
@@ -74,6 +77,8 @@ export function FreeReading({
         setReading(
           `Wave ${step.depth}: ${step.chips} chips × ${step.mult} mult`,
         );
+        sound.wave(step.depth);
+        if (step.sparkBlasts > 0) sound.spark();
         await wait(stepMs);
         if (run.current !== token) return;
         setClearing(new Set());
@@ -83,6 +88,8 @@ export function FreeReading({
         before = step.board;
       }
       setBusy(false);
+    } else {
+      sound.wave(result.steps.length);
     }
 
     const waves = result.steps.length;
@@ -101,7 +108,10 @@ export function FreeReading({
     if (selected && selected.row === cell.row && selected.col === cell.col)
       setSelected(null);
     else if (selected && isAdjacent(selected, cell)) void swap(selected, cell);
-    else setSelected(cell);
+    else {
+      sound.select();
+      setSelected(cell);
+    }
   };
 
   const restart = () => {
@@ -113,6 +123,7 @@ export function FreeReading({
     setSelected(null);
     setBusy(false);
     setReading("A fresh spread. Swap two neighbouring cards to begin.");
+    sound.deal();
   };
 
   return (
@@ -149,9 +160,22 @@ export function FreeReading({
 
       <DripRow />
 
-      <button type="button" class="reading__button" onClick={restart}>
-        New reading
-      </button>
+      <div class="reading__actions">
+        <button type="button" class="reading__button" onClick={restart}>
+          New reading
+        </button>
+        <button
+          type="button"
+          class="reading__mute"
+          aria-pressed={!muted}
+          onClick={() => {
+            setMuted(!muted);
+            setMutedState(!muted);
+          }}
+        >
+          {muted ? "Sound off" : "Sound on"}
+        </button>
+      </div>
     </main>
   );
 }
