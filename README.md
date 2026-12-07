@@ -9,7 +9,7 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [x] Best-practice scaffold: app skeleton, tests, lint, format, CI
 - [x] Design brief — [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) (includes the build roadmap)
 - [x] Phase 1 — engine + playable Free Reading board
-- [x] Phase 2 — look & feel (cute-spooky ink style, tarot cards, motion, sound)
+- [x] Phase 2 — look & feel (fine-line engraved style, tarot cards, motion, sound)
 - [ ] Phase 3 — The Querent's Path (roguelite run)
 - [ ] Phase 4 — The Spread + Daily Draw
 - [ ] Phase 5 — polish
@@ -47,7 +47,7 @@ src/
   audio/         synthesised sound effects (Web Audio, no files)
   components/    shared UI: tarot card, ornaments
   screens/       one file per screen: title (Splash), Free Reading
-  styles.css     colour and type tokens for the ink style
+  styles.css     colour and type tokens for the fine-line style
 ```
 
 ## Continuous integration

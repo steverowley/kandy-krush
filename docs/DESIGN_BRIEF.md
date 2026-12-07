@@ -21,8 +21,8 @@ The player is the **reader at the table** — a fortune-teller in a candlelit
 parlour, turning cards for strangers. Five minutes of play should feel
 mysterious, a little theatrical, and rewarding: small rituals, big reveals.
 
-The mood is **cute-spooky**: playful and mischievous, a wink rather than
-dread.
+The mood is **quietly ominous**: ritual, mystery and a little dread,
+told with restraint.
 
 ## Core loop
 
@@ -47,29 +47,37 @@ scoring wide open.
 
 ## Look & feel
 
-**Cute-spooky ink illustration** — macabre but friendly, like a sticker
-sheet or a screen-printed gig poster. Never gory, never genuinely scary.
+**Fine-line engraved tarot** — like a tattoo-flash or engraved tarot deck.
+Serious, graphic and a little ominous. Never cute, never cartoon.
 
-- **Colour:** one dark teal ink (`#0b3b36`) for all line work, over bold
-  flat background colours that fill the frame. Each screen gets its own
-  background (mint, orange, turquoise…); each suit gets its own tile
-  colour. Two or three colours per composition, no gradients on figures.
-- **Line:** thick, confident hand-inked outlines; thin lines for detail.
-- **Shading:** flat shapes, halftone-dot patches, small white shine marks,
-  hatching strokes.
-- **Characters:** friendly skulls with big round eye sockets, hooded
-  reapers, eyes in palms, ram skulls — goofy, not threatening.
-- **Composition:** symmetrical, badge- or tarot-card-like, framed by
-  occult motifs.
-- **Motifs:** moon phases, the all-seeing eye, palmistry hands, crowns,
-  crossed bones, drips, lightning flicks, ribbons, Roman numerals.
+- **Colour:** black ink (`#151515`) on white paper, with **one red spot
+  colour** (`#e2262b`) used sparingly — one red element per card or tile.
+  The page is a warm off-white (`#f6f4ef`).
+- **Line:** thin, even, precise strokes.
+- **Shading:** large solid black masses (robes, smoke, chalices) against
+  fine detail; diagonal hatching for hills and shadow; radiating rays for
+  halos and suns.
+- **Figures:** realistic skulls (angular sockets, nasal cavity, two rows
+  of teeth), robed figures, swords, crowns, hands — drawn straight, not
+  goofy.
+- **Card layout:** paper card with a thin black frame, Roman numeral at
+  the top, a landscape band (hills, water lines) behind the figure, and
+  the name in spaced small capitals at the bottom between two short rules.
+- **Decoration:** botanical sprigs and small circles around cards;
+  engraved divider rules (line, crescent, star, crescent, line).
+- **Type:** Cinzel (carved classical capitals) for titles and numbers;
+  Josefin Sans for labels, set in spaced capitals on buttons.
+- **Board:** a printed grid — thin black rules, double frame. Suits are
+  told apart by weight, not hue: solid black cups, red pentacles,
+  outlined swords, leafy wands.
 
-Reference: owner-supplied moodboard of cute occult ink illustrations
-(reaper, eye-in-palm, ram skull, skull with mug). All game art is
-original — inspired by the style, never copying specific pieces.
+Reference: owner-supplied fine-line tarot cards (2 and Ace of Swords).
+All game art is original — inspired by the style, never copying
+specific pieces.
 
-**Must NOT look like:** gore or realistic horror, Halloween costume-shop
-kitsch, glossy 3D, or a generic candy match-three.
+**Must NOT look like:** cute or cartoon (no big round eyes, goofy teeth,
+chunky rounded type), gore or realistic horror, Halloween kitsch, glossy
+3D, or a generic candy match-three.
 
 ## Structure
 
