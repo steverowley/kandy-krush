@@ -4,73 +4,101 @@
   align-items: center;
   gap: 14px;
   min-height: 100dvh;
-  padding: 24px 12px 32px;
+  padding: 20px 12px 32px;
 }
 
 .reading__header {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
   text-align: center;
 }
 
+.ornament--moons {
+  width: min(70vw, 260px);
+}
+
+.ornament--drips {
+  width: 64px;
+}
+
 .reading__eyebrow {
-  margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--gold);
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
 }
 
 .reading__title {
-  margin: 4px 0 0;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  font-size: clamp(2.25rem, 10vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--shine);
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -1.5px -1.5px 0 var(--ink),
+    1.5px -1.5px 0 var(--ink),
+    -1.5px 1.5px 0 var(--ink);
 }
 
 .reading__hud {
   display: flex;
-  gap: 32px;
+  gap: 10px;
   margin: 0;
 }
 
 .reading__hud div {
+  min-width: 112px;
+  padding: 6px 14px 8px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--shine);
   text-align: center;
 }
 
 .reading__hud dt {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ground);
 }
 
 .reading__hud dd {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.9rem;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .reading__line {
-  min-height: 1.5em;
+  min-height: 3em;
+  max-width: 30ch;
   margin: 0;
-  font-style: italic;
+  font-weight: 800;
   text-align: center;
+  text-wrap: balance;
 }
 
 .reading__button {
-  padding: 10px 24px;
+  min-height: 48px;
+  padding: 10px 28px;
   border: 0;
   border-radius: 999px;
-  background: var(--gold);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--shine);
+  font: 400 1.25rem var(--font-display);
+  box-shadow: 4px 4px 0 rgb(11 59 54 / 0.35);
   cursor: pointer;
+  transition: transform 100ms ease;
+}
+
+.reading__button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 rgb(11 59 54 / 0.35);
 }
 
 .reading__button:focus-visible {
-  outline: 3px solid var(--card);
-  outline-offset: 2px;
+  outline: 3px solid var(--shine);
+  outline-offset: 3px;
 }

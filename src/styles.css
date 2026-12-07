@@ -1,14 +1,21 @@
-/* Placeholder palette from v1 (deep green, bone cream, gold).
-   Phase 2 replaces this with the full visual system. */
+/* Cute-spooky ink style — see docs/DESIGN_BRIEF.md "Look & feel".
+   One dark teal ink everywhere; each screen sets its own --ground. */
 :root {
-  --page: #10241c;
-  --felt: #1b3a2f;
-  --card: #f5efdc;
-  --ink: #15131f;
-  --gold: #d4a845;
-  --gold-dim: #8a6d2c;
-  --font-display: Georgia, "Times New Roman", serif;
-  color-scheme: dark;
+  --ink: #0b3b36;
+  --shine: #fffaf0;
+  --ground: #4fd8b9; /* mint — Free Reading */
+  --ground-deep: #3cc4a6;
+
+  /* One flat colour per suit; silhouettes differ too, for colour-blind play. */
+  --cups: #ff8a3d;
+  --wands: #c8f04a;
+  --swords: #8ab8ff;
+  --pentacles: #ffd23f;
+  --wild-iris: #ff8a3d;
+
+  --font-display: "Lilita One", "Arial Black", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  color-scheme: light;
 }
 
 *,
@@ -19,7 +26,8 @@
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top, var(--felt), var(--page) 70%);
-  color: var(--card);
-  font-family: system-ui, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font: 600 16px/1.5 var(--font-body);
+  -webkit-tap-highlight-color: transparent;
 }

@@ -1,30 +1,49 @@
 .board {
   display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  gap: 4px;
-  width: min(92vw, 480px);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 5px;
+  width: min(94vw, 480px);
   aspect-ratio: 1;
   padding: 8px;
-  border-radius: 12px;
-  background: var(--felt);
-  box-shadow: inset 0 0 0 2px var(--gold-dim);
+  border-radius: 18px;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 rgb(11 59 54 / 0.35);
+  overflow: clip; /* new tiles drop in from above, hidden until inside */
   touch-action: none; /* swipes swap tiles instead of scrolling the page */
   user-select: none;
 }
 
 .tile {
+  position: relative;
   display: grid;
   place-items: center;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: var(--card);
-  font-size: clamp(1rem, 5vw, 1.75rem);
-  line-height: 1;
+  border-radius: 10px;
+  background: var(--suit);
   cursor: pointer;
   transition:
-    transform 120ms ease,
-    opacity 160ms ease,
-    box-shadow 120ms ease;
+    transform 140ms ease,
+    opacity 180ms ease;
+}
+
+/* Halftone dots in the lower-right corner, as in screen-printed ink art. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(var(--ink) 0.9px, transparent 1.3px) 0 0 / 4px 4px;
+  opacity: 0.22;
+  mask-image: linear-gradient(135deg, transparent 55%, #000 90%);
+  pointer-events: none;
+}
+
+.suit-icon {
+  position: relative;
+  z-index: 1;
+  width: 82%;
+  height: 82%;
 }
 
 .tile:disabled {
@@ -32,47 +51,77 @@
 }
 
 .tile:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 1px;
+  outline: 3px solid var(--shine);
+  outline-offset: -3px;
 }
 
 .tile--empty {
   background: transparent;
 }
+.tile--empty::after {
+  content: none;
+}
 
 .tile--cups {
-  color: #b3263a;
+  --suit: var(--cups);
 }
 .tile--wands {
-  color: #2d6a3e;
+  --suit: var(--wands);
 }
 .tile--swords {
-  color: #2a3f8f;
+  --suit: var(--swords);
 }
 .tile--pentacles {
-  color: #b7791f;
+  --suit: var(--pentacles);
 }
 .tile--wild {
-  color: #6b2fa0;
-  background: linear-gradient(135deg, var(--card), #e7d8f5);
+  --suit: #145a52;
+  box-shadow: inset 0 0 0 2px var(--shine);
 }
 
+/* Sparks: an ink ring, crackling flicks and a restless wiggle. */
 .tile--spark {
-  box-shadow: inset 0 0 0 3px currentColor;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.tile--spark .suit-icon {
+  animation: wiggle 1.4s ease-in-out infinite;
+}
+.tile--spark .suit-icon__flicks {
+  animation: flicker 900ms steps(2) infinite;
 }
 
 .tile--selected {
-  transform: scale(0.88);
-  box-shadow: 0 0 0 3px var(--gold);
+  z-index: 2;
+  transform: scale(1.1) rotate(-4deg);
+  box-shadow: 0 0 0 3px var(--shine);
 }
 
 .tile--clearing {
-  transform: scale(1.12);
-  opacity: 0.35;
+  transform: scale(1.25);
+  opacity: 0;
+}
+
+@keyframes flicker {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tile {
     transition: none;
+  }
+  .tile--spark .suit-icon,
+  .tile--spark .suit-icon__flicks {
+    animation: none;
   }
 }

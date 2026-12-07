@@ -8,6 +8,7 @@ import {
   type Cell,
   type GameState,
 } from "../game/engine";
+import { DripRow, MoonRow } from "../components/Ornaments";
 import { Board } from "../game/view/Board";
 import "./FreeReading.css";
 
@@ -27,7 +28,7 @@ type Props = {
 /** Mode I — endless practice. No target, no move budget. */
 export function FreeReading({
   seed,
-  stepMs = prefersReducedMotion() ? 0 : 200,
+  stepMs = prefersReducedMotion() ? 0 : 240,
 }: Props) {
   const [game, setGame] = useState<GameState>(() =>
     newGame(seed ?? randomSeed()),
@@ -117,6 +118,7 @@ export function FreeReading({
   return (
     <main class="reading">
       <header class="reading__header">
+        <MoonRow />
         <p class="reading__eyebrow">I · Free Reading</p>
         <h1 class="reading__title">Arcana Cascada</h1>
       </header>
@@ -144,6 +146,8 @@ export function FreeReading({
         onSelect={select}
         onSwap={(a, b) => void swap(a, b)}
       />
+
+      <DripRow />
 
       <button type="button" class="reading__button" onClick={restart}>
         New reading

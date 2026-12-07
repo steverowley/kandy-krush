@@ -1,17 +1,7 @@
 import { useRef } from "preact/hooks";
-import type { Board as BoardData, Cell, Suit, Tile } from "../engine";
+import type { Board as BoardData, Cell, Tile } from "../engine";
+import { SuitIcon } from "./SuitIcon";
 import "./Board.css";
-
-/**
- * Placeholder glyphs until phase 2 art lands. Playing-card suits descend
- * from the tarot suits, so the mapping is thematic, not arbitrary.
- */
-const GLYPH: Record<Suit, string> = {
-  cups: "♥",
-  wands: "♣",
-  swords: "♠",
-  pentacles: "♦",
-};
 
 export function tileLabel(tile: Tile): string {
   if (tile.kind === "wild") return "Wild";
@@ -142,9 +132,7 @@ export function Board({
             onClick={() => onSelect(cell)}
             onPointerDown={(e) => onPointerDown(e, cell)}
           >
-            <span aria-hidden="true">
-              {tile.kind === "wild" ? "✦" : GLYPH[tile.suit]}
-            </span>
+            <SuitIcon suit={tile.suit} kind={tile.kind} />
           </button>
         );
       })}
