@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/preact";
 import { findValidMoves, type Cell } from "../game/engine";
 import { newFight, playTurn, type MonsterKind } from "../game/fight";
@@ -109,5 +110,21 @@ describe("Fight", () => {
     }
     expect(screen.getByRole("dialog", { name: /victory/i })).toBeDefined();
     expect(meter(/test rat health/i)).toBe(0);
+  });
+
+  it("keeps the board locked until the monster's attack lands", async () => {
+    const biter = { ...RAT, every: 1 };
+    render(<Fight seed={SEED} monster={biter} stepMs={15} />);
+    const shadow = newFight(SEED, biter);
+    const [a, b] = findValidMoves(shadow.game.board)[0]!;
+    fireEvent.click(tile(a));
+    fireEvent.click(tile(b));
+    expect((tile(a) as HTMLButtonElement).disabled).toBe(true);
+    // The board unlocks only once the whole turn, attack included, is done.
+    await waitFor(
+      () => expect((tile(a) as HTMLButtonElement).disabled).toBe(false),
+      { timeout: 3000, interval: 1 },
+    );
+    expect(screen.getByRole("status").textContent).toMatch(/strikes/i);
   });
 });

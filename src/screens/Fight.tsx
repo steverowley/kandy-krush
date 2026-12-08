@@ -107,6 +107,8 @@ export function Fight({
   const [pops, setPops] = useState<Pop[]>([]);
   const [hit, setHit] = useState<"monster" | "hero" | null>(null);
   const [over, setOver] = useState(false);
+  // True from a valid swap until its cascade and the monster's reply finish.
+  const [resolving, setResolving] = useState(false);
   const [muted, setMutedState] = useState(isMuted);
   // Bumped when a new fight starts, so a stale turn stops mid-way.
   const turn = useRef(0);
@@ -139,82 +141,88 @@ export function Fight({
     }
 
     const token = ++turn.current;
-    const next = result.state;
-    setFight(next);
-    let shown = view;
-    const done = await player.play(
-      swapTiles(fight.game.board, a, b),
-      result.steps,
-      next.game.board,
-      (step, i) => {
-        const fx = result.waves[i]!;
-        shown = {
-          monsterHp: Math.max(0, shown.monsterHp - fx.damage),
-          heroHp: Math.min(hero.maxHp, shown.heroHp + fx.heal),
-          armour: shown.armour + fx.armour,
-          gold: shown.gold + fx.gold,
-        };
-        setView(shown);
-        setLine(`Wave ${step.depth}: ${describe(fx)}`);
-        if (fx.damage) {
-          pop(`−${fx.damage}`, "hurt", "foe");
-          flash("monster");
-        }
-        if (fx.heal) pop(`+${fx.heal}`, "heal", "hero");
-        if (fx.armour) pop(`+${fx.armour}`, "guard", "hero");
-        sound.wave(
-          step.depth,
-          step.matches.map((m) => m.suit),
-        );
-        if (step.bombBlasts > 0) sound.bomb();
-      },
-    );
-    if (!done || turn.current !== token) return;
+    setResolving(true);
+    try {
+      const next = result.state;
+      setFight(next);
+      let shown = view;
+      const done = await player.play(
+        swapTiles(fight.game.board, a, b),
+        result.steps,
+        next.game.board,
+        (step, i) => {
+          const fx = result.waves[i]!;
+          shown = {
+            monsterHp: Math.max(0, shown.monsterHp - fx.damage),
+            heroHp: Math.min(hero.maxHp, shown.heroHp + fx.heal),
+            armour: shown.armour + fx.armour,
+            gold: shown.gold + fx.gold,
+          };
+          setView(shown);
+          setLine(`Wave ${step.depth}: ${describe(fx)}`);
+          if (fx.damage) {
+            pop(`−${fx.damage}`, "hurt", "foe");
+            flash("monster");
+          }
+          if (fx.heal) pop(`+${fx.heal}`, "heal", "hero");
+          if (fx.armour) pop(`+${fx.armour}`, "guard", "hero");
+          sound.wave(
+            step.depth,
+            step.matches.map((m) => m.suit),
+          );
+          if (step.bombBlasts > 0) sound.bomb();
+        },
+      );
+      if (!done || turn.current !== token) return;
 
-    const { total, attack } = result;
-    if (next.status === "won") {
-      setView(viewOf(next));
-      setLine(`The ${monster.name} falls!`);
-      sound.victory();
-      setOver(true);
-      return;
-    }
-    setLine(
-      result.steps.length > 1
-        ? `${result.steps.length}-wave chain! ${describe(total)}`
-        : describe(total),
-    );
-
-    if (attack) {
-      if (stepMs > 0) await wait(stepMs * 1.5);
-      if (turn.current !== token) return;
-      const hurt = attack.damage - attack.blocked;
-      setView(viewOf(next));
-      if (attack.blocked) sound.block();
-      if (hurt) {
-        sound.monsterAttack();
-        flash("hero");
-        pop(`−${hurt}`, "hurt", "hero");
+      const { total, attack } = result;
+      if (next.status === "won") {
+        setView(viewOf(next));
+        setLine(`The ${monster.name} falls!`);
+        sound.victory();
+        setOver(true);
+        return;
       }
       setLine(
-        `The ${monster.name} strikes for ${attack.damage}` +
-          (attack.blocked === attack.damage
-            ? " — your armour blocks it all."
-            : attack.blocked
-              ? ` — your armour blocks ${attack.blocked}.`
-              : "."),
+        result.steps.length > 1
+          ? `${result.steps.length}-wave chain! ${describe(total)}`
+          : describe(total),
       );
-      if (next.status === "lost") {
-        sound.defeat();
-        setOver(true);
+
+      if (attack) {
+        if (stepMs > 0) await wait(stepMs * 1.5);
+        if (turn.current !== token) return;
+        const hurt = attack.damage - attack.blocked;
+        setView(viewOf(next));
+        if (attack.blocked) sound.block();
+        if (hurt) {
+          sound.monsterAttack();
+          flash("hero");
+          pop(`−${hurt}`, "hurt", "hero");
+        }
+        setLine(
+          `The ${monster.name} strikes for ${attack.damage}` +
+            (attack.blocked === attack.damage
+              ? " — your armour blocks it all."
+              : attack.blocked
+                ? ` — your armour blocks ${attack.blocked}.`
+                : "."),
+        );
+        if (next.status === "lost") {
+          sound.defeat();
+          setOver(true);
+        }
+      } else {
+        setView(viewOf(next));
       }
-    } else {
-      setView(viewOf(next));
+    } finally {
+      // A newer turn or a new fight owns the lock now.
+      if (turn.current === token) setResolving(false);
     }
   };
 
   const select = (cell: Cell) => {
-    if (player.busy || over) return;
+    if (resolving || over) return;
     if (selected && selected.row === cell.row && selected.col === cell.col)
       setSelected(null);
     else if (selected && isAdjacent(selected, cell)) void swap(selected, cell);
@@ -233,6 +241,7 @@ export function Fight({
     setSelected(null);
     setPops([]);
     setOver(false);
+    setResolving(false);
     setLine(`A ${next.monster.name} blocks the way. Match swords to strike!`);
     sound.deal();
   };
@@ -280,7 +289,7 @@ export function Fight({
         board={player.shown}
         selected={selected}
         clearing={player.clearing}
-        busy={player.busy || over}
+        busy={resolving || over}
         onSelect={select}
         onSwap={(a, b) => void swap(a, b)}
       />
