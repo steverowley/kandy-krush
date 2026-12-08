@@ -75,7 +75,10 @@ export function Practice({
           new Set(step.cleared.map((c) => c.row * before.cols + c.col)),
         );
         setLine(`Wave ${step.depth}: ${step.chips} power × ${step.mult}`);
-        sound.wave(step.depth);
+        sound.wave(
+          step.depth,
+          step.matches.map((m) => m.suit),
+        );
         if (step.bombBlasts > 0) sound.bomb();
         await wait(stepMs);
         if (run.current !== token) return;
@@ -87,7 +90,10 @@ export function Practice({
       }
       setBusy(false);
     } else {
-      sound.wave(result.steps.length);
+      sound.wave(
+        result.steps.length,
+        result.steps.at(-1)!.matches.map((m) => m.suit),
+      );
     }
 
     const waves = result.steps.length;

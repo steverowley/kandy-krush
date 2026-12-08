@@ -1,14 +1,17 @@
 /**
  * Every sound is synthesised with the Web Audio API — no audio files.
  *
- * The dungeon voice: a low stone thud under a bell (inharmonic partials,
- * like struck iron), all sent through a dark cave echo. Cascade waves
- * climb a harmonic-minor scale, one step per wave over three octaves,
- * so a long chain keeps rising.
+ * The dungeon voice: each tile type has its own sound — steel for
+ * swords, a clonk for shields, bubbles for potions, clinks for coins —
+ * all sent through a dark cave echo. Cascade waves climb a harmonic-minor
+ * scale, one step per wave over three octaves, so a long chain keeps
+ * rising.
  *
  * Browsers only allow audio after a tap, so the context starts lazily on
  * the first sound, which is always triggered by a player gesture.
  */
+import type { Suit } from "../game/engine";
+
 const MUTE_KEY = "arcana:muted";
 
 /** A3 — low enough to feel like stone, high enough for small speakers. */
@@ -132,6 +135,76 @@ const thud = (gain = 0.25, at = 0): Tone => ({
   at,
 });
 
+/** A burst of white noise through a sweeping band-pass: a blade's swish. */
+function swish(from: number, to: number, dur: number, gain: number, at = 0) {
+  const ac = audio();
+  if (!ac || !bus) return;
+  const t = ac.currentTime + at;
+  const buffer = ac.createBuffer(
+    1,
+    Math.ceil(ac.sampleRate * dur),
+    ac.sampleRate,
+  );
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource();
+  const band = ac.createBiquadFilter();
+  const amp = ac.createGain();
+  src.buffer = buffer;
+  band.type = "bandpass";
+  band.Q.value = 6;
+  band.frequency.setValueAtTime(from, t);
+  band.frequency.exponentialRampToValueAtTime(to, t + dur);
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(gain, t + 0.02);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(band).connect(amp).connect(bus);
+  src.start(t);
+}
+
+/**
+ * Each tile type's voice, at the wave's pitch `note`, so a chain of
+ * swords still climbs like any other cascade.
+ */
+const VOICES: Record<Suit, (note: number, at: number) => void> = {
+  /** Steel: a fast swish up into a bright metallic ring. */
+  sword: (note, at) => {
+    swish(1200, 6000, 0.16, 0.12, at);
+    play(...bell(note * 2, 0.07, at + 0.06));
+  },
+  /** Wood and iron: a heavy clonk with a short, low ring. */
+  shield: (note, at) =>
+    play(
+      thud(0.3, at),
+      { freq: note / 2, dur: 0.3, type: "triangle", gain: 0.14, at },
+      { freq: note * 1.42, dur: 0.12, type: "square", gain: 0.025, at },
+    ),
+  /** Liquid: three quick rising bubbles. */
+  potion: (note, at) =>
+    play(
+      ...[0, 0.07, 0.14].map((d, i) => ({
+        freq: note * (1.2 + i * 0.25),
+        to: note * (1.9 + i * 0.3),
+        dur: 0.09,
+        gain: 0.1,
+        at: at + d,
+      })),
+    ),
+  /** Gold: two bright clinks, the second a fourth higher. */
+  coin: (note, at) =>
+    play(
+      { freq: note * 4, dur: 0.12, type: "triangle", gain: 0.07, at },
+      {
+        freq: note * 4 * 1.335,
+        dur: 0.4,
+        type: "triangle",
+        gain: 0.07,
+        at: at + 0.08,
+      },
+      { freq: note * 4 * 1.335 * 2.76, dur: 0.15, gain: 0.015, at: at + 0.08 },
+    ),
+};
+
 export const sound = {
   /** A tile is picked up: a dry tap on stone. */
   select: () =>
@@ -140,16 +213,16 @@ export const sound = {
   refuse: () =>
     play({ freq: 95, to: 60, dur: 0.24, type: "square", gain: 0.05 }),
   /**
-   * One cascade wave clears. Each wave rings one step higher; from the
-   * third wave on, a fifth joins in so long chains swell.
+   * One cascade wave clears. Each matched tile type plays its own voice,
+   * pitched one step higher per wave; from the third wave on, a bell a
+   * fifth up joins in so long chains swell.
    */
-  wave: (depth: number) => {
+  wave: (depth: number, suits: readonly Suit[] = []) => {
     const note = pitchForDepth(depth);
-    play(
-      thud(depth === 1 ? 0.25 : 0.15),
-      ...bell(note),
-      ...(depth >= 3 ? bell(note * 1.5, 0.04, 0.03) : []),
-    );
+    const kinds = [...new Set(suits)];
+    if (kinds.length === 0) play(thud(0.2), ...bell(note));
+    kinds.forEach((suit, i) => VOICES[suit](note, i * 0.04));
+    if (depth >= 3) play(...bell(note * 1.5, 0.04, 0.03));
   },
   /** A bomb blasts its row and column: a falling roar and a heavy hit. */
   bomb: () =>

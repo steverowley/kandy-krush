@@ -16,6 +16,7 @@ describe("sound", () => {
     expect(() => {
       sound.select();
       sound.wave(3);
+      sound.wave(1, ["sword", "shield", "potion", "coin"]);
       sound.bomb();
       sound.refuse();
       sound.deal();
