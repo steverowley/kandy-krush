@@ -42,16 +42,44 @@ outside the light — exciting, not grim.
 
 2. **The monster fights back.** It attacks every few moves; a countdown
    above it shows when. Armour absorbs damage first, then health.
-3. **Clear the floor.** Kill the monster and take the stairs down. Floors
-   10, 20 and 30 are bosses with a rule twist.
+3. **Clear the floor.** Kill the monster, earn experience (XP) and take
+   the stairs down. Floors 10, 20 and 30 are bosses with a rule twist.
 4. **Choose loot.** After each floor, pick 1 of 3 rewards (stat boosts,
    tile upgrades, relics that combine into builds). Every few floors a
    **merchant** sells gear for gold.
-5. **Go deeper.** The hero's health carries from floor to floor; at zero
-   the run ends. Gems earned on every run buy permanent upgrades.
+5. **Level up.** Enough XP raises the hero's level. **Every level-up
+   offers a choice of 3: learn a new skill, or upgrade one you already
+   have** (skills have ranks I–III). Levels reset each run.
+6. **Go deeper.** The hero's health carries from floor to floor; at zero
+   the run ends. Gems earned on every run buy permanent upgrades and
+   unlock new classes.
 
-The "one more go" pull: finding relic combinations that turn a weak hero
-into an unstoppable one.
+The "one more go" pull: finding skill and relic combinations that turn a
+weak hero into an unstoppable one — and unlocking the next class to try.
+
+## Classes and skills
+
+Each run starts by **picking a class**. One class is open from the start;
+the rest are **unlocked** by playing.
+
+- **A class sets:** starting health and armour, a bonus on one tile type,
+  one starting skill, and its own pool of skills to learn when levelling
+  up (plus a shared pool any class can draw from).
+- **Skills** are either **active** — charged by matching tiles, then
+  tapped to fire — or **passive**, always on. Each has three ranks; an
+  upgrade makes it stronger or adds a twist.
+- **Level-ups vs loot:** levelling grows the hero's skills; floor loot and
+  the merchant give items and relics. Two separate ways to build.
+
+_(proposal)_ Starting roster:
+
+| Class         | Tile bonus        | Starting skill                               | Unlock                  |
+| ------------- | ----------------- | -------------------------------------------- | ----------------------- |
+| **Knight**    | Shields give +50% | _Shield Bash_ — turn your armour into damage | Open from the start     |
+| **Rogue**     | Coins give +50%   | _Backstab_ — next sword match hits double    | Reach floor 5           |
+| **Alchemist** | Potions give +50% | _Firebomb_ — plant a bomb tile anywhere      | Beat the first boss     |
+| **Berserker** | Swords give +50%  | _Rage_ — lower health, harder hits           | Deal 1,000 damage total |
+| **Cleric**    | Wild gems heal    | _Sanctuary_ — block the next monster attack  | Win a Daily Dungeon     |
 
 ## Look & feel
 
@@ -93,8 +121,8 @@ realistic horror, neon arcade, or a direct copy of the reference game.
 
 ## Structure
 
-- **The Descent** — the full run: 30 floors, bosses on 10/20/30, loot,
-  merchant, permanent upgrades.
+- **The Descent** — the full run: pick a class, 30 floors, bosses on
+  10/20/30, level-ups, loot, merchant, permanent upgrades.
 - **Daily Dungeon** — one shared seeded dungeon per day (the daily hook).
 - **Practice** — a calm board with no monster, for learning the tiles.
 
@@ -113,7 +141,7 @@ realistic horror, neon arcade, or a direct copy of the reference game.
 ## Build roadmap
 
 Each phase is one or more pull requests, and the game is playable from the
-end of phase 1 onward. The live site keeps serving v1 until phase 6.
+end of phase 1 onward. The live site keeps serving v1 until phase 7.
 
 1. **Engine + board.** _(done)_ Match-three rules, cascades, special
    tiles, scoring, seeded randomness — fully tested.
@@ -121,14 +149,16 @@ end of phase 1 onward. The live site keeps serving v1 until phase 6.
    sound. Practice mode playable.
 3. **Fights.** Hero and monster health, armour, attack countdowns, tile
    actions, a single floor won or lost.
-4. **The Descent.** 30 floors, bosses, loot picks, merchant, gold, gems
-   and permanent upgrades.
-5. **Daily Dungeon + polish.** Daily seed, tutorial, settings,
+4. **The Descent.** 30 floors, bosses, XP and level-ups with skills,
+   loot picks, merchant, gold, gems and permanent upgrades.
+5. **Classes.** Class select, the starting roster, unlocks and each
+   class's skill pool.
+6. **Daily Dungeon + polish.** Daily seed, tutorial, settings,
    save/resume, accessibility, offline install.
-6. **Launch.** Replace v1 on the live site.
+7. **Launch.** Replace v1 on the live site.
 
 ## Open questions
 
-- The final name.
+- The final name (owner is gathering references).
 - Which v1 roguelike upgrades, relics and bosses are worth bringing back.
-- Hero classes (v1 had them) — in phase 4 or later?
+- The full skill list for each class.

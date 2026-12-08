@@ -12,9 +12,10 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [x] Phase 1 — engine + playable board
 - [x] Phase 2 — look & feel (chalk-and-silhouette style, tile art, motion, sound; Practice mode)
 - [ ] Phase 3 — fights (hero and monster health, armour, attacks)
-- [ ] Phase 4 — The Descent (30 floors, bosses, loot, merchant, upgrades)
-- [ ] Phase 5 — Daily Dungeon + polish
-- [ ] Phase 6 — launch (replace v1 on the live site)
+- [ ] Phase 4 — The Descent (30 floors, bosses, levels and skills, loot, merchant, upgrades)
+- [ ] Phase 5 — classes (pick and unlock, skills)
+- [ ] Phase 6 — Daily Dungeon + polish
+- [ ] Phase 7 — launch (replace v1 on the live site)
 
 ## Commands
 
