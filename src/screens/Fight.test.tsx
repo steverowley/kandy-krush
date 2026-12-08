@@ -1,0 +1,113 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/preact";
+import { findValidMoves, type Cell } from "../game/engine";
+import { newFight, playTurn, type MonsterKind } from "../game/fight";
+import { Fight } from "./Fight";
+
+afterEach(cleanup);
+
+const SEED = 12345;
+const RAT: MonsterKind = {
+  id: "rat",
+  name: "Test Rat",
+  maxHp: 500,
+  damage: 3,
+  every: 2,
+};
+
+const tile = ({ row, col }: Cell) =>
+  document.querySelector(`[data-row="${row}"][data-col="${col}"]`)!;
+
+/** Tap two tiles to swap them, then let the move finish resolving. */
+const swap = async (a: Cell, b: Cell) => {
+  fireEvent.click(tile(a));
+  fireEvent.click(tile(b));
+  await act(() => Promise.resolve());
+};
+
+const meter = (name: RegExp) =>
+  Number(screen.getByRole("meter", { name }).getAttribute("aria-valuenow"));
+
+describe("Fight", () => {
+  it("shows the monster, both health bars and the attack countdown", () => {
+    render(<Fight seed={SEED} monster={RAT} stepMs={0} />);
+    expect(screen.getByRole("heading", { name: "Test Rat" })).toBeDefined();
+    expect(meter(/test rat health/i)).toBe(500);
+    expect(meter(/your health/i)).toBe(40);
+    expect(screen.getByTestId("intent").textContent).toMatch(
+      /attacks in 2 moves · 3 damage/i,
+    );
+  });
+
+  it("applies a move's effects and ticks the countdown", async () => {
+    render(<Fight seed={SEED} monster={RAT} stepMs={0} />);
+    const shadow = newFight(SEED, RAT);
+    const [a, b] = findValidMoves(shadow.game.board)[0]!;
+    const r = playTurn(shadow, a, b);
+    if (!r.ok) throw new Error("expected a valid move");
+
+    await swap(a, b);
+    expect(meter(/test rat health/i)).toBe(r.state.monster.hp);
+    expect(screen.getByTestId("armour").textContent).toBe(
+      String(r.state.hero.armour),
+    );
+    expect(screen.getByTestId("gold").textContent).toBe(
+      String(r.state.hero.gold),
+    );
+    expect(screen.getByTestId("intent").textContent).toMatch(
+      /attacks next move/i,
+    );
+  });
+
+  it("refuses a swap that makes no match", async () => {
+    render(<Fight seed={SEED} monster={RAT} stepMs={0} />);
+    const shadow = newFight(SEED, RAT);
+    const board = shadow.game.board;
+    // Find a neighbouring pair that makes no match.
+    for (let col = 0; col < board.cols - 1; col++) {
+      const a = { row: 0, col };
+      const b = { row: 0, col: col + 1 };
+      if (!playTurn(shadow, a, b).ok) {
+        await swap(a, b);
+        break;
+      }
+    }
+    expect(screen.getByRole("status").textContent).toMatch(/no match/i);
+    expect(meter(/test rat health/i)).toBe(500);
+  });
+
+  it("shows defeat and lets you try again", async () => {
+    const brute = { ...RAT, damage: 999, every: 1 };
+    render(<Fight seed={SEED} monster={brute} stepMs={0} />);
+    const shadow = newFight(SEED, brute);
+    const [a, b] = findValidMoves(shadow.game.board)[0]!;
+    await swap(a, b);
+
+    expect(screen.getByRole("dialog", { name: /defeated/i })).toBeDefined();
+    expect(meter(/your health/i)).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(meter(/your health/i)).toBe(40);
+  });
+
+  it("shows victory when the monster falls", async () => {
+    const weak = { ...RAT, maxHp: 1, damage: 0 };
+    render(<Fight seed={SEED} monster={weak} stepMs={0} />);
+    let shadow = newFight(SEED, weak);
+    for (let i = 0; i < 50 && shadow.status === "fighting"; i++) {
+      const [a, b] = findValidMoves(shadow.game.board)[0]!;
+      const r = playTurn(shadow, a, b);
+      if (!r.ok) throw new Error("expected a valid move");
+      await swap(a, b);
+      shadow = r.state;
+    }
+    expect(screen.getByRole("dialog", { name: /victory/i })).toBeDefined();
+    expect(meter(/test rat health/i)).toBe(0);
+  });
+});
