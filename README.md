@@ -1,6 +1,7 @@
-# Arcana Cascada — rebuild
+# Dungeon Cascade _(working title)_ — rebuild
 
-Fresh foundations for the next version of the game. The previous game
+Fresh foundations for the next version of the game: a match-three
+dungeon crawl. The previous game
 (**Arcana Cascada**, v1) has been cleared from the working tree but is fully
 recoverable — see [Where v1 went](#where-v1-went).
 
@@ -8,11 +9,11 @@ recoverable — see [Where v1 went](#where-v1-went).
 
 - [x] Best-practice scaffold: app skeleton, tests, lint, format, CI
 - [x] Design brief — [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) (includes the build roadmap)
-- [x] Phase 1 — engine + playable Free Reading board
-- [x] Phase 2 — look & feel (fine-line engraved style, tarot cards, motion, sound)
-- [ ] Phase 3 — The Querent's Path (roguelite run)
-- [ ] Phase 4 — The Spread + Daily Draw
-- [ ] Phase 5 — polish
+- [x] Phase 1 — engine + playable board
+- [x] Phase 2 — look & feel (chalk-and-silhouette style, tile art, motion, sound; Practice mode)
+- [ ] Phase 3 — fights (hero and monster health, armour, attacks)
+- [ ] Phase 4 — The Descent (30 floors, bosses, loot, merchant, upgrades)
+- [ ] Phase 5 — Daily Dungeon + polish
 - [ ] Phase 6 — launch (replace v1 on the live site)
 
 ## Commands
@@ -42,12 +43,12 @@ npm run preview    # serve dist/ locally
 ```
 src/
   game/engine/   pure game rules — no UI, deterministic from a seed, fully tested
-  game/view/     the board and suit tile art (tap, swipe or keyboard to swap)
-  art/           tarot card illustrations (inline SVG)
+  game/view/     the board and tile art (tap, swipe or keyboard to swap)
+  art/           illustrations (inline SVG)
   audio/         synthesised sound effects (Web Audio, no files)
-  components/    shared UI: tarot card, ornaments
-  screens/       one file per screen: title (Splash), Free Reading
-  styles.css     colour and type tokens for the fine-line style
+  components/    shared UI: ornaments
+  screens/       one file per screen: title (Splash), Practice
+  styles.css     colour and type tokens for the chalk-and-silhouette style
 ```
 
 ## Continuous integration
