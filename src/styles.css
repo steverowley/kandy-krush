@@ -1,13 +1,24 @@
-/* Placeholder palette from v1 (deep green, bone cream, gold).
-   Phase 2 replaces this with the full visual system. */
+/* Chalk-and-silhouette dungeon — cream icons in diamond frames on
+   charcoal, chalky ornaments in one colour per tile type, red for danger.
+   See docs/DESIGN_BRIEF.md "Look & feel". */
 :root {
-  --page: #10241c;
-  --felt: #1b3a2f;
-  --card: #f5efdc;
-  --ink: #15131f;
-  --gold: #d4a845;
-  --gold-dim: #8a6d2c;
-  --font-display: Georgia, "Times New Roman", serif;
+  --night: #1a1a1a; /* page */
+  --panel: #222222; /* cards, HUD */
+  --deep: #111111; /* buttons, wells */
+  --line: #555555; /* frames and rules */
+  --cream: #f0e6d2; /* icons and text */
+  --cream-dim: #a39b8b;
+  --red: #e03a3a; /* danger, card edges, the main accent */
+
+  /* One chalk colour per tile type. */
+  --sword: #e2483d;
+  --shield: #2fa6a6;
+  --potion: #5fae4a;
+  --coin: #e8892f;
+  --wild: #8a5cd6;
+
+  --font-display: "Alegreya", Georgia, serif;
+  --font-body: "Fira Sans", system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -19,7 +30,12 @@
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top, var(--felt), var(--page) 70%);
-  color: var(--card);
-  font-family: system-ui, sans-serif;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, #000 140%),
+    var(--night);
+  background-attachment: fixed;
+  color: var(--cream);
+  font: 400 16px/1.5 var(--font-body);
+  -webkit-tap-highlight-color: transparent;
 }

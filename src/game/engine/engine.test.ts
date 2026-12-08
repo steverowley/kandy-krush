@@ -48,8 +48,8 @@ describe("findMatches", () => {
     const b = boardFromRows(["cccw", "wsps", "wpsp", "wsww"], deck());
     const groups = findMatches(b);
     expect(groups.map((g) => [g.suit, g.cells.length]).sort()).toEqual([
-      ["cups", 3],
-      ["wands", 3],
+      ["coin", 3],
+      ["shield", 3],
     ]);
   });
 
@@ -63,7 +63,7 @@ describe("findMatches", () => {
   it("lets a wild complete runs on both sides", () => {
     const b = boardFromRows(["cc*ww", "wspsp", "pwswc"], deck());
     const groups = findMatches(b);
-    expect(groups.map((g) => g.suit).sort()).toEqual(["cups", "wands"]);
+    expect(groups.map((g) => g.suit).sort()).toEqual(["coin", "shield"]);
     expect(groups.every((g) => g.cells.length === 3)).toBe(true);
   });
 
@@ -83,19 +83,19 @@ describe("resolveCascades — first wave", () => {
       chips: 30,
       mult: 2,
       score: 60,
-      sparkBlasts: 0,
+      bombBlasts: 0,
     });
     expect(step!.planted).toEqual([]);
   });
 
-  it("plants a spark from a match of 4, where the player moved", () => {
+  it("plants a bomb from a match of 4, where the player moved", () => {
     const b = boardFromRows(["ccccw", "wspsp", "pwswc"], deck());
     const [step] = resolveCascades(b, deck(9), [{ row: 0, col: 1 }]).steps;
     expect(step!.planted).toHaveLength(1);
     expect(step!.planted[0]!.cell).toEqual({ row: 0, col: 1 });
     expect(step!.planted[0]!.tile).toMatchObject({
-      suit: "cups",
-      kind: "spark",
+      suit: "coin",
+      kind: "bomb",
     });
     expect(step).toMatchObject({ chips: 30, mult: multForMatchSize(4) });
   });
@@ -107,12 +107,12 @@ describe("resolveCascades — first wave", () => {
     expect(step).toMatchObject({ chips: 40, mult: 8 });
   });
 
-  it("blasts the row and column of a spark caught in a match", () => {
+  it("blasts the row and column of a bomb caught in a match", () => {
     const b = boardFromRows(["cCcw", "wsps", "pwsp"], deck());
     const [step] = resolveCascades(b, deck(9)).steps;
     // Row 0 (4 cells) + the rest of column 1 (2 cells) = 6 cleared.
     expect(step!.cleared).toHaveLength(6);
-    expect(step).toMatchObject({ sparkBlasts: 1, chips: 6 * 10 + 30, mult: 2 });
+    expect(step).toMatchObject({ bombBlasts: 1, chips: 6 * 10 + 30, mult: 2 });
   });
 
   it("adds +1 mult per chain wave and settles with no matches", () => {

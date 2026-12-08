@@ -64,20 +64,20 @@ export function resolveCascades(
           : undefined) ?? free[Math.floor(free.length / 2)]!;
       planted.push({
         cell,
-        tile: mintTile(deck, g.suit, g.cells.length >= 5 ? "wild" : "spark"),
+        tile: mintTile(deck, g.suit, g.cells.length >= 5 ? "wild" : "bomb"),
       });
     }
     for (const p of planted) clear.delete(index(board, p.cell));
 
-    // Sparks caught in the clear blast their row and column — and can chain.
-    let sparkBlasts = 0;
+    // Bombs caught in the clear blast their row and column — and can chain.
+    let bombBlasts = 0;
     const plantedIdx = new Set(planted.map((p) => index(board, p.cell)));
     let frontier = [...clear];
     while (frontier.length > 0) {
       const next: number[] = [];
       for (const i of frontier) {
-        if (board.tiles[i]?.kind !== "spark") continue;
-        sparkBlasts++;
+        if (board.tiles[i]?.kind !== "bomb") continue;
+        bombBlasts++;
         const { row, col } = cellAt(board, i);
         const line = [
           ...Array.from({ length: board.cols }, (_, c) => row * board.cols + c),
@@ -99,7 +99,7 @@ export function resolveCascades(
 
     const { chips, mult, score } = scoreWave(
       clear.size,
-      sparkBlasts,
+      bombBlasts,
       matches.map((g) => g.cells.length),
       depth,
     );
@@ -112,7 +112,7 @@ export function resolveCascades(
       matches,
       cleared,
       planted,
-      sparkBlasts,
+      bombBlasts,
       chips,
       mult,
       score,

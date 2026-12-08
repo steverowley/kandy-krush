@@ -1,15 +1,15 @@
-/** The four Minor Arcana suits — the tile colours of the board. */
-export type Suit = "cups" | "wands" | "swords" | "pentacles";
+/** The four tile types — each one an action in a fight. */
+export type Suit = "coin" | "shield" | "sword" | "potion";
 
-export const SUITS: readonly Suit[] = ["cups", "wands", "swords", "pentacles"];
+export const SUITS: readonly Suit[] = ["coin", "shield", "sword", "potion"];
 
 /**
  * Special tiles.
- * - `spark` — planted by a match of 4. When cleared, it also clears its
+ * - `bomb` — planted by a match of 4. When cleared, it also clears its
  *   whole row and column.
  * - `wild` — planted by a match of 5+. Counts as every suit.
  */
-export type TileKind = "spark" | "wild";
+export type TileKind = "bomb" | "wild";
 
 export type Tile = {
   /** Unique for the life of a game, so the view can track tiles. */
@@ -41,11 +41,11 @@ export type CascadeStep = {
   /** 1 for the wave caused by the player's swap, 2+ for chain reactions. */
   depth: number;
   matches: MatchGroup[];
-  /** Every cell cleared this wave, including spark blasts. */
+  /** Every cell cleared this wave, including bomb blasts. */
   cleared: Cell[];
   /** Special tiles planted this wave. */
   planted: { cell: Cell; tile: Tile }[];
-  sparkBlasts: number;
+  bombBlasts: number;
   chips: number;
   mult: number;
   /** chips × mult. */

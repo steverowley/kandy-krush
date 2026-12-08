@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/preact";
 import { findValidMoves, newGame, type Cell } from "../game/engine";
-import { FreeReading } from "./FreeReading";
+import { Practice } from "./Practice";
 
 const SEED = 1234;
 const tileAt = (c: Cell) =>
@@ -17,18 +17,18 @@ const tileAt = (c: Cell) =>
 
 afterEach(cleanup);
 
-describe("FreeReading", () => {
+describe("Practice", () => {
   it("shows the title, an empty score and a full board", () => {
-    render(<FreeReading seed={SEED} stepMs={0} />);
+    render(<Practice seed={SEED} stepMs={0} />);
     expect(
-      screen.getByRole("heading", { name: /arcana cascada/i }),
+      screen.getByRole("heading", { name: /dungeon cascade/i }),
     ).toBeDefined();
     expect(screen.getByTestId("score").textContent).toBe("0");
     expect(document.querySelectorAll(".tile")).toHaveLength(64);
   });
 
   it("scores a valid swap made by tapping two tiles", () => {
-    render(<FreeReading seed={SEED} stepMs={0} />);
+    render(<Practice seed={SEED} stepMs={0} />);
     const [a, b] = findValidMoves(newGame(SEED).board)[0]!;
     fireEvent.click(tileAt(a));
     expect(tileAt(a).getAttribute("aria-pressed")).toBe("true");
@@ -37,13 +37,11 @@ describe("FreeReading", () => {
       Number(screen.getByTestId("score").textContent!.replace(/\D/g, "")),
     ).toBeGreaterThan(0);
     expect(screen.getByTestId("moves").textContent).toBe("1");
-    expect(screen.getByRole("status").textContent).toMatch(
-      /chips × \d+ mult|cascade/,
-    );
+    expect(screen.getByRole("status").textContent).toMatch(/power × \d+|chain/);
   });
 
   it("animates cascades and unlocks the board afterwards", async () => {
-    render(<FreeReading seed={SEED} stepMs={1} />);
+    render(<Practice seed={SEED} stepMs={1} />);
     const [a, b] = findValidMoves(newGame(SEED).board)[0]!;
     fireEvent.click(tileAt(a));
     fireEvent.click(tileAt(b));
@@ -52,7 +50,7 @@ describe("FreeReading", () => {
   });
 
   it("refuses a swap that makes no match", () => {
-    render(<FreeReading seed={SEED} stepMs={0} />);
+    render(<Practice seed={SEED} stepMs={0} />);
     const valid = new Set(
       findValidMoves(newGame(SEED).board).map(
         ([a, b]) => `${a.row},${a.col}-${b.row},${b.col}`,
@@ -63,12 +61,12 @@ describe("FreeReading", () => {
     )!;
     fireEvent.click(tileAt({ row: 0, col }));
     fireEvent.click(tileAt({ row: 0, col: col + 1 }));
-    expect(screen.getByRole("status").textContent).toMatch(/refuse/);
+    expect(screen.getByRole("status").textContent).toMatch(/no match/i);
     expect(screen.getByTestId("moves").textContent).toBe("0");
   });
 
   it("moves focus with the arrow keys", () => {
-    render(<FreeReading seed={SEED} stepMs={0} />);
+    render(<Practice seed={SEED} stepMs={0} />);
     const start = tileAt({ row: 0, col: 0 });
     start.focus();
     fireEvent.keyDown(start, { key: "ArrowRight" });
@@ -77,13 +75,25 @@ describe("FreeReading", () => {
     expect(document.activeElement).toBe(tileAt({ row: 1, col: 1 }));
   });
 
-  it("starts a new reading", () => {
-    render(<FreeReading seed={SEED} stepMs={0} />);
+  it("starts a new board", () => {
+    render(<Practice seed={SEED} stepMs={0} />);
     const [a, b] = findValidMoves(newGame(SEED).board)[0]!;
     fireEvent.click(tileAt(a));
     fireEvent.click(tileAt(b));
-    fireEvent.click(screen.getByRole("button", { name: /new reading/i }));
+    fireEvent.click(screen.getByRole("button", { name: /new board/i }));
     expect(screen.getByTestId("score").textContent).toBe("0");
     expect(screen.getByTestId("moves").textContent).toBe("0");
+  });
+});
+
+describe("Practice sound toggle", () => {
+  it("switches sound off and on", () => {
+    render(<Practice seed={SEED} stepMs={0} />);
+    const toggle = screen.getByRole("button", { name: /sound/i });
+    const wasOn = toggle.getAttribute("aria-pressed") === "true";
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe(String(!wasOn));
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe(String(wasOn));
   });
 });

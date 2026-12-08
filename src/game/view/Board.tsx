@@ -1,21 +1,11 @@
-import { useRef } from "preact/hooks";
-import type { Board as BoardData, Cell, Suit, Tile } from "../engine";
+import { useLayoutEffect, useRef } from "preact/hooks";
+import type { Board as BoardData, Cell, Tile } from "../engine";
+import { TileIcon } from "./TileIcon";
 import "./Board.css";
-
-/**
- * Placeholder glyphs until phase 2 art lands. Playing-card suits descend
- * from the tarot suits, so the mapping is thematic, not arbitrary.
- */
-const GLYPH: Record<Suit, string> = {
-  cups: "♥",
-  wands: "♣",
-  swords: "♠",
-  pentacles: "♦",
-};
 
 export function tileLabel(tile: Tile): string {
   if (tile.kind === "wild") return "Wild";
-  return tile.kind === "spark" ? `${tile.suit}, spark` : tile.suit;
+  return tile.kind === "bomb" ? `${tile.suit}, bomb` : tile.suit;
 }
 
 type Props = {
@@ -40,6 +30,38 @@ export function Board({
 }: Props) {
   const grid = useRef<HTMLDivElement>(null);
   const drag = useRef<{ cell: Cell; x: number; y: number } | null>(null);
+  const lastPos = useRef(new Map<string, DOMRect>());
+
+  // Tiles keep their id as they move, so after each board change we can
+  // slide every tile from where it was to where it is now (FLIP). Tiles
+  // with no previous position drop in from above the board.
+  useLayoutEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const reduce =
+      typeof matchMedia === "function" &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = el.getBoundingClientRect().top;
+    const next = new Map<string, DOMRect>();
+    for (const btn of el.querySelectorAll<HTMLElement>("[data-id]")) {
+      const now = btn.getBoundingClientRect();
+      next.set(btn.dataset.id!, now);
+      if (reduce || typeof btn.animate !== "function") continue;
+      const was = lastPos.current.get(btn.dataset.id!);
+      const dx = was ? was.left - now.left : 0;
+      const dy = was ? was.top - now.top : top - now.bottom;
+      if (dx === 0 && dy === 0) continue;
+      const cells = Math.abs(dy) / (now.height || 1);
+      btn.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+        {
+          duration: Math.min(140 + cells * 35, 380),
+          easing: was && dy === 0 ? "ease-out" : "cubic-bezier(.5,0,.6,1.25)",
+        },
+      );
+    }
+    lastPos.current = next;
+  }, [board]);
 
   const focusCell = (cell: Cell) => {
     grid.current
@@ -125,12 +147,13 @@ export function Board({
             class={[
               "tile",
               `tile--${tile.kind === "wild" ? "wild" : tile.suit}`,
-              tile.kind === "spark" && "tile--spark",
+              tile.kind === "bomb" && "tile--bomb",
               isSelected && "tile--selected",
               clearing.has(i) && "tile--clearing",
             ]
               .filter(Boolean)
               .join(" ")}
+            data-id={tile.id}
             data-row={cell.row}
             data-col={cell.col}
             tabIndex={
@@ -142,9 +165,7 @@ export function Board({
             onClick={() => onSelect(cell)}
             onPointerDown={(e) => onPointerDown(e, cell)}
           >
-            <span aria-hidden="true">
-              {tile.kind === "wild" ? "✦" : GLYPH[tile.suit]}
-            </span>
+            <TileIcon suit={tile.suit} kind={tile.kind} />
           </button>
         );
       })}

@@ -8,8 +8,10 @@ import {
   type Cell,
   type GameState,
 } from "../game/engine";
+import { isMuted, setMuted, sound } from "../audio/sound";
+import { Divider } from "../components/Ornaments";
 import { Board } from "../game/view/Board";
-import "./FreeReading.css";
+import "./Practice.css";
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
 
@@ -24,10 +26,10 @@ type Props = {
   stepMs?: number;
 };
 
-/** Mode I — endless practice. No target, no move budget. */
-export function FreeReading({
+/** Practice — a calm board with no monster, target or move budget. */
+export function Practice({
   seed,
-  stepMs = prefersReducedMotion() ? 0 : 200,
+  stepMs = prefersReducedMotion() ? 0 : 240,
 }: Props) {
   const [game, setGame] = useState<GameState>(() =>
     newGame(seed ?? randomSeed()),
@@ -36,10 +38,11 @@ export function FreeReading({
   const [clearing, setClearing] = useState<Set<number>>(new Set());
   const [selected, setSelected] = useState<Cell | null>(null);
   const [busy, setBusy] = useState(false);
-  const [reading, setReading] = useState(
-    "Swap two neighbouring cards to make a row of three.",
+  const [line, setLine] = useState(
+    "Swap two neighbouring tiles to make a row of three.",
   );
-  // Bumped on every new move or reading so stale animations stop.
+  const [muted, setMutedState] = useState(isMuted);
+  // Bumped on every new move or board so stale animations stop.
   const run = useRef(0);
 
   useEffect(() => () => void run.current++, []);
@@ -50,10 +53,11 @@ export function FreeReading({
     setSelected(null);
     const result = trySwap(game, a, b);
     if (!result.ok) {
-      setReading(
+      sound.refuse();
+      setLine(
         result.reason === "no-match"
-          ? "The cards refuse — that swap makes no match."
-          : "Only neighbouring cards can swap.",
+          ? "No match — the tiles slide back."
+          : "Only neighbouring tiles can swap.",
       );
       return;
     }
@@ -70,9 +74,12 @@ export function FreeReading({
         setClearing(
           new Set(step.cleared.map((c) => c.row * before.cols + c.col)),
         );
-        setReading(
-          `Wave ${step.depth}: ${step.chips} chips × ${step.mult} mult`,
+        setLine(`Wave ${step.depth}: ${step.chips} power × ${step.mult}`);
+        sound.wave(
+          step.depth,
+          step.matches.map((m) => m.suit),
         );
+        if (step.bombBlasts > 0) sound.bomb();
         await wait(stepMs);
         if (run.current !== token) return;
         setClearing(new Set());
@@ -82,16 +89,21 @@ export function FreeReading({
         before = step.board;
       }
       setBusy(false);
+    } else {
+      sound.wave(
+        result.steps.length,
+        result.steps.at(-1)!.matches.map((m) => m.suit),
+      );
     }
 
     const waves = result.steps.length;
     const first = result.steps[0]!;
     setShown(result.state.board);
-    setReading(
+    setLine(
       waves === 1
-        ? `${first.chips} chips × ${first.mult} mult = ${total}`
-        : `${waves}-wave cascade! ${total}` +
-            (result.reshuffled ? " · the deck reshuffles" : ""),
+        ? `${first.chips} power × ${first.mult} = ${total}`
+        : `${waves}-wave chain! ${total}` +
+            (result.reshuffled ? " · the board reshuffles" : ""),
     );
   };
 
@@ -100,7 +112,10 @@ export function FreeReading({
     if (selected && selected.row === cell.row && selected.col === cell.col)
       setSelected(null);
     else if (selected && isAdjacent(selected, cell)) void swap(selected, cell);
-    else setSelected(cell);
+    else {
+      sound.select();
+      setSelected(cell);
+    }
   };
 
   const restart = () => {
@@ -111,17 +126,19 @@ export function FreeReading({
     setClearing(new Set());
     setSelected(null);
     setBusy(false);
-    setReading("A fresh spread. Swap two neighbouring cards to begin.");
+    setLine("A fresh board. Swap two neighbouring tiles to begin.");
+    sound.deal();
   };
 
   return (
-    <main class="reading">
-      <header class="reading__header">
-        <p class="reading__eyebrow">I · Free Reading</p>
-        <h1 class="reading__title">Arcana Cascada</h1>
+    <main class="practice">
+      <header class="practice__header">
+        <Divider />
+        <p class="practice__eyebrow">Practice</p>
+        <h1 class="practice__title">Dungeon Cascade</h1>
       </header>
 
-      <dl class="reading__hud">
+      <dl class="practice__hud">
         <div>
           <dt>Score</dt>
           <dd data-testid="score">{game.score.toLocaleString()}</dd>
@@ -132,8 +149,8 @@ export function FreeReading({
         </div>
       </dl>
 
-      <p class="reading__line" role="status" aria-live="polite">
-        {reading}
+      <p class="practice__line" role="status" aria-live="polite">
+        {line}
       </p>
 
       <Board
@@ -145,9 +162,24 @@ export function FreeReading({
         onSwap={(a, b) => void swap(a, b)}
       />
 
-      <button type="button" class="reading__button" onClick={restart}>
-        New reading
-      </button>
+      <Divider />
+
+      <div class="practice__actions">
+        <button type="button" class="practice__button" onClick={restart}>
+          New board
+        </button>
+        <button
+          type="button"
+          class="practice__mute"
+          aria-pressed={!muted}
+          onClick={() => {
+            setMuted(!muted);
+            setMutedState(!muted);
+          }}
+        >
+          {muted ? "Sound off" : "Sound on"}
+        </button>
+      </div>
     </main>
   );
 }

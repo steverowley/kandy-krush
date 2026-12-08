@@ -1,0 +1,92 @@
+.splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100dvh;
+  padding: 24px 16px 40px;
+  overflow-x: clip;
+}
+
+.emblem {
+  width: min(78vw, 320px);
+  height: auto;
+}
+
+.emblem__eyes {
+  animation: blink 5s infinite;
+}
+
+.ornament--divider {
+  width: min(70vw, 260px);
+}
+
+.splash__title {
+  margin: 4px 0 0;
+  font: 800 clamp(2.4rem, 12vw, 3.4rem) / 1 var(--font-display);
+  text-align: center;
+}
+
+.splash__tagline {
+  margin: 0 0 14px;
+  color: var(--cream-dim);
+  letter-spacing: 0.04em;
+}
+
+/* A rough red brush stroke. */
+.splash__begin {
+  min-height: 52px;
+  padding: 10px 48px;
+  border: 0;
+  background: var(--red);
+  color: var(--deep);
+  font: 800 1.35rem var(--font-display);
+  clip-path: polygon(
+    3% 10%,
+    50% 0,
+    97% 8%,
+    100% 50%,
+    97% 92%,
+    50% 100%,
+    3% 90%,
+    0 50%
+  );
+  cursor: pointer;
+}
+
+.splash__begin:active {
+  transform: scale(0.96);
+}
+
+.splash__begin:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 4px;
+}
+
+.splash__soon {
+  margin: 0;
+  color: var(--cream-dim);
+  font-size: 0.85rem;
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+.emblem__eyes {
+  transform-origin: 120px 122px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem__eyes {
+    animation: none;
+  }
+}

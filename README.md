@@ -1,6 +1,7 @@
-# Arcana Cascada — rebuild
+# Dungeon Cascade _(working title)_ — rebuild
 
-Fresh foundations for the next version of the game. The previous game
+Fresh foundations for the next version of the game: a match-three
+dungeon crawl. The previous game
 (**Arcana Cascada**, v1) has been cleared from the working tree but is fully
 recoverable — see [Where v1 went](#where-v1-went).
 
@@ -8,12 +9,13 @@ recoverable — see [Where v1 went](#where-v1-went).
 
 - [x] Best-practice scaffold: app skeleton, tests, lint, format, CI
 - [x] Design brief — [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) (includes the build roadmap)
-- [x] Phase 1 — engine + playable Free Reading board
-- [ ] Phase 2 — look & feel
-- [ ] Phase 3 — The Querent's Path (roguelite run)
-- [ ] Phase 4 — The Spread + Daily Draw
-- [ ] Phase 5 — polish
-- [ ] Phase 6 — launch (replace v1 on the live site)
+- [x] Phase 1 — engine + playable board
+- [x] Phase 2 — look & feel (chalk-and-silhouette style, tile art, motion, sound; Practice mode)
+- [ ] Phase 3 — fights (hero and monster health, armour, attacks)
+- [ ] Phase 4 — The Descent (30 floors, bosses, levels and skills, loot, merchant, upgrades)
+- [ ] Phase 5 — classes (pick and unlock, skills)
+- [ ] Phase 6 — Daily Dungeon + polish
+- [ ] Phase 7 — launch (replace v1 on the live site)
 
 ## Commands
 
@@ -42,9 +44,12 @@ npm run preview    # serve dist/ locally
 ```
 src/
   game/engine/   pure game rules — no UI, deterministic from a seed, fully tested
-  game/view/     the board component (tap, swipe or keyboard to swap)
-  screens/       one file per screen (currently Free Reading)
-  styles.css     placeholder palette until phase 2
+  game/view/     the board and tile art (tap, swipe or keyboard to swap)
+  art/           illustrations (inline SVG)
+  audio/         synthesised sound effects (Web Audio, no files)
+  components/    shared UI: ornaments
+  screens/       one file per screen: title (Splash), Practice
+  styles.css     colour and type tokens for the chalk-and-silhouette style
 ```
 
 ## Continuous integration

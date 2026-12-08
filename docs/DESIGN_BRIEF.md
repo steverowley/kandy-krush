@@ -1,84 +1,138 @@
-# Design Brief — Arcana Cascada
+# Design Brief — Dungeon Cascade _(working title)_
 
 This document is the spec everything else gets built from. Unmarked lines
 are decisions; anything marked _(proposal)_ is open to change.
 
 ## Why rebuild
 
-v1 wasn't abandoned because the design was wrong — the core idea stays. It's
-being rebuilt from clean foundations because the tools available to build it
-are now much better. Goal: **the same game, made properly** — tighter code,
-better feel, better art, fewer rough edges.
+v1 wasn't abandoned because the design was wrong — its roguelike dungeon
+run was the part worth keeping. It's being rebuilt from clean foundations
+because the tools available to build it are now much better. Goal: **the
+best idea from v1, made properly** — tighter code, better feel, better
+art, fewer rough edges.
 
 ## The pitch
 
-A fortune-teller's match-three roguelite. Every move is a card turned; every
-cascade is the reading coming true.
+A match-three dungeon crawl. Every swap is a blow struck; every cascade
+is a flurry of steel. Go down floor by floor, fight what lives there, and
+see how deep you can get.
 
 ## The player fantasy
 
-The player is the **reader at the table** — a fortune-teller in a candlelit
-parlour, turning cards for strangers. Five minutes of play should feel
-mysterious, a little theatrical, and rewarding: small rituals, big reveals.
+The player is **an adventurer going down into the dark** with a sword, a
+shield and not enough potions. Five minutes of play should feel tense and
+rewarding: a close fight, a lucky cascade that turns it, loot to choose,
+then the stairs down.
 
-_(proposal)_ The mood is "carnival mystic" rather than "horror": wonder and
-showmanship, not dread.
+The mood is **torchlit dread**: cold stone, warm flame, danger just
+outside the light — exciting, not grim.
 
 ## Core loop
 
-**Match-three + roguelite, in the spirit of deck-building score-chasers.**
+1. **Match to act.** Swap tiles to match three or more. Each tile type is
+   an action:
+   - **Swords** deal damage to the monster.
+   - **Shields** add armour, which soaks up the next hits.
+   - **Potions** heal the hero.
+   - **Coins** are gold for the merchant.
 
-1. **Match.** Swap tiles to match three or more of a suit (cups, wands,
-   swords, pentacles). Match-4 plants a special tile; match-5+ plants a wild.
-   Cascades chain.
-2. **Score as Chips × Mult.** Cleared tiles earn chips; match size and
-   cascade depth build the multiplier. The big number reveal at the end of
-   each move is the payoff moment.
-3. **Beat the chamber.** Each chamber has a score target and a move budget.
-   Some are bosses with a rule twist.
-4. **Visit the Parlour (shop).** Spend coins on **Major Arcana** (passive
-   rule-benders that stack into builds) and **Minor Arcana** (one-shot
-   consumables), plus vouchers and rerolls.
-5. **Go deeper.** Targets climb. A run ends in victory or permanent loss;
-   unlocks carry across runs.
+   Match-4 plants a **bomb** (clears its row and column); match-5+ plants
+   a **wild**. Cascades chain, and deeper waves hit harder (the existing
+   Chips × Mult maths becomes the damage multiplier).
 
-The "one more go" pull: discovering combinations of Arcana that break the
-scoring wide open.
+2. **The monster fights back.** It attacks every few moves; a countdown
+   above it shows when. Armour absorbs damage first, then health.
+3. **Clear the floor.** Kill the monster, earn experience (XP) and take
+   the stairs down. Floors 10, 20 and 30 are bosses with a rule twist.
+4. **Choose loot.** After each floor, pick 1 of 3 rewards (stat boosts,
+   tile upgrades, relics that combine into builds). Every few floors a
+   **merchant** sells gear for gold.
+5. **Level up.** Enough XP raises the hero's level. **Every level-up
+   offers a choice of 3: learn a new skill, or upgrade one you already
+   have** (skills have ranks I–III). Levels reset each run.
+6. **Go deeper.** The hero's health carries from floor to floor; at zero
+   the run ends. Gems earned on every run buy permanent upgrades and
+   unlock new classes.
+
+The "one more go" pull: finding skill and relic combinations that turn a
+weak hero into an unstoppable one — and unlocking the next class to try.
+
+## Classes and skills
+
+Each run starts by **picking a class**. One class is open from the start;
+the rest are **unlocked** by playing.
+
+- **A class sets:** starting health and armour, a bonus on one tile type,
+  one starting skill, and its own pool of skills to learn when levelling
+  up (plus a shared pool any class can draw from).
+- **Skills** are either **active** — charged by matching tiles, then
+  tapped to fire — or **passive**, always on. Each has three ranks; an
+  upgrade makes it stronger or adds a twist.
+- **Level-ups vs loot:** levelling grows the hero's skills; floor loot and
+  the merchant give items and relics. Two separate ways to build.
+
+_(proposal)_ Starting roster:
+
+| Class         | Tile bonus        | Starting skill                               | Unlock                  |
+| ------------- | ----------------- | -------------------------------------------- | ----------------------- |
+| **Knight**    | Shields give +50% | _Shield Bash_ — turn your armour into damage | Open from the start     |
+| **Rogue**     | Coins give +50%   | _Backstab_ — next sword match hits double    | Reach floor 5           |
+| **Alchemist** | Potions give +50% | _Firebomb_ — plant a bomb tile anywhere      | Beat the first boss     |
+| **Berserker** | Swords give +50%  | _Rage_ — lower health, harder hits           | Deal 1,000 damage total |
+| **Cleric**    | Wild gems heal    | _Sanctuary_ — block the next monster attack  | Win a Daily Dungeon     |
 
 ## Look & feel
 
-Occult and fortune-telling throughout. Reference points:
+**Chalk and silhouette** — flat cream icons inside thin diamond frames,
+on charcoal, ringed with hand-chalked ornaments. Dark and a little
+occult, but crisp, readable and charming rather than grim.
 
-- Tarot decks (Major and Minor Arcana), suit symbols, card frames
-- Fortune-teller's parlour: crystal ball, candles, velvet cloth, incense smoke
-- Astrology and esoterica: moons, stars, zodiac, sigils, palmistry hands
-- Vintage carnival and sideshow signage for headlines
+- **Colour:** charcoal page (`#1a1a1a`), darker panels (`#222222`),
+  cream for icons and text (`#f0e6d2`), grey frames (`#555555`) and red
+  (`#e03a3a`) for danger, accents and card edges. Each tile type owns
+  **one chalk colour**: swords red (`#e2483d`), shields teal (`#2fa6a6`),
+  potions green (`#5fae4a`), coins orange (`#e8892f`), the wild purple
+  (`#8a5cd6`).
+- **Icons:** solid cream silhouettes — chunky, simple, no outlines or
+  shading — with details cut out in the background colour. Each type
+  differs in shape as well as colour, so the board reads for colour-blind
+  players too.
+- **Frames:** every icon sits in a thin diamond frame. Ornaments round
+  it — rays, tick marks, small crosses, curls — are drawn in a rough,
+  chalky line in the icon's colour.
+- **Cards and panels:** dark panel with a thin inset frame line; red edge
+  for important ones (loot, bosses). Divider rules are thin red lines
+  with ticks and rings round a small diamond.
+- **Type:** Alegreya (bold, bookish serif) for titles, numbers and
+  buttons; Fira Sans for body text and small capital labels.
+- **Buttons:** rough brush-stroke shapes — red for the main action, black
+  for the rest — with serif labels.
+- **Board:** charcoal tiles on a darker well inside a thin double frame;
+  the selected tile gets a red edge.
+- **Motion:** tiles pop and spin away when cleared, bombs pulse, the
+  eyes in the dark blink.
 
-_(proposal)_ Keep v1's look as the starting point: deep green / near-black
-backdrop, bone-cream cardstock, gold foil accents, heavy serif headlines with
-a cursive flourish.
+Reference: owner-supplied icon and card sheets in a chalk-and-silhouette
+style. All game art is original — inspired by the style, never copying
+specific icons, characters or layouts from other games.
 
-**Must NOT look like:** gore or horror, Halloween costume-shop kitsch, or a
-generic candy match-three. All art and names are original — inspired by the
-genre, not copied from any existing game.
+**Must NOT look like:** candy or pastel match-three, glossy 3D, gore or
+realistic horror, neon arcade, or a direct copy of the reference game.
 
 ## Structure
 
-All four v1 modes stay:
+- **The Descent** — the full run: pick a class, 30 floors, bosses on
+  10/20/30, level-ups, loot, merchant, permanent upgrades.
+- **Daily Dungeon** — one shared seeded dungeon per day (the daily hook).
+- **Practice** — a calm board with no monster, for learning the tiles.
 
-- **Free Reading** — endless, relaxed practice. No target, no budget.
-- **The Spread** — hand-made chapters themed on the Major Arcana, with
-  objectives and up to three stars each.
-- **Daily Draw** — one shared seeded puzzle per day (the daily hook).
-- **The Querent's Path** — the full roguelite run: pick a class, walk the
-  chambers, shop in the Parlour, face bosses, reach The World.
+## What changes from the earlier rebuild
 
-## What changes from v1
-
-- **Stays:** the name, theme, match-three + roguelite design and all four
-  modes.
-- **Changes:** the build quality. Rebuilt from scratch on the new scaffold,
-  with v1 used as a reference rather than copied wholesale.
+- **Stays:** the engine — board, matching, cascades, bombs and wilds,
+  scoring maths, seeded randomness, sound.
+- **Changes:** the theme (tarot → dungeon crawl), the art direction and
+  the mode list. The tarot work (Death card, engraved tiles) stays in the
+  git history.
 
 ## Deliberately out of scope
 
@@ -87,20 +141,24 @@ All four v1 modes stay:
 ## Build roadmap
 
 Each phase is one or more pull requests, and the game is playable from the
-end of phase 1 onward. The live site keeps serving v1 until phase 6.
+end of phase 1 onward. The live site keeps serving v1 until phase 7.
 
-1. **Engine + board.** Match-three rules, cascades, special tiles, Chips ×
-   Mult scoring, seeded randomness — fully tested. A playable board in
-   Free Reading.
-2. **Look & feel.** Visual system, tarot card component, tile art, motion,
-   sound.
-3. **The Querent's Path.** Chambers, targets, bosses, Parlour shop, Major
-   and Minor Arcana, coins, classes, unlocks.
-4. **The Spread + Daily Draw.** Hand-made chapters with stars; daily seed.
-5. **Polish.** Tutorial, settings, save/resume, accessibility, offline
-   install.
-6. **Launch.** Replace v1 on the live site.
+1. **Engine + board.** _(done)_ Match-three rules, cascades, special
+   tiles, scoring, seeded randomness — fully tested.
+2. **Look & feel.** Dungeon visual system, tile art, title screen, motion,
+   sound. Practice mode playable.
+3. **Fights.** Hero and monster health, armour, attack countdowns, tile
+   actions, a single floor won or lost.
+4. **The Descent.** 30 floors, bosses, XP and level-ups with skills,
+   loot picks, merchant, gold, gems and permanent upgrades.
+5. **Classes.** Class select, the starting roster, unlocks and each
+   class's skill pool.
+6. **Daily Dungeon + polish.** Daily seed, tutorial, settings,
+   save/resume, accessibility, offline install.
+7. **Launch.** Replace v1 on the live site.
 
 ## Open questions
 
-- Which v1 Arcana and bosses are worth keeping, and which need rethinking?
+- The final name (owner is gathering references).
+- Which v1 roguelike upgrades, relics and bosses are worth bringing back.
+- The full skill list for each class.
