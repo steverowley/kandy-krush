@@ -137,12 +137,12 @@ export function Practice({
       <Divider />
 
       <div class="practice__actions">
-        <button type="button" class="practice__button" onClick={restart}>
+        <button type="button" class="btn btn--primary" onClick={restart}>
           New board
         </button>
         <button
           type="button"
-          class="practice__mute"
+          class="btn"
           aria-pressed={!muted}
           onClick={() => {
             setMuted(!muted);
