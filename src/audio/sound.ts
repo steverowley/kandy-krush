@@ -230,6 +230,32 @@ export const sound = {
       { freq: 700, to: 55, dur: 0.35, type: "sawtooth", gain: 0.05 },
       thud(0.35, 0.02),
     ),
+  /** The monster strikes: a low snarl and a heavy hit. */
+  monsterAttack: () => {
+    play(
+      { freq: 160, to: 70, dur: 0.35, type: "sawtooth", gain: 0.06 },
+      { freq: 167, to: 74, dur: 0.35, type: "sawtooth", gain: 0.04 },
+      thud(0.4, 0.12),
+    );
+    swish(900, 300, 0.25, 0.08, 0.1);
+  },
+  /** Armour soaks a hit: a dull iron clang. */
+  block: () => play(...bell(pitchForDepth(2) / 2, 0.1), thud(0.2)),
+  /** The monster falls: a rising minor arpeggio that resolves high. */
+  victory: () =>
+    play(
+      ...[1, 3, 5, 8].flatMap((step, i) =>
+        bell(pitchForDepth(step), 0.07, i * 0.13),
+      ),
+    ),
+  /** The hero falls: a slow descent into the dark. */
+  defeat: () =>
+    play(
+      ...[5, 4, 2, 1].flatMap((step, i) =>
+        bell(pitchForDepth(step) / 2, 0.08, i * 0.28),
+      ),
+      thud(0.3, 1.1),
+    ),
   /** A fresh board is dealt: a slow minor arpeggio. */
   deal: () =>
     play(
