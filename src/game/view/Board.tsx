@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Board as BoardData, Cell, Tile } from "../engine";
-import { SuitIcon } from "./SuitIcon";
+import { TileIcon } from "./TileIcon";
 import "./Board.css";
 
 export function tileLabel(tile: Tile): string {
   if (tile.kind === "wild") return "Wild";
-  return tile.kind === "spark" ? `${tile.suit}, spark` : tile.suit;
+  return tile.kind === "bomb" ? `${tile.suit}, bomb` : tile.suit;
 }
 
 type Props = {
@@ -147,7 +147,7 @@ export function Board({
             class={[
               "tile",
               `tile--${tile.kind === "wild" ? "wild" : tile.suit}`,
-              tile.kind === "spark" && "tile--spark",
+              tile.kind === "bomb" && "tile--bomb",
               isSelected && "tile--selected",
               clearing.has(i) && "tile--clearing",
             ]
@@ -165,7 +165,7 @@ export function Board({
             onClick={() => onSelect(cell)}
             onPointerDown={(e) => onPointerDown(e, cell)}
           >
-            <SuitIcon suit={tile.suit} kind={tile.kind} />
+            <TileIcon suit={tile.suit} kind={tile.kind} />
           </button>
         );
       })}

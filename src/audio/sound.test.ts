@@ -16,7 +16,7 @@ describe("sound", () => {
     expect(() => {
       sound.select();
       sound.wave(3);
-      sound.spark();
+      sound.bomb();
       sound.refuse();
       sound.deal();
     }).not.toThrow();

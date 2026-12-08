@@ -1,41 +1,38 @@
 /**
- * Engraved divider rule: fine line, crescent, eight-point star, crescent,
- * fine line, with a small circle at each end. Takes the text colour.
+ * Divider rule: a thin red line with bar ticks and rings, and a small
+ * diamond at its heart.
  */
 export function Divider() {
-  const c = "currentColor";
+  const c = "var(--red)";
   return (
     <svg
       class="ornament ornament--divider"
       viewBox="0 0 240 24"
       aria-hidden="true"
     >
-      <circle
-        cx="4"
-        cy="12"
-        r="2.2"
-        fill="none"
-        stroke={c}
-        stroke-width="1.1"
-      />
-      <path d="M8 12H92M148 12H232" stroke={c} stroke-width="1.1" />
-      <circle
-        cx="236"
-        cy="12"
-        r="2.2"
-        fill="none"
-        stroke={c}
-        stroke-width="1.1"
-      />
-      <path d="M104 5A7 7 0 1 0 104 19 9 9 0 0 1 104 5Z" fill={c} />
-      <path d="M136 5A7 7 0 1 1 136 19 9 9 0 0 0 136 5Z" fill={c} />
-      <path
-        d="M120 2L122 10 130 12 122 14 120 22 118 14 110 12 118 10ZM114 6L120 12 126 6M114 18L120 12 126 18"
-        fill={c}
-        stroke={c}
-        stroke-width="0.6"
-        stroke-linejoin="round"
-      />
+      <g fill="none" stroke={c} stroke-width="1.6" stroke-linecap="round">
+        <path d="M6 12H100M140 12H234M28 7V17M212 7V17" />
+        <circle cx="86" cy="12" r="3.4" fill="var(--night)" />
+        <circle cx="154" cy="12" r="3.4" fill="var(--night)" />
+        <path d="M120 3L130 12 120 21 110 12Z" fill="var(--night)" />
+      </g>
+      <circle cx="120" cy="12" r="2.6" fill={c} />
     </svg>
+  );
+}
+
+/** Rough chalk edges for ornaments: a slight wobble from fractal noise. */
+export function ChalkFilter({ id }: { id: string }) {
+  return (
+    <filter id={id}>
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.8"
+        numOctaves="2"
+        seed="3"
+        result="noise"
+      />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" />
+    </filter>
   );
 }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
-import { FreeReading } from "./screens/FreeReading";
+import { Practice } from "./screens/Practice";
 import { Splash } from "./screens/Splash";
 
 /** Screens are addressed by a plain #hash so the back button works. */
-const FREE_READING = "#free-reading";
+const PRACTICE = "#practice";
 
 export function App() {
   const [hash, setHash] = useState(() => location.hash);
@@ -14,12 +14,12 @@ export function App() {
     return () => removeEventListener("hashchange", onChange);
   }, []);
 
-  if (hash === FREE_READING) return <FreeReading />;
+  if (hash === PRACTICE) return <Practice />;
   return (
     <Splash
       onBegin={() => {
-        location.hash = FREE_READING;
-        setHash(FREE_READING);
+        location.hash = PRACTICE;
+        setHash(PRACTICE);
       }}
     />
   );

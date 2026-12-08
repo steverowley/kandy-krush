@@ -1,14 +1,15 @@
-/* A printed grid: thin black rules between paper tiles, double frame. */
+/* Charcoal tiles on a darker well, inside a thin double frame. */
 .board {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 1px;
-  width: min(92vw, 470px);
+  gap: 2px;
+  width: min(94vw, 470px);
   aspect-ratio: 1;
-  border: 2px solid var(--ink);
-  background: var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--deep);
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
   overflow: clip; /* new tiles drop in from above, hidden until inside */
   touch-action: none; /* swipes swap tiles instead of scrolling the page */
   user-select: none;
@@ -20,33 +21,21 @@
   place-items: center;
   padding: 0;
   border: 0;
-  background: var(--paper);
+  background: var(--panel);
   cursor: pointer;
   transition:
     transform 140ms ease,
-    opacity 180ms ease;
+    opacity 180ms ease,
+    filter 180ms ease;
 }
 
-/* Fine diagonal hatching in the lower-right corner. */
-.tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--ink) 0 0.6px,
-    transparent 0.6px 4px
-  );
-  opacity: 0.22;
-  mask-image: linear-gradient(135deg, transparent 62%, #000 95%);
-  pointer-events: none;
+.tile-icon {
+  width: 94%;
+  height: 94%;
 }
 
-.suit-icon {
-  position: relative;
-  z-index: 1;
-  width: 80%;
-  height: 80%;
+.tile-icon__chalk {
+  opacity: 0.85;
 }
 
 .tile:disabled {
@@ -54,45 +43,37 @@
 }
 
 .tile:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -4px;
+  outline: 2px solid var(--cream);
+  outline-offset: -2px;
 }
 
 .tile--empty {
-  background: var(--paper);
-}
-.tile--empty::after {
-  content: none;
+  background: transparent;
 }
 
-.tile--wild {
-  background: var(--ink);
-}
-.tile--wild::after {
-  content: none;
-}
-
-.tile--spark .suit-icon__rays {
-  transform-origin: 24px 24px;
-  animation: turn 6s linear infinite;
+.tile--bomb .tile-icon__fuse {
+  animation: pulse 0.8s ease-in-out infinite alternate;
 }
 
 .tile--selected {
   z-index: 2;
-  transform: scale(1.08);
-  box-shadow:
-    inset 0 0 0 2px var(--accent),
-    0 4px 10px rgb(0 0 0 / 0.18);
+  transform: scale(1.1);
+  background: #2e2e2e;
+  box-shadow: 0 0 0 2px var(--red);
+}
+.tile--selected .tile-icon__chalk {
+  opacity: 1;
 }
 
 .tile--clearing {
-  transform: scale(1.2);
+  transform: scale(1.3) rotate(8deg);
   opacity: 0;
+  filter: brightness(2);
 }
 
-@keyframes turn {
+@keyframes pulse {
   to {
-    transform: rotate(360deg);
+    opacity: 0.3;
   }
 }
 
@@ -100,7 +81,7 @@
   .tile {
     transition: none;
   }
-  .tile--spark .suit-icon__rays {
+  .tile--bomb .tile-icon__fuse {
     animation: none;
   }
 }

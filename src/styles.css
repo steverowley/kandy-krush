@@ -1,17 +1,25 @@
-/* Fine-line engraved tarot — black line on white with one red spot colour.
+/* Chalk-and-silhouette dungeon — cream icons in diamond frames on
+   charcoal, chalky ornaments in one colour per tile type, red for danger.
    See docs/DESIGN_BRIEF.md "Look & feel". */
 :root {
-  --ink: #151515;
-  --paper: #ffffff;
-  --ground: #f6f4ef; /* page, a touch warmer than the cards */
-  --accent: #e2262b; /* the single red spot colour */
+  --night: #1a1a1a; /* page */
+  --panel: #222222; /* cards, HUD */
+  --deep: #111111; /* buttons, wells */
+  --line: #555555; /* frames and rules */
+  --cream: #f0e6d2; /* icons and text */
+  --cream-dim: #a39b8b;
+  --red: #e03a3a; /* danger, card edges, the main accent */
 
-  /* Kept so the title text shadow etc. resolve; tiles are all paper. */
-  --shine: var(--paper);
+  /* One chalk colour per tile type. */
+  --sword: #e2483d;
+  --shield: #2fa6a6;
+  --potion: #5fae4a;
+  --coin: #e8892f;
+  --wild: #8a5cd6;
 
-  --font-display: "Cinzel", Georgia, serif;
-  --font-body: "Josefin Sans", system-ui, sans-serif;
-  color-scheme: light;
+  --font-display: "Alegreya", Georgia, serif;
+  --font-body: "Fira Sans", system-ui, sans-serif;
+  color-scheme: dark;
 }
 
 *,
@@ -22,8 +30,12 @@
 
 body {
   margin: 0;
-  background: var(--ground);
-  color: var(--ink);
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, #000 140%),
+    var(--night);
+  background-attachment: fixed;
+  color: var(--cream);
   font: 400 16px/1.5 var(--font-body);
   -webkit-tap-highlight-color: transparent;
 }

@@ -1,16 +1,16 @@
-.reading {
+.practice {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   min-height: 100dvh;
-  padding: 20px 12px 32px;
+  padding: 20px 10px 32px;
 }
 
-.reading__header {
+.practice__header {
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: 2px;
   text-align: center;
 }
 
@@ -18,51 +18,59 @@
   width: min(70vw, 260px);
 }
 
-.reading__eyebrow {
-  margin: 6px 0 0;
-  font-size: 0.95rem;
+.practice__eyebrow {
+  margin: 4px 0 0;
+  color: var(--red);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
 }
 
-.reading__title {
+.practice__title {
   margin: 0;
-  font: 700 clamp(2rem, 9vw, 2.75rem) / 1.05 var(--font-display);
+  font: 800 clamp(2rem, 9vw, 2.75rem) / 1.05 var(--font-display);
 }
 
-.reading__hud {
+/* HUD boxes as small cards: dark panel, thin inner frame. */
+.practice__hud {
   display: flex;
   gap: 10px;
   margin: 0;
 }
 
-.reading__hud div {
+.practice__hud div {
   min-width: 118px;
-  padding: 6px 14px 8px;
-  border: 1.5px solid var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-  background: var(--paper);
+  padding: 7px 14px 8px;
+  border: 1px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: -5px;
+  background: var(--panel);
   text-align: center;
 }
 
-.reading__hud dt {
-  font-size: 0.8rem;
+.practice__hud dt {
+  color: var(--cream-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.reading__hud dd {
+.practice__hud dd {
   margin: 0;
-  font: 700 1.75rem/1.15 var(--font-display);
-  font-variant-numeric: tabular-nums;
+  font: 800 1.75rem/1.15 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-.reading__line {
+.practice__line {
   min-height: 3em;
   max-width: 32ch;
   margin: 0;
+  color: var(--cream-dim);
   text-align: center;
   text-wrap: balance;
 }
 
-.reading__actions {
+.practice__actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -70,35 +78,40 @@
   gap: 12px;
 }
 
-.reading__button,
-.reading__mute {
+/* Buttons as rough black brush strokes with cream serif text. */
+.practice__button,
+.practice__mute {
   min-height: 46px;
-  padding: 12px 22px 10px;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  font: 600 0.85rem var(--font-body);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  padding: 10px 26px;
+  border: 0;
+  background: var(--deep);
+  color: var(--cream);
+  font: 700 1.05rem var(--font-display);
+  clip-path: polygon(
+    3% 8%,
+    50% 0,
+    97% 6%,
+    100% 50%,
+    98% 94%,
+    50% 100%,
+    2% 92%,
+    0 50%
+  );
   cursor: pointer;
 }
 
-.reading__button {
-  background: var(--ink);
-  color: var(--paper);
+.practice__button {
+  background: var(--red);
+  color: var(--deep);
 }
 
-.reading__button:active {
-  background: var(--accent);
-  border-color: var(--accent);
+.practice__button:active,
+.practice__mute:active {
+  transform: scale(0.96);
 }
 
-.reading__mute {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.reading__button:focus-visible,
-.reading__mute:focus-visible {
-  outline: 2px solid var(--accent);
+.practice__button:focus-visible,
+.practice__mute:focus-visible {
+  outline: 2px solid var(--cream);
   outline-offset: 3px;
 }

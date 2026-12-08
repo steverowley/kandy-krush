@@ -1,201 +1,135 @@
-import { Rays } from "../../art/Rays";
 import type { Suit, TileKind } from "../engine";
 
 /**
- * Suit tiles as small engravings on a 48×48 grid: thin even lines,
- * hatching, and one solid mass or the red spot colour per suit, so each
- * suit has its own weight: black chalice, red pentacle, open sword,
- * sprouting wand.
+ * Tiles as flat cream silhouettes inside a thin diamond frame, on a
+ * 48×48 grid. The frame, the tick marks and the corner crosses are
+ * chalked in the tile type's own colour; the silhouettes differ in shape
+ * too, so the board reads for colour-blind players.
  */
-const INK = "var(--ink)";
-const PAPER = "var(--paper)";
-const RED = "var(--accent)";
-const line = {
-  fill: "none",
-  stroke: INK,
-  "stroke-width": 1.7,
-  "stroke-linecap": "round",
-  "stroke-linejoin": "round",
-} as const;
-const fine = { ...line, "stroke-width": 1 } as const;
+const CREAM = "var(--cream)";
+const CUT = "var(--night)";
 
-function Cups() {
+function Sword() {
   return (
     <>
-      {/* Bowl in solid ink with engraved highlights */}
+      <path d="M24 9L27.5 13.5V29H20.5V13.5Z" fill={CREAM} />
+      <rect x="15" y="28.5" width="18" height="4.2" rx="2.1" fill={CREAM} />
+      <rect x="22" y="32" width="4" height="5.5" fill={CREAM} />
+      <circle cx="24" cy="39" r="2.6" fill={CREAM} />
       <path
-        d="M12.5 8H35.5C35.5 19.5 30.5 25 24 25S12.5 19.5 12.5 8Z"
-        fill={INK}
-      />
-      <path d="M11 8H37" {...line} stroke-width="1.6" />
-      <path
-        d="M15.5 11C15.8 15.5 17.3 19 19.8 21.4M18 11.5C18.2 14.5 19 17 20.4 18.8"
-        {...fine}
-        stroke={PAPER}
-      />
-      {/* Stem with knop */}
-      <path d="M22.6 25V35M25.4 25V35" {...line} stroke-width="1.1" />
-      <ellipse cx="24" cy="30" rx="3.6" ry="1.9" fill={INK} />
-      {/* Foot */}
-      <path
-        d="M16 40.5C16 37 19.5 35.5 24 35.5S32 37 32 40.5Z"
-        {...line}
-        fill={PAPER}
-      />
-      <path d="M14 40.5H34" {...line} stroke-width="1.6" />
-      <path d="M27 37.4L28.6 39.6M29.2 38L30.4 39.7" {...fine} />
-    </>
-  );
-}
-
-function Wands() {
-  const leaf = (x: number, y: number, a: number) => (
-    <g transform={`translate(${x} ${y}) rotate(${a})`}>
-      <path
-        d="M0 0C2.6-3 7.4-3 10 0 7.4 3 2.6 3 0 0Z"
-        {...line}
-        fill={PAPER}
-        stroke-width="1"
-      />
-      <path d="M1 0H8.4" {...fine} stroke-width="0.6" />
-    </g>
-  );
-  return (
-    <g transform="rotate(35 24 24)">
-      {/* Staff with grain and knots */}
-      <path
-        d="M22.4 6H25.6L25.2 44H22.8Z"
-        {...line}
-        fill={PAPER}
-        stroke-width="1.1"
-      />
-      <path d="M24 10V17M23.8 26V33" {...fine} stroke-width="0.6" />
-      <path d="M22.6 21.5Q24 20.4 25.4 21.5M22.8 37Q24 36 25.2 37" {...fine} />
-      {leaf(25.4, 14, -40)}
-      {leaf(22.6, 24, -140)}
-      {leaf(25.3, 31, -35)}
-      {/* Sprouting crown */}
-      {leaf(24, 6, -90)}
-      {leaf(24, 6.5, -130)}
-      {leaf(24, 6.5, -50)}
-    </g>
-  );
-}
-
-function Swords() {
-  return (
-    <>
-      {/* Blade with fuller */}
-      <path
-        d="M24 2.5L27 6.5V29.5H21V6.5Z"
-        {...line}
-        fill={PAPER}
-        stroke-width="1.1"
-      />
-      <path d="M24 8V27" {...fine} stroke-dasharray="2 1.6" />
-      {/* Crossguard with ring terminals */}
-      <path
-        d="M13 29.5H35V32.5H13Z"
-        {...line}
-        fill={PAPER}
-        stroke-width="1.1"
-      />
-      <circle
-        cx="11"
-        cy="31"
-        r="2.2"
-        {...line}
-        fill={PAPER}
-        stroke-width="1.1"
-      />
-      <circle
-        cx="37"
-        cy="31"
-        r="2.2"
-        {...line}
-        fill={PAPER}
-        stroke-width="1.1"
-      />
-      {/* Wrapped grip and pommel */}
-      <path d="M22.2 32.5H25.8V40H22.2Z" fill={INK} />
-      <path
-        d="M22.2 34.5L25.8 33.4M22.2 36.8L25.8 35.7M22.2 39.1L25.8 38"
-        {...fine}
-        stroke={PAPER}
-      />
-      <path
-        d="M24 40L26.6 43 24 46 21.4 43Z"
-        {...line}
-        fill={PAPER}
-        stroke-width="1.1"
+        d="M24 14V26"
+        stroke={CUT}
+        stroke-width="1.4"
+        stroke-linecap="round"
       />
     </>
   );
 }
 
-function Pentacles() {
+function Shield() {
   return (
     <>
-      <circle cx="24" cy="24" r="18.5" {...line} stroke-width="1.1" />
+      <path
+        d="M24 10.5C28.5 12.6 31.5 13 35 13 35 25 31 32.5 24 37.5 17 32.5 13 25 13 13 16.5 13 19.5 12.6 24 10.5Z"
+        fill={CREAM}
+      />
+      <path
+        d="M18 20.5L24 25.5 30 20.5"
+        fill="none"
+        stroke={CUT}
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
+function Potion() {
+  return (
+    <>
+      <rect x="19.5" y="11" width="9" height="4.5" rx="1.5" fill={CREAM} />
+      <rect x="21.3" y="15" width="5.4" height="7" fill={CREAM} />
+      <circle cx="24" cy="29" r="9.5" fill={CREAM} />
+      <path
+        d="M16.5 28.5Q20.25 26 24 28.5T31.5 28.5"
+        fill="none"
+        stroke={CUT}
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+      <circle cx="26.5" cy="33" r="1.6" fill={CUT} />
+    </>
+  );
+}
+
+function Coin() {
+  return (
+    <>
+      <circle cx="24" cy="24" r="11" fill={CREAM} />
       <circle
         cx="24"
         cy="24"
-        r="16.2"
+        r="7.6"
         fill="none"
-        stroke={RED}
-        stroke-width="3.6"
+        stroke={CUT}
+        stroke-width="1.6"
       />
-      <circle cx="24" cy="24" r="14" {...line} stroke-width="1.1" />
-      <polygon
-        points="24,11 31.6,33.5 12.2,19.6 35.8,19.6 16.4,33.5"
-        {...line}
-        stroke-width="1.1"
-      />
+      <path d="M24 19.5L27.5 24 24 28.5 20.5 24Z" fill={CUT} />
     </>
   );
 }
 
-/** The wild: an all-seeing eye in a ray halo, pale lines on a black tile. */
-function Eye() {
+/** The wild: a cut gem that counts as every type. */
+function Gem() {
   return (
     <>
-      <Rays r1={14} r2={21} n={36} color={PAPER} width={0.7} />
+      <path d="M18 14H30L35.5 21 24 36 12.5 21Z" fill={CREAM} />
       <path
-        d="M9 24C15 16 33 16 39 24 33 32 15 32 9 24Z"
-        fill={INK}
-        stroke={PAPER}
-        stroke-width="1.1"
-      />
-      <path
-        d="M12 21.6C17 17.6 31 17.6 36 21.6"
+        d="M12.5 21H35.5M20.5 21 24 14 27.5 21 24 36 20.5 21Z"
         fill="none"
-        stroke={PAPER}
-        stroke-width="0.6"
+        stroke={CUT}
+        stroke-width="1.3"
+        stroke-linejoin="round"
       />
-      <circle cx="24" cy="24" r="5.6" fill={RED} />
-      <circle cx="24" cy="24" r="2.4" fill={INK} />
-      <circle cx="22.4" cy="22.4" r="0.9" fill={PAPER} />
     </>
   );
 }
 
-const GLYPHS: Record<Suit, () => preact.JSX.Element> = {
-  cups: Cups,
-  wands: Wands,
-  swords: Swords,
-  pentacles: Pentacles,
+const ICONS: Record<Suit, () => preact.JSX.Element> = {
+  sword: Sword,
+  shield: Shield,
+  potion: Potion,
+  coin: Coin,
 };
 
-export function SuitIcon({ suit, kind }: { suit: Suit; kind?: TileKind }) {
-  const Glyph = kind === "wild" ? Eye : GLYPHS[suit];
+export function TileIcon({ suit, kind }: { suit: Suit; kind?: TileKind }) {
+  const Icon = kind === "wild" ? Gem : ICONS[suit];
+  const colour = `var(--${kind === "wild" ? "wild" : suit})`;
   return (
-    <svg class="suit-icon" viewBox="0 0 48 48" aria-hidden="true">
-      {kind === "spark" && (
-        <g class="suit-icon__rays">
-          <Rays r1={19.5} r2={23.5} n={24} color={RED} width={1.1} />
-        </g>
+    <svg class="tile-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <g
+        class="tile-icon__chalk"
+        fill="none"
+        stroke={colour}
+        stroke-width="1.4"
+        stroke-linecap="round"
+      >
+        <path class="tile-icon__frame" d="M24 2.5L45.5 24 24 45.5 2.5 24Z" />
+        <path d="M24 5.5V8M24 40V42.5M5.5 24H8M40 24H42.5" />
+        <path d="M6 6L9 9M9 6L6 9M39 39L42 42M42 39L39 42M42 6L39 9M6 42L9 39" />
+      </g>
+      {kind === "bomb" && (
+        <path
+          class="tile-icon__fuse"
+          d="M24 7L41 24 24 41 7 24Z"
+          fill="none"
+          stroke={colour}
+          stroke-width="2.4"
+          stroke-dasharray="3 3"
+        />
       )}
-      <Glyph />
+      <Icon />
     </svg>
   );
 }

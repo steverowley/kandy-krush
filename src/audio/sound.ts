@@ -98,8 +98,8 @@ export const sound = {
       { freq: note * 2, dur: 0.18, type: "sine", gain: 0.04 },
     );
   },
-  /** A spark blasts its row and column. */
-  spark: () =>
+  /** A bomb blasts its row and column. */
+  bomb: () =>
     play({ freq: 1600, to: 240, dur: 0.22, type: "sawtooth", gain: 0.05 }),
   /** A fresh board is dealt. */
   deal: () =>

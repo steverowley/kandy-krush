@@ -60,19 +60,19 @@ export function swapTiles(board: Board, a: Cell, b: Cell): Board {
 /** Build a board from a grid of suit initials — handy for tests. */
 export function boardFromRows(rows: string[], deck: Deck): Board {
   const bySymbol: Record<string, Suit> = {
-    c: "cups",
-    w: "wands",
-    s: "swords",
-    p: "pentacles",
+    c: "coin",
+    w: "shield",
+    s: "sword",
+    p: "potion",
   };
   const tiles: Tile[] = [];
   for (const line of rows) {
     for (const ch of line) {
       const suit = bySymbol[ch.toLowerCase()];
-      if (ch === "*") tiles.push(mintTile(deck, "cups", "wild"));
+      if (ch === "*") tiles.push(mintTile(deck, "coin", "wild"));
       else if (suit)
         tiles.push(
-          mintTile(deck, suit, ch === ch.toUpperCase() ? "spark" : undefined),
+          mintTile(deck, suit, ch === ch.toUpperCase() ? "bomb" : undefined),
         );
       else throw new Error(`Unknown tile symbol "${ch}"`);
     }
