@@ -72,13 +72,13 @@ describe("fireSkill", () => {
     expect(isReady(r.state.hero, "fireball")).toBe(false);
   });
 
-  it("Shield Bash spends armour as damage", () => {
+  it("Shield Bash hits for a multiple of your armour, and keeps it", () => {
     const f = newFight(1, OGRE, charged({ bash: 2 }));
     f.hero.armour = 10;
     const r = fireSkill(f, "bash");
     if (!r.ok) throw new Error("expected the skill to fire");
     expect(r.damage).toBe(40);
-    expect(r.state.hero.armour).toBe(0);
+    expect(r.state.hero.armour).toBe(10);
   });
 
   it("Mend heals, but not past max health", () => {

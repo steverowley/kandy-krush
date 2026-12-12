@@ -177,7 +177,7 @@ describe("Fight", () => {
       charge: { fireball: 15 },
     } as const;
     render(<Fight seed={SEED} monster={RAT} hero={hero} stepMs={0} />);
-    const mend = screen.getByRole("button", { name: /mend, 0 of 18/i });
+    const mend = screen.getByRole("button", { name: /mend, 0 of 24/i });
     expect((mend as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole("button", { name: /fireball, ready/i }));

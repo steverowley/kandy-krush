@@ -50,9 +50,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     suit: "shield",
     cost: 8,
     ranks: [
-      "Spend your armour as 3× damage",
-      "Spend your armour as 4× damage",
-      "Spend your armour as 5× damage",
+      "Hit for 3× your armour",
+      "Hit for 4× your armour",
+      "Hit for 5× your armour",
     ],
   },
   mend: {
@@ -60,11 +60,11 @@ export const SKILLS: Record<SkillId, Skill> = {
     name: "Mend",
     kind: "active",
     suit: "potion",
-    cost: 18,
+    cost: 24,
     ranks: [
-      "Heal 20% of your max health",
+      "Heal 15% of your max health",
+      "Heal 22% of your max health",
       "Heal 30% of your max health",
-      "Heal 40% of your max health",
     ],
   },
   smoke: {
@@ -107,7 +107,7 @@ export const SKILLS: Record<SkillId, Skill> = {
 
 const FIREBALL = [0.15, 0.22, 0.3] as const;
 const BASH = [3, 4, 5] as const;
-const MEND = [0.2, 0.3, 0.4] as const;
+const MEND = [0.15, 0.22, 0.3] as const;
 const SMOKE = [1, 2, 3] as const;
 const THICK_SKIN = [4, 8, 12] as const;
 const SECOND_WIND = [4, 7, 10] as const;
@@ -182,7 +182,6 @@ export function fireSkill(state: FightState, id: SkillId): SkillResult {
       break;
     case "bash":
       damage = hero.armour * BASH[i];
-      hero = { ...hero, armour: 0 };
       break;
     case "mend":
       heal = Math.min(hero.maxHp - hero.hp, Math.round(hero.maxHp * MEND[i]));
