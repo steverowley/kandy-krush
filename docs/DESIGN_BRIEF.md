@@ -118,6 +118,21 @@ With every skill and sensible shopping (about 1.5 buys a visit), the
 balance bot averages floor 21 and clears the Descent in roughly 1 run
 in 3 — revisit prices after playtesting.
 
+### Gems and upgrades (built in phase 4d)
+
+Every run ends with gems, won or lost: 1 per floor cleared, 5 per boss
+beaten and 20 more for clearing the Descent. Gems are kept on the
+device and spent between runs on upgrades every later run starts with.
+
+| Upgrade        | Per level              | Levels | Gem costs          |
+| -------------- | ---------------------- | ------ | ------------------ |
+| Vitality       | +5 starting max health | 5      | 10, 20, 30, 40, 50 |
+| Heirloom purse | +40 starting gold      | 3      | 15, 30, 45         |
+| Scholar        | +20% XP                | 3      | 25, 50, 75         |
+| Keen edge      | +1 power for swords    | 2      | 40, 80             |
+
+Everything costs 510 gems — roughly 20–25 average runs.
+
 ## Look & feel
 
 **Chalk and silhouette** — flat cream icons inside thin diamond frames,
@@ -197,7 +212,8 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
      The shared skill pool is below; classes add their own in phase 5.
    - 4c _(done)_ — the merchant: after every third floor, four wares
      for gold, priced by depth (see below).
-   - 4d — gems and permanent upgrades.
+   - 4d _(done)_ — gems after every run, spent between runs on
+     permanent upgrades (see below).
 5. **Classes.** Class select, the starting roster, unlocks and each
    class's skill pool.
 6. **Daily Dungeon + polish.** Daily seed, tutorial, settings,

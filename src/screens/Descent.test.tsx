@@ -9,6 +9,7 @@ import {
   newRun,
   type RunState,
 } from "../game/run";
+import { saveMeta } from "../game/meta";
 import { Descent, bestFloor } from "./Descent";
 
 beforeEach(() => localStorage.clear());
@@ -31,6 +32,20 @@ describe("Descent", () => {
     render(<Descent seed={7} stepMs={0} />);
     expect(screen.getByText(/^floor 1$/i)).toBeDefined();
     expect(meter(/your health/i)).toBe(40);
+  });
+
+  it("starts a run with the permanent upgrades bought", () => {
+    saveMeta({ gems: 0, upgrades: { vitality: 2 } });
+    render(<Descent seed={7} stepMs={0} />);
+    expect(meter(/your health/i)).toBe(50);
+  });
+
+  it("shows the gems a finished run earns", () => {
+    const lost = endFight({ ...newRun(7), floor: 12 }, newHero(), false);
+    render(<Descent start={lost} stepMs={0} onUpgrades={() => {}} />);
+    // 11 floors cleared + the floor 10 boss.
+    expect(screen.getByText(/\+16 gems/)).toBeDefined();
+    expect(screen.getByRole("button", { name: /upgrades/i })).toBeDefined();
   });
 
   it("offers three rewards, then goes down with the hero as they were", () => {
