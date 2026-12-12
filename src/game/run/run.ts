@@ -1,5 +1,4 @@
 import { createRng, nextInt, pick } from "../engine/rng";
-import type { Suit } from "../engine";
 import {
   MONSTERS,
   SKILLS,
@@ -11,6 +10,14 @@ import {
   type Rank,
   type SkillId,
 } from "../fight";
+import {
+  addBonus,
+  applyWare,
+  drawStock,
+  isShopFloor,
+  type StockItem,
+  type WareId,
+} from "./shop";
 
 /**
  * The Descent: floor after floor of fights, one hero carried through.
@@ -18,13 +25,13 @@ import {
  * hears how each one ended.
  *
  * Win a floor → earn XP (level up: pick a skill) → pick one of three
- * rewards → next floor.
+ * rewards → every third floor, visit the merchant → next floor.
  * Lose a floor → the run is over. Clear floor 30 → the run is won.
  */
 export const FLOORS = 30;
 export const BOSS_FLOORS = [10, 20, 30] as const;
 
-export type Stage = "fight" | "level" | "loot" | "won" | "lost";
+export type Stage = "fight" | "level" | "loot" | "shop" | "won" | "lost";
 
 export type LootId = "draught" | "heart" | "whetstone" | "bulwark" | "herbs";
 
@@ -48,6 +55,8 @@ export type RunState = {
   pending: number;
   /** The skills on offer while `stage` is "level". */
   offers: SkillOffer[];
+  /** The merchant's wares while `stage` is "shop". */
+  stock: StockItem[];
 };
 
 /** Max health gained on each level-up. */
@@ -156,6 +165,7 @@ export function newRun(seed: number): RunState {
     level: 1,
     pending: 0,
     offers: [],
+    stock: [],
   };
 }
 
@@ -244,12 +254,6 @@ export function chooseSkill(run: RunState, id: SkillId): RunState {
   });
 }
 
-function addBonus(hero: Hero, suit: Suit): Hero {
-  const bonus = { ...hero.bonus };
-  bonus[suit] = (bonus[suit] ?? 0) + 1;
-  return { ...hero, bonus };
-}
-
 export function applyLoot(hero: Hero, id: LootId): Hero {
   switch (id) {
     case "draught":
@@ -270,13 +274,37 @@ export function applyLoot(hero: Hero, id: LootId): Hero {
 }
 
 /** Take one of the offered rewards and go down to the next floor. */
+/** Down the stairs to the next floor's fight. */
+function descend(run: RunState): RunState {
+  return { ...run, floor: run.floor + 1, stage: "fight", loot: [], stock: [] };
+}
+
+/** Take one of the offered rewards: then the merchant, or the next floor. */
 export function chooseLoot(run: RunState, id: LootId): RunState {
   if (run.stage !== "loot" || !run.loot.some((l) => l.id === id)) return run;
+  const next = { ...run, hero: applyLoot(run.hero, id), loot: [] };
+  if (!isShopFloor(run.floor)) return descend(next);
+  return {
+    ...next,
+    stage: "shop",
+    stock: drawStock(floorSeed(run), run.floor),
+  };
+}
+
+/** Buy one of the merchant's wares, if it's in stock and affordable. */
+export function buy(run: RunState, id: WareId): RunState {
+  const item = run.stock.find((i) => i.id === id);
+  if (run.stage !== "shop" || !item || item.sold) return run;
+  if (run.hero.gold < item.price) return run;
+  const hero = applyWare({ ...run.hero, gold: run.hero.gold - item.price }, id);
   return {
     ...run,
-    hero: applyLoot(run.hero, id),
-    floor: run.floor + 1,
-    stage: "fight",
-    loot: [],
+    hero,
+    stock: run.stock.map((i) => (i.id === id ? { ...i, sold: true } : i)),
   };
+}
+
+/** Leave the merchant and go down to the next floor. */
+export function leaveShop(run: RunState): RunState {
+  return run.stage === "shop" ? descend(run) : run;
 }
