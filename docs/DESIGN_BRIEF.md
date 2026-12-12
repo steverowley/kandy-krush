@@ -83,6 +83,25 @@ _(proposal)_ Starting roster:
 | **Berserker** | Swords give +50%  | _Rage_ — lower health, harder hits           | Deal 1,000 damage total |
 | **Cleric**    | Wild gems heal    | _Sanctuary_ — block the next monster attack  | Win a Daily Dungeon     |
 
+### Shared skills (built in phase 4b)
+
+Every hero can learn these. Active skills charge from one tile type and
+are tapped to fire; firing doesn't use a move, and charge carries
+between floors.
+
+| Skill       | Type    | Charge     | Rank I → III                                 |
+| ----------- | ------- | ---------- | -------------------------------------------- |
+| Fireball    | Active  | 15 swords  | Burn 15% → 30% of the monster's max health   |
+| Shield Bash | Active  | 8 shields  | Hit for 3× → 5× your armour (armour is kept) |
+| Mend        | Active  | 24 potions | Heal 15% → 30% of max health                 |
+| Smoke Bomb  | Active  | 18 coins   | Delay the next attack by 1 → 3 moves         |
+| Thick Skin  | Passive | —          | Start every fight with 4 → 12 armour         |
+| Second Wind | Passive | —          | Heal 4 → 10 after every floor                |
+
+Tuned with a bot that only judges what a player can see: with every
+skill available it averages floor 18, and about 1 run in 20 clears all
+30 floors — room left for the merchant and gems.
+
 ## Look & feel
 
 **Chalk and silhouette** — flat cream icons inside thin diamond frames,
@@ -153,11 +172,13 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
    countdowns, tile actions, four first-floor monsters, a single fight
    won or lost.
 4. **The Descent.** In four steps:
-   - 4a _(done)_ — the run: 30 floors, monsters 30% tougher and 14%
-     harder-hitting per floor, bosses on 10/20/30 (Rat King, Elder Ooze,
-     Bone Lord), a pick-one-of-three reward after each win, deepest floor
-     remembered.
-   - 4b — XP, level-ups and skills.
+   - 4a _(done)_ — the run: 30 floors that get tougher (steadily at
+     first, faster deeper down), bosses on 10/20/30 (Rat King, Elder
+     Ooze, Bone Lord), a pick-one-of-three reward after each win,
+     deepest floor remembered.
+   - 4b _(done)_ — XP (bosses give triple), +4 max health per level, and
+     a choice of three skills to learn or upgrade on every level-up.
+     The shared skill pool is below; classes add their own in phase 5.
    - 4c — the merchant: spend gold.
    - 4d — gems and permanent upgrades.
 5. **Classes.** Class select, the starting roster, unlocks and each

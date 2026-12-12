@@ -1,12 +1,17 @@
 import { useRef, useState } from "preact/hooks";
 import { isAdjacent, swapTiles, type Cell } from "../game/engine";
 import {
+  SKILLS,
+  activeSkills,
+  fireSkill,
+  isReady,
   newFight,
   playTurn,
   type Effects,
   type FightState,
   type Hero,
   type MonsterKind,
+  type SkillId,
 } from "../game/fight";
 import { MonsterIcon } from "../art/MonsterIcon";
 import { isMuted, setMuted, sound } from "../audio/sound";
@@ -36,6 +41,8 @@ type Props = {
   hero?: Hero;
   /** Which floor of the Descent this is, shown above the monster. */
   floor?: number;
+  /** The hero's level in the Descent, shown in the hero bar. */
+  level?: number;
   /**
    * Part of a run: the verdict hands the finished fight back here
    * instead of offering a rematch.
@@ -114,6 +121,7 @@ export function Fight({
   onLeave,
   hero: startHero,
   floor,
+  level,
   onDone,
 }: Props) {
   const [fight, setFight] = useState<FightState>(() =>
@@ -240,6 +248,37 @@ export function Fight({
     }
   };
 
+  const cast = (id: SkillId) => {
+    if (resolving || over) return;
+    const result = fireSkill(fight, id);
+    if (!result.ok) return;
+    const skill = SKILLS[id];
+    const next = result.state;
+    setFight(next);
+    setView(viewOf(next));
+    setSelected(null);
+    sound.skill(skill.suit);
+    if (result.damage) {
+      pop(`−${result.damage}`, "hurt", "foe");
+      flash("monster");
+    }
+    if (result.heal) pop(`+${result.heal}`, "heal", "hero");
+    setLine(
+      result.damage
+        ? `${skill.name} hits for ${result.damage}!`
+        : result.heal
+          ? `${skill.name} heals ${result.heal}.`
+          : result.delay
+            ? `${skill.name}! ${the(monster)} attacks ${result.delay} ${result.delay === 1 ? "move" : "moves"} later.`
+            : `${skill.name} fizzles — nothing to use.`,
+    );
+    if (next.status === "won") {
+      setLine(`${the(monster)} falls!`);
+      sound.victory();
+      setOver(true);
+    }
+  };
+
   const select = (cell: Cell) => {
     if (resolving || over) return;
     if (selected && selected.row === cell.row && selected.col === cell.col)
@@ -319,10 +358,43 @@ export function Fight({
         onSwap={(a, b) => void swap(a, b)}
       />
 
+      {activeSkills(hero).length > 0 && (
+        <section class="skills" aria-label="Skills">
+          {activeSkills(hero).map((skill) => {
+            const charge = hero.charge?.[skill.id] ?? 0;
+            const ready = isReady(hero, skill.id);
+            return (
+              <button
+                key={skill.id}
+                type="button"
+                class={`skill${ready ? " is-ready" : ""}`}
+                disabled={!ready || resolving || over}
+                onClick={() => cast(skill.id)}
+                aria-label={
+                  ready
+                    ? `${skill.name}, ready`
+                    : `${skill.name}, ${charge} of ${skill.cost} charged`
+                }
+              >
+                <TileIcon suit={skill.suit} />
+                <span class="skill__name">{skill.name}</span>
+                <span class="skill__charge" aria-hidden="true">
+                  <span
+                    class={`skill__fill skill__fill--${skill.suit}`}
+                    style={{ width: `${(charge / skill.cost) * 100}%` }}
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </section>
+      )}
+
       <section
-        class={`hero${hit === "hero" ? " is-hit" : ""}`}
+        class={`hero${level !== undefined ? " hero--levelled" : ""}${hit === "hero" ? " is-hit" : ""}`}
         aria-label="You"
       >
+        {level !== undefined && <span class="hero__level">Lv {level}</span>}
         <Meter
           label="Your health"
           value={view.heroHp}

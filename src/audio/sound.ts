@@ -239,6 +239,18 @@ export const sound = {
     );
     swish(900, 300, 0.25, 0.08, 0.1);
   },
+  /** A skill fires: a rising rush, then its tile's voice up high. */
+  skill: (suit: Suit) => {
+    swish(300, 1600, 0.3, 0.07);
+    VOICES[suit](pitchForDepth(10), 0.18);
+  },
+  /** A level is gained: bells climbing an octave and a half. */
+  levelUp: () =>
+    play(
+      ...[1, 5, 8, 12].flatMap((step, i) =>
+        bell(pitchForDepth(step), 0.06, i * 0.09),
+      ),
+    ),
   /** Armour soaks a hit: a dull iron clang. */
   block: () => play(...bell(pitchForDepth(2) / 2, 0.1), thud(0.2)),
   /** The monster falls: a rising minor arpeggio that resolves high. */

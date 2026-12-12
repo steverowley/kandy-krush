@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { newHero } from "../fight";
 import {
   FLOORS,
+  LEVEL_HP,
+  chooseSkill,
+  drawOffers,
+  levelFor,
+  xpFor,
+  xpForLevel,
   applyLoot,
   chooseLoot,
   drawLoot,
@@ -10,6 +16,7 @@ import {
   isBossFloor,
   monsterForFloor,
   newRun,
+  type RunState,
 } from "./run";
 
 describe("monsterForFloor", () => {
@@ -105,5 +112,90 @@ describe("applyLoot", () => {
   it("stacks tile power bonuses", () => {
     const twice = applyLoot(applyLoot(hero, "whetstone"), "whetstone");
     expect(twice.bonus).toEqual({ sword: 2 });
+  });
+});
+
+describe("experience", () => {
+  it("grows with depth, and bosses give triple", () => {
+    expect(xpFor(1)).toBe(12);
+    expect(xpFor(9)).toBe(28);
+    expect(xpFor(10)).toBe(90);
+  });
+
+  it("needs 20 XP for level 2, then 10 more each level", () => {
+    expect([2, 3, 4].map(xpForLevel)).toEqual([20, 50, 90]);
+    expect(levelFor(0)).toBe(1);
+    expect(levelFor(19)).toBe(1);
+    expect(levelFor(20)).toBe(2);
+    expect(levelFor(95)).toBe(4);
+  });
+});
+
+describe("levelling up", () => {
+  /** A run on `floor` with `xp` already earned. */
+  const at = (floor: number, xp: number): RunState => {
+    const run = { ...newRun(3), floor, xp };
+    return { ...run, level: levelFor(xp) };
+  };
+
+  it("offers a skill, then the floor's rewards", () => {
+    const run = endFight(at(2, 12), { ...newHero(), hp: 20 }, true);
+    expect(run).toMatchObject({ stage: "level", level: 2, pending: 1 });
+    expect(run.hero).toMatchObject({ maxHp: 40 + LEVEL_HP, hp: 20 + LEVEL_HP });
+    expect(run.offers).toHaveLength(3);
+    expect(run.offers.every((o) => o.rank === 1)).toBe(true);
+
+    const id = run.offers[0]!.id;
+    const next = chooseSkill(run, id);
+    expect(next.hero.skills).toEqual({ [id]: 1 });
+    expect(next).toMatchObject({ stage: "loot", pending: 0, offers: [] });
+    expect(next.loot).toHaveLength(3);
+  });
+
+  it("asks once per level gained", () => {
+    // Beating the floor-10 boss (90 XP) from 45 XP: level 2 → 4.
+    const run = endFight(at(10, 45), newHero(), true);
+    expect(run).toMatchObject({ stage: "level", level: 4, pending: 2 });
+    const second = chooseSkill(run, run.offers[0]!.id);
+    expect(second).toMatchObject({ stage: "level", pending: 1 });
+    const done = chooseSkill(second, second.offers[0]!.id);
+    expect(done.stage).toBe("loot");
+  });
+
+  it("offers upgrades for learned skills, never past rank III", () => {
+    const hero = { ...newHero(), skills: { fireball: 3, mend: 2 } } as const;
+    for (let level = 2; level < 12; level++) {
+      const offers = drawOffers(1, 4, level, hero);
+      expect(offers.some((o) => o.id === "fireball")).toBe(false);
+      const mend = offers.find((o) => o.id === "mend");
+      if (mend) expect(mend.rank).toBe(3);
+    }
+  });
+
+  it("skips to the rewards once every skill is maxed", () => {
+    const skills = {
+      fireball: 3,
+      bash: 3,
+      mend: 3,
+      smoke: 3,
+      thickskin: 3,
+      secondwind: 3,
+    } as const;
+    const run = endFight(at(2, 12), { ...newHero(), skills }, true);
+    expect(run.stage).toBe("loot");
+  });
+
+  it("ignores a skill that isn't on offer", () => {
+    const run = endFight(at(2, 12), newHero(), true);
+    const missing = (
+      ["fireball", "bash", "mend", "smoke", "thickskin", "secondwind"] as const
+    ).find((id) => !run.offers.some((o) => o.id === id))!;
+    expect(chooseSkill(run, missing)).toBe(run);
+  });
+
+  it("heals with Second Wind after a win", () => {
+    const hero = { ...newHero(), hp: 10, skills: { secondwind: 1 } } as const;
+    const run = endFight(newRun(1), hero, true);
+    expect(run.hero.hp).toBe(14);
   });
 });

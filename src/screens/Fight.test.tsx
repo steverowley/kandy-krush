@@ -166,4 +166,33 @@ describe("Fight", () => {
     fireEvent.click(screen.getByRole("button", { name: /continue/i }));
     expect(done).toBe("lost");
   });
+
+  it("fires a charged skill without using a move", () => {
+    const hero = {
+      hp: 40,
+      maxHp: 40,
+      armour: 0,
+      gold: 0,
+      skills: { fireball: 1, mend: 1 },
+      charge: { fireball: 15 },
+    } as const;
+    render(<Fight seed={SEED} monster={RAT} hero={hero} stepMs={0} />);
+    const mend = screen.getByRole("button", { name: /mend, 0 of 24/i });
+    expect((mend as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: /fireball, ready/i }));
+    expect(meter(/test rat health/i)).toBe(500 - 75);
+    expect(screen.getByRole("status").textContent).toBe(
+      "Fireball hits for 75!",
+    );
+    expect(screen.getByTestId("intent").textContent).toMatch(/in 2 moves/i);
+    expect(
+      screen.getByRole("button", { name: /fireball, 0 of 15/i }),
+    ).toBeDefined();
+  });
+
+  it("shows no skill bar for a hero without skills", () => {
+    render(<Fight seed={SEED} monster={RAT} stepMs={0} />);
+    expect(screen.queryByRole("region", { name: /skills/i })).toBeNull();
+  });
 });
