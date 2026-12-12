@@ -1,23 +1,37 @@
 import { createRng, nextInt, pick } from "../engine/rng";
 import type { Suit } from "../engine";
-import { MONSTERS, type Hero, type MonsterKind, newHero } from "../fight";
+import {
+  MONSTERS,
+  SKILLS,
+  floorHeal,
+  newHero,
+  rankOf,
+  type Hero,
+  type MonsterKind,
+  type Rank,
+  type SkillId,
+} from "../fight";
 
 /**
  * The Descent: floor after floor of fights, one hero carried through.
  * Pure and JSON-safe. The fight itself is played elsewhere; the run only
  * hears how each one ended.
  *
- * Win a floor → pick one of three rewards → next floor.
+ * Win a floor → earn XP (level up: pick a skill) → pick one of three
+ * rewards → next floor.
  * Lose a floor → the run is over. Clear floor 30 → the run is won.
  */
 export const FLOORS = 30;
 export const BOSS_FLOORS = [10, 20, 30] as const;
 
-export type Stage = "fight" | "loot" | "won" | "lost";
+export type Stage = "fight" | "level" | "loot" | "won" | "lost";
 
 export type LootId = "draught" | "heart" | "whetstone" | "bulwark" | "herbs";
 
 export type Loot = { id: LootId; name: string; text: string };
+
+/** A level-up choice: learn a skill (rank 1) or raise it to `rank`. */
+export type SkillOffer = { id: SkillId; rank: Rank };
 
 export type RunState = {
   seed: number;
@@ -27,7 +41,34 @@ export type RunState = {
   stage: Stage;
   /** The three rewards on offer while `stage` is "loot". */
   loot: Loot[];
+  /** Experience earned this run. */
+  xp: number;
+  level: number;
+  /** Level-ups still to choose a skill for. */
+  pending: number;
+  /** The skills on offer while `stage` is "level". */
+  offers: SkillOffer[];
 };
+
+/** Max health gained on each level-up. */
+export const LEVEL_HP = 4;
+
+/** XP for clearing a floor; bosses give triple. */
+export function xpFor(floor: number): number {
+  return (10 + 2 * floor) * (isBossFloor(floor) ? 3 : 1);
+}
+
+/** Total XP needed to reach `level`: 20 for level 2, then 10 more each. */
+export function xpForLevel(level: number): number {
+  const n = level - 1;
+  return 20 * n + 5 * n * (n - 1);
+}
+
+export function levelFor(xp: number): number {
+  let level = 1;
+  while (xpForLevel(level + 1) <= xp) level++;
+  return level;
+}
 
 const LOOT: Record<LootId, Loot> = {
   draught: {
@@ -97,7 +138,56 @@ export function monsterForFloor(seed: number, floor: number): MonsterKind {
 }
 
 export function newRun(seed: number): RunState {
-  return { seed, floor: 1, hero: newHero(), stage: "fight", loot: [] };
+  return {
+    seed,
+    floor: 1,
+    hero: newHero(),
+    stage: "fight",
+    loot: [],
+    xp: 0,
+    level: 1,
+    pending: 0,
+    offers: [],
+  };
+}
+
+/**
+ * Up to three skills to learn or upgrade, fixed by the run's seed, the
+ * floor and which level-up this is. Empty once every skill is maxed.
+ */
+export function drawOffers(
+  seed: number,
+  floor: number,
+  level: number,
+  hero: Hero,
+): SkillOffer[] {
+  const rng = createRng(
+    floorSeed({ seed, floor }) ^ Math.imul(level, 0x85ebca6b),
+  );
+  const pool: SkillOffer[] = Object.values(SKILLS)
+    .filter((s) => rankOf(hero, s.id) < 3)
+    .map((s) => ({ id: s.id, rank: (rankOf(hero, s.id) + 1) as Rank }));
+  const out: SkillOffer[] = [];
+  while (out.length < 3 && pool.length > 0) {
+    out.push(pool.splice(nextInt(rng, pool.length), 1)[0]!);
+  }
+  return out;
+}
+
+/** After any level-ups are chosen: the rewards, or on to the next one. */
+function nextChoice(run: RunState): RunState {
+  if (run.pending > 0) {
+    const level = run.level - run.pending + 1;
+    const offers = drawOffers(run.seed, run.floor, level, run.hero);
+    if (offers.length > 0) return { ...run, stage: "level", offers };
+  }
+  return {
+    ...run,
+    stage: "loot",
+    pending: 0,
+    offers: [],
+    loot: drawLoot(run.seed, run.floor),
+  };
 }
 
 /** Three different rewards, fixed by the run's seed and floor. */
@@ -117,12 +207,33 @@ export function endFight(run: RunState, hero: Hero, won: boolean): RunState {
   if (!won) return { ...run, hero: carried, stage: "lost", loot: [] };
   if (run.floor === FLOORS)
     return { ...run, hero: carried, stage: "won", loot: [] };
-  return {
+
+  const xp = run.xp + xpFor(run.floor);
+  const level = levelFor(xp);
+  const gained = level - run.level;
+  const healed = Math.min(carried.maxHp, carried.hp + floorHeal(carried));
+  return nextChoice({
     ...run,
-    hero: carried,
-    stage: "loot",
-    loot: drawLoot(run.seed, run.floor),
-  };
+    xp,
+    level,
+    pending: gained,
+    hero: {
+      ...carried,
+      maxHp: carried.maxHp + gained * LEVEL_HP,
+      hp: healed + gained * LEVEL_HP,
+    },
+  });
+}
+
+/** Take one of the offered skills, then the next level-up or the rewards. */
+export function chooseSkill(run: RunState, id: SkillId): RunState {
+  const offer = run.offers.find((o) => o.id === id);
+  if (run.stage !== "level" || !offer) return run;
+  return nextChoice({
+    ...run,
+    pending: run.pending - 1,
+    hero: { ...run.hero, skills: { ...run.hero.skills, [id]: offer.rank } },
+  });
 }
 
 function addBonus(hero: Hero, suit: Suit): Hero {
