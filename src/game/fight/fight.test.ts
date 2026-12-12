@@ -52,11 +52,30 @@ describe("effectsOfWave", () => {
     expect(effectsOfWave(wave("sword", 3, 3)).damage).toBe(9);
     expect(effectsOfWave(wave("shield", 3, 1, 2)).damage).toBe(2 * BOMB_DAMAGE);
   });
+
+  it("adds the hero's tile bonuses", () => {
+    expect(effectsOfWave(wave("sword", 3), { sword: 1 }).damage).toBe(9);
+    expect(effectsOfWave(wave("potion", 3), { sword: 1 }).heal).toBe(3);
+  });
 });
 
 describe("newFight", () => {
   it("is the same fight for the same seed", () => {
     expect(newFight(9)).toEqual(newFight(9));
+  });
+
+  it("carries a hero over, minus their armour", () => {
+    const hero = {
+      hp: 12,
+      maxHp: 50,
+      armour: 9,
+      gold: 30,
+      bonus: { sword: 1 },
+    };
+    expect(newFight(9, TEST_MONSTER, hero).hero).toEqual({
+      ...hero,
+      armour: 0,
+    });
   });
 
   it("starts the hero at full health and the monster unhurt", () => {
