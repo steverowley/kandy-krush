@@ -112,6 +112,104 @@
   background: var(--panel);
 }
 
+.hero--levelled {
+  grid-template-columns: auto 1fr auto auto;
+}
+
+.hero__level {
+  color: var(--cream-dim);
+  font: 800 1rem/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+
+/* Active skills: a row of small cards that light up when charged. */
+.skills {
+  display: flex;
+  gap: 6px;
+  width: min(94vw, 470px);
+}
+
+.skill {
+  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 4px 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--cream-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.skill .tile-icon {
+  width: 30px;
+  height: 30px;
+  opacity: 0.55;
+}
+
+.skill__name {
+  max-width: 100%;
+  overflow: hidden;
+  font: 800 0.8rem/1.1 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill__charge {
+  width: 80%;
+  height: 4px;
+  background: var(--deep);
+}
+
+.skill__fill {
+  display: block;
+  height: 100%;
+  transition: width 200ms ease-out;
+}
+
+.skill__fill--sword {
+  background: var(--sword);
+}
+
+.skill__fill--shield {
+  background: var(--shield);
+}
+
+.skill__fill--potion {
+  background: var(--potion);
+}
+
+.skill__fill--coin {
+  background: var(--coin);
+}
+
+.skill.is-ready {
+  border-color: var(--red);
+  color: var(--cream);
+  animation: skill-ready 1.6s ease-in-out infinite;
+}
+
+.skill.is-ready .tile-icon {
+  opacity: 1;
+}
+
+.skill:disabled {
+  cursor: default;
+}
+
+.skill:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+@keyframes skill-ready {
+  50% {
+    box-shadow: 0 0 0 2px rgb(224 58 58 / 0.35);
+  }
+}
+
 .hero__stat {
   display: flex;
   align-items: center;
@@ -256,6 +354,7 @@
 @media (prefers-reduced-motion: reduce) {
   .is-hit,
   .pop,
+  .skill.is-ready,
   .verdict {
     animation: none;
   }

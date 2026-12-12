@@ -2,7 +2,9 @@ import { useState } from "preact/hooks";
 import type { Suit } from "../game/engine";
 import {
   FLOORS,
+  LEVEL_HP,
   chooseLoot,
+  chooseSkill,
   endFight,
   floorSeed,
   isBossFloor,
@@ -11,6 +13,7 @@ import {
   type LootId,
   type RunState,
 } from "../game/run";
+import { SKILLS } from "../game/fight";
 import { sound } from "../audio/sound";
 import { Divider } from "../components/Ornaments";
 import { TileIcon } from "../game/view/TileIcon";
@@ -18,6 +21,8 @@ import { Fight } from "./Fight";
 import "./Descent.css";
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
+
+const ROMAN = ["", "I", "II", "III"] as const;
 
 const BEST_KEY = "dungeon:best-floor";
 
@@ -57,7 +62,7 @@ type Props = {
   onLeave?: () => void;
 };
 
-/** The Descent: 30 floors, one hero, a reward after every win. */
+/** The Descent: 30 floors, one hero, a skill per level and a reward per floor. */
 export function Descent({ seed, start, stepMs, onLeave }: Props) {
   const [run, setRun] = useState<RunState>(
     () => start ?? newRun(seed ?? randomSeed()),
@@ -77,13 +82,57 @@ export function Descent({ seed, start, stepMs, onLeave }: Props) {
         monster={monsterForFloor(run.seed, run.floor)}
         hero={hero}
         floor={run.floor}
+        level={run.level}
         stepMs={stepMs}
         onLeave={onLeave}
         onDone={(fight) => {
           recordFloor(run.floor);
-          setRun(endFight(run, fight.hero, fight.status === "won"));
+          const next = endFight(run, fight.hero, fight.status === "won");
+          if (next.stage === "level") sound.levelUp();
+          setRun(next);
         }}
       />
+    );
+  }
+
+  if (run.stage === "level") {
+    const reached = run.level - run.pending + 1;
+    return (
+      <main class="descent">
+        <p class="descent__eyebrow">Level {reached}</p>
+        <h1 class="descent__title">Choose a skill</h1>
+        <Divider />
+        <p class="descent__hero">
+          Max health +{LEVEL_HP} · Health {hero.hp} / {hero.maxHp}
+        </p>
+        <ul class="loot" role="list">
+          {run.offers.map(({ id, rank }) => {
+            const skill = SKILLS[id];
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  class="loot__card"
+                  onClick={() => {
+                    sound.deal();
+                    setRun(chooseSkill(run, id));
+                  }}
+                >
+                  <TileIcon suit={skill.suit} />
+                  <span class="loot__name">
+                    {skill.name} {ROMAN[rank]}
+                    <span class="loot__tag">
+                      {rank === 1 ? "New" : "Upgrade"}
+                      {skill.kind === "passive" && " · Passive"}
+                    </span>
+                  </span>
+                  <span class="loot__text">{skill.ranks[rank - 1]}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </main>
     );
   }
 
@@ -95,7 +144,7 @@ export function Descent({ seed, start, stepMs, onLeave }: Props) {
         <h1 class="descent__title">Choose a reward</h1>
         <Divider />
         <p class="descent__hero">
-          Health {hero.hp} / {hero.maxHp} · Gold {hero.gold}
+          Health {hero.hp} / {hero.maxHp} · Gold {hero.gold} · Level {run.level}
         </p>
         <ul class="loot" role="list">
           {run.loot.map((item) => (
