@@ -39,3 +39,39 @@ body {
   font: 400 16px/1.5 var(--font-body);
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Buttons as rough brush strokes with serif labels: red for the main
+   action, black for the rest. */
+.btn {
+  min-height: 46px;
+  padding: 10px 26px;
+  border: 0;
+  background: var(--deep);
+  color: var(--cream);
+  font: 700 1.05rem var(--font-display);
+  clip-path: polygon(
+    3% 8%,
+    50% 0,
+    97% 6%,
+    100% 50%,
+    98% 94%,
+    50% 100%,
+    2% 92%,
+    0 50%
+  );
+  cursor: pointer;
+}
+
+.btn--primary {
+  background: var(--red);
+  color: var(--deep);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}

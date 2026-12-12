@@ -18,7 +18,7 @@ describe("App", () => {
 
   it("opens Practice and records it in the address", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /practise/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^practise$/i }));
     expect(screen.getByText(/^practice$/i)).toBeDefined();
     expect(location.hash).toBe("#practice");
   });
@@ -30,7 +30,14 @@ describe("App", () => {
     location.hash = "";
     dispatchEvent(new HashChangeEvent("hashchange"));
     expect(
-      await screen.findByRole("button", { name: /practise/i }),
+      await screen.findByRole("button", { name: /^practise$/i }),
     ).toBeDefined();
+  });
+
+  it("opens a fight from the title screen", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /fight a monster/i }));
+    expect(location.hash).toBe("#fight");
+    expect(screen.getByRole("meter", { name: /your health/i })).toBeDefined();
   });
 });

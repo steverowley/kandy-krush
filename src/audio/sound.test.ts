@@ -20,6 +20,10 @@ describe("sound", () => {
       sound.bomb();
       sound.refuse();
       sound.deal();
+      sound.monsterAttack();
+      sound.block();
+      sound.victory();
+      sound.defeat();
     }).not.toThrow();
   });
 

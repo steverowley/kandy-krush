@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import {
   isAdjacent,
   newGame,
   swapTiles,
   trySwap,
-  type Board as BoardData,
   type Cell,
   type GameState,
 } from "../game/engine";
 import { isMuted, setMuted, sound } from "../audio/sound";
 import { Divider } from "../components/Ornaments";
 import { Board } from "../game/view/Board";
+import { useCascadePlayer } from "../game/view/useCascadePlayer";
 import "./Practice.css";
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
@@ -34,20 +34,13 @@ export function Practice({
   const [game, setGame] = useState<GameState>(() =>
     newGame(seed ?? randomSeed()),
   );
-  const [shown, setShown] = useState<BoardData>(game.board);
-  const [clearing, setClearing] = useState<Set<number>>(new Set());
+  const player = useCascadePlayer(stepMs, game.board);
+  const { busy } = player;
   const [selected, setSelected] = useState<Cell | null>(null);
-  const [busy, setBusy] = useState(false);
   const [line, setLine] = useState(
     "Swap two neighbouring tiles to make a row of three.",
   );
   const [muted, setMutedState] = useState(isMuted);
-  // Bumped on every new move or board so stale animations stop.
-  const run = useRef(0);
-
-  useEffect(() => () => void run.current++, []);
-
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   const swap = async (a: Cell, b: Cell) => {
     setSelected(null);
@@ -62,43 +55,25 @@ export function Practice({
       return;
     }
 
-    const token = ++run.current;
     const total = `+${result.scoreGained.toLocaleString()}`;
     setGame(result.state);
-
-    if (stepMs > 0) {
-      setBusy(true);
-      let before = swapTiles(game.board, a, b);
-      for (const step of result.steps) {
-        setShown(before);
-        setClearing(
-          new Set(step.cleared.map((c) => c.row * before.cols + c.col)),
-        );
+    const done = await player.play(
+      swapTiles(game.board, a, b),
+      result.steps,
+      result.state.board,
+      (step) => {
         setLine(`Wave ${step.depth}: ${step.chips} power × ${step.mult}`);
         sound.wave(
           step.depth,
           step.matches.map((m) => m.suit),
         );
         if (step.bombBlasts > 0) sound.bomb();
-        await wait(stepMs);
-        if (run.current !== token) return;
-        setClearing(new Set());
-        setShown(step.board);
-        await wait(stepMs);
-        if (run.current !== token) return;
-        before = step.board;
-      }
-      setBusy(false);
-    } else {
-      sound.wave(
-        result.steps.length,
-        result.steps.at(-1)!.matches.map((m) => m.suit),
-      );
-    }
+      },
+    );
+    if (!done) return;
 
     const waves = result.steps.length;
     const first = result.steps[0]!;
-    setShown(result.state.board);
     setLine(
       waves === 1
         ? `${first.chips} power × ${first.mult} = ${total}`
@@ -119,13 +94,10 @@ export function Practice({
   };
 
   const restart = () => {
-    run.current++;
     const next = newGame(randomSeed());
     setGame(next);
-    setShown(next.board);
-    setClearing(new Set());
+    player.reset(next.board);
     setSelected(null);
-    setBusy(false);
     setLine("A fresh board. Swap two neighbouring tiles to begin.");
     sound.deal();
   };
@@ -154,9 +126,9 @@ export function Practice({
       </p>
 
       <Board
-        board={shown}
+        board={player.shown}
         selected={selected}
-        clearing={clearing}
+        clearing={player.clearing}
         busy={busy}
         onSelect={select}
         onSwap={(a, b) => void swap(a, b)}
@@ -165,12 +137,12 @@ export function Practice({
       <Divider />
 
       <div class="practice__actions">
-        <button type="button" class="practice__button" onClick={restart}>
+        <button type="button" class="btn btn--primary" onClick={restart}>
           New board
         </button>
         <button
           type="button"
-          class="practice__mute"
+          class="btn"
           aria-pressed={!muted}
           onClick={() => {
             setMuted(!muted);

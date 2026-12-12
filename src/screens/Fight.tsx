@@ -1,0 +1,379 @@
+import { useRef, useState } from "preact/hooks";
+import { isAdjacent, swapTiles, type Cell } from "../game/engine";
+import {
+  newFight,
+  playTurn,
+  type Effects,
+  type FightState,
+  type MonsterKind,
+} from "../game/fight";
+import { MonsterIcon } from "../art/MonsterIcon";
+import { isMuted, setMuted, sound } from "../audio/sound";
+import { Board } from "../game/view/Board";
+import { TileIcon } from "../game/view/TileIcon";
+import { useCascadePlayer } from "../game/view/useCascadePlayer";
+import "./Fight.css";
+
+const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
+
+const prefersReducedMotion = () =>
+  typeof matchMedia === "function" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type Props = {
+  /** Fixed seed for tests; random otherwise. */
+  seed?: number;
+  /** Fixed monster for tests; chosen by the seed otherwise. */
+  monster?: MonsterKind;
+  /** Pause between cascade frames. 0 = apply moves instantly. */
+  stepMs?: number;
+  /** Leave the fight (back to the title screen). */
+  onLeave?: () => void;
+};
+
+/** What the health bars and counters show, updated wave by wave. */
+type View = { monsterHp: number; heroHp: number; armour: number; gold: number };
+
+type Pop = {
+  id: number;
+  text: string;
+  tone: "hurt" | "heal" | "guard";
+  on: "foe" | "hero";
+};
+
+const viewOf = (f: FightState): View => ({
+  monsterHp: f.monster.hp,
+  heroHp: f.hero.hp,
+  armour: f.hero.armour,
+  gold: f.hero.gold,
+});
+
+function describe(fx: Effects): string {
+  const parts = [
+    fx.damage && `${fx.damage} damage`,
+    fx.armour && `+${fx.armour} armour`,
+    fx.heal && `+${fx.heal} health`,
+    fx.gold && `+${fx.gold} gold`,
+  ].filter(Boolean);
+  return parts.join(" · ") || "no effect";
+}
+
+function Meter({
+  label,
+  value,
+  max,
+  tone,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  tone: "monster" | "hero";
+}) {
+  return (
+    <div
+      class={`meter meter--${tone}`}
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+    >
+      <div class="meter__fill" style={{ width: `${(value / max) * 100}%` }} />
+      <span class="meter__text">
+        {value} / {max}
+      </span>
+    </div>
+  );
+}
+
+/** One fight: the board against a monster that strikes back. */
+export function Fight({
+  seed,
+  monster: fixedMonster,
+  stepMs = prefersReducedMotion() ? 0 : 240,
+  onLeave,
+}: Props) {
+  const [fight, setFight] = useState<FightState>(() =>
+    newFight(seed ?? randomSeed(), fixedMonster),
+  );
+  const player = useCascadePlayer(stepMs, fight.game.board);
+  const [view, setView] = useState<View>(() => viewOf(fight));
+  const [selected, setSelected] = useState<Cell | null>(null);
+  const [line, setLine] = useState(
+    `A ${fight.monster.name} blocks the way. Match swords to strike!`,
+  );
+  const [pops, setPops] = useState<Pop[]>([]);
+  const [hit, setHit] = useState<"monster" | "hero" | null>(null);
+  const [over, setOver] = useState(false);
+  // True from a valid swap until its cascade and the monster's reply finish.
+  const [resolving, setResolving] = useState(false);
+  const [muted, setMutedState] = useState(isMuted);
+  // Bumped when a new fight starts, so a stale turn stops mid-way.
+  const turn = useRef(0);
+  const popId = useRef(0);
+
+  const { monster, hero } = fight;
+
+  const pop = (text: string, tone: Pop["tone"], on: Pop["on"]) => {
+    const id = ++popId.current;
+    setPops((p) => [...p, { id, text, tone, on }]);
+    setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 900);
+  };
+
+  const flash = (who: "monster" | "hero") => {
+    setHit(who);
+    setTimeout(() => setHit(null), 320);
+  };
+
+  const swap = async (a: Cell, b: Cell) => {
+    setSelected(null);
+    const result = playTurn(fight, a, b);
+    if (!result.ok) {
+      sound.refuse();
+      setLine(
+        result.reason === "no-match"
+          ? "No match — the tiles slide back."
+          : "Only neighbouring tiles can swap.",
+      );
+      return;
+    }
+
+    const token = ++turn.current;
+    setResolving(true);
+    try {
+      const next = result.state;
+      setFight(next);
+      let shown = view;
+      const done = await player.play(
+        swapTiles(fight.game.board, a, b),
+        result.steps,
+        next.game.board,
+        (step, i) => {
+          const fx = result.waves[i]!;
+          shown = {
+            monsterHp: Math.max(0, shown.monsterHp - fx.damage),
+            heroHp: Math.min(hero.maxHp, shown.heroHp + fx.heal),
+            armour: shown.armour + fx.armour,
+            gold: shown.gold + fx.gold,
+          };
+          setView(shown);
+          setLine(`Wave ${step.depth}: ${describe(fx)}`);
+          if (fx.damage) {
+            pop(`−${fx.damage}`, "hurt", "foe");
+            flash("monster");
+          }
+          if (fx.heal) pop(`+${fx.heal}`, "heal", "hero");
+          if (fx.armour) pop(`+${fx.armour}`, "guard", "hero");
+          sound.wave(
+            step.depth,
+            step.matches.map((m) => m.suit),
+          );
+          if (step.bombBlasts > 0) sound.bomb();
+        },
+      );
+      if (!done || turn.current !== token) return;
+
+      const { total, attack } = result;
+      if (next.status === "won") {
+        setView(viewOf(next));
+        setLine(`The ${monster.name} falls!`);
+        sound.victory();
+        setOver(true);
+        return;
+      }
+      setLine(
+        result.steps.length > 1
+          ? `${result.steps.length}-wave chain! ${describe(total)}`
+          : describe(total),
+      );
+
+      if (attack) {
+        if (stepMs > 0) await wait(stepMs * 1.5);
+        if (turn.current !== token) return;
+        const hurt = attack.damage - attack.blocked;
+        setView(viewOf(next));
+        if (attack.blocked) sound.block();
+        if (hurt) {
+          sound.monsterAttack();
+          flash("hero");
+          pop(`−${hurt}`, "hurt", "hero");
+        }
+        setLine(
+          `The ${monster.name} strikes for ${attack.damage}` +
+            (attack.blocked === attack.damage
+              ? " — your armour blocks it all."
+              : attack.blocked
+                ? ` — your armour blocks ${attack.blocked}.`
+                : "."),
+        );
+        if (next.status === "lost") {
+          sound.defeat();
+          setOver(true);
+        }
+      } else {
+        setView(viewOf(next));
+      }
+    } finally {
+      // A newer turn or a new fight owns the lock now.
+      if (turn.current === token) setResolving(false);
+    }
+  };
+
+  const select = (cell: Cell) => {
+    if (resolving || over) return;
+    if (selected && selected.row === cell.row && selected.col === cell.col)
+      setSelected(null);
+    else if (selected && isAdjacent(selected, cell)) void swap(selected, cell);
+    else {
+      sound.select();
+      setSelected(cell);
+    }
+  };
+
+  const restart = () => {
+    turn.current++;
+    const next = newFight(randomSeed(), fixedMonster);
+    setFight(next);
+    player.reset(next.game.board);
+    setView(viewOf(next));
+    setSelected(null);
+    setPops([]);
+    setOver(false);
+    setResolving(false);
+    setLine(`A ${next.monster.name} blocks the way. Match swords to strike!`);
+    sound.deal();
+  };
+
+  const countdown =
+    monster.countdown === 1
+      ? "Attacks next move"
+      : `Attacks in ${monster.countdown} moves`;
+
+  return (
+    <main class="fight">
+      <section
+        class={`foe${hit === "monster" ? " is-hit" : ""}`}
+        aria-label="Monster"
+      >
+        <MonsterIcon kind={monster} />
+        <div class="foe__info">
+          <h1 class="foe__name">{monster.name}</h1>
+          <Meter
+            label={`${monster.name} health`}
+            value={view.monsterHp}
+            max={monster.maxHp}
+            tone="monster"
+          />
+          <p class="foe__intent" data-testid="intent">
+            {countdown} · <strong>{monster.damage}</strong> damage
+          </p>
+        </div>
+        <div class="pops pops--foe" aria-hidden="true">
+          {pops
+            .filter((p) => p.on === "foe")
+            .map((p) => (
+              <span key={p.id} class={`pop pop--${p.tone}`}>
+                {p.text}
+              </span>
+            ))}
+        </div>
+      </section>
+
+      <p class="fight__line" role="status" aria-live="polite">
+        {line}
+      </p>
+
+      <Board
+        board={player.shown}
+        selected={selected}
+        clearing={player.clearing}
+        busy={resolving || over}
+        onSelect={select}
+        onSwap={(a, b) => void swap(a, b)}
+      />
+
+      <section
+        class={`hero${hit === "hero" ? " is-hit" : ""}`}
+        aria-label="You"
+      >
+        <Meter
+          label="Your health"
+          value={view.heroHp}
+          max={hero.maxHp}
+          tone="hero"
+        />
+        <span class="hero__stat" title="Armour — blocks the next attack">
+          <TileIcon suit="shield" />
+          <span data-testid="armour">{view.armour}</span>
+          <span class="visually-hidden"> armour</span>
+        </span>
+        <span class="hero__stat" title="Gold">
+          <TileIcon suit="coin" />
+          <span data-testid="gold">{view.gold}</span>
+          <span class="visually-hidden"> gold</span>
+        </span>
+        <div class="pops pops--hero" aria-hidden="true">
+          {pops
+            .filter((p) => p.on === "hero")
+            .map((p) => (
+              <span key={p.id} class={`pop pop--${p.tone}`}>
+                {p.text}
+              </span>
+            ))}
+        </div>
+      </section>
+
+      <div class="fight__actions">
+        <button type="button" class="btn" onClick={onLeave}>
+          Flee
+        </button>
+        <button
+          type="button"
+          class="btn"
+          aria-pressed={!muted}
+          onClick={() => {
+            setMuted(!muted);
+            setMutedState(!muted);
+          }}
+        >
+          {muted ? "Sound off" : "Sound on"}
+        </button>
+      </div>
+
+      {over && (
+        <div class="fight__over">
+          <div
+            class="verdict"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="verdict-title"
+          >
+            <h2 id="verdict-title" class="verdict__title">
+              {fight.status === "won" ? "Victory" : "Defeated"}
+            </h2>
+            <p class="verdict__text">
+              {fight.status === "won"
+                ? `The ${monster.name} is slain. You found ${hero.gold} gold.`
+                : `The ${monster.name} was too much this time.`}
+            </p>
+            <div class="verdict__actions">
+              <button
+                type="button"
+                class="btn btn--primary"
+                onClick={restart}
+                ref={(el) => el?.focus()}
+              >
+                {fight.status === "won" ? "Fight again" : "Try again"}
+              </button>
+              <button type="button" class="btn" onClick={onLeave}>
+                Leave
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

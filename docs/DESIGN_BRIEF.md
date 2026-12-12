@@ -41,7 +41,9 @@ outside the light — exciting, not grim.
    Chips × Mult maths becomes the damage multiplier).
 
 2. **The monster fights back.** It attacks every few moves; a countdown
-   above it shows when. Armour absorbs damage first, then health.
+   above it shows when. Armour absorbs that attack first, then health —
+   and any armour left over breaks, so shields are timed for the next
+   hit rather than stockpiled.
 3. **Clear the floor.** Kill the monster, earn experience (XP) and take
    the stairs down. Floors 10, 20 and 30 are bosses with a rule twist.
 4. **Choose loot.** After each floor, pick 1 of 3 rewards (stat boosts,
@@ -145,10 +147,11 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
 
 1. **Engine + board.** _(done)_ Match-three rules, cascades, special
    tiles, scoring, seeded randomness — fully tested.
-2. **Look & feel.** Dungeon visual system, tile art, title screen, motion,
+2. **Look & feel.** _(done)_ Dungeon visual system, tile art, title screen, motion,
    sound. Practice mode playable.
-3. **Fights.** Hero and monster health, armour, attack countdowns, tile
-   actions, a single floor won or lost.
+3. **Fights.** _(done)_ Hero and monster health, armour, attack
+   countdowns, tile actions, four first-floor monsters, a single fight
+   won or lost.
 4. **The Descent.** 30 floors, bosses, XP and level-ups with skills,
    loot picks, merchant, gold, gems and permanent upgrades.
 5. **Classes.** Class select, the starting roster, unlocks and each
