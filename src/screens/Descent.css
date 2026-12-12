@@ -113,6 +113,28 @@
   vertical-align: middle;
 }
 
+.loot__card:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.loot__card:disabled:hover {
+  background: var(--panel);
+}
+
+.shop__price {
+  margin-left: 8px;
+  color: var(--coin);
+  font: 600 0.8rem/1 var(--font-body);
+  font-variant-numeric: lining-nums;
+  vertical-align: middle;
+}
+
+.merchant-icon {
+  width: 112px;
+  height: 112px;
+}
+
 .loot__text {
   color: var(--cream-dim);
   font-size: 0.9rem;

@@ -244,6 +244,11 @@ export const sound = {
     swish(300, 1600, 0.3, 0.07);
     VOICES[suit](pitchForDepth(10), 0.18);
   },
+  /** Gold changes hands: two coin clinks, the second a little higher. */
+  buy: () => {
+    VOICES.coin(pitchForDepth(6), 0);
+    VOICES.coin(pitchForDepth(8), 0.09);
+  },
   /** A level is gained: bells climbing an octave and a half. */
   levelUp: () =>
     play(
