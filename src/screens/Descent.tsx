@@ -3,11 +3,15 @@ import type { Suit } from "../game/engine";
 import {
   FLOORS,
   LEVEL_HP,
+  WARES,
+  buy,
   chooseLoot,
   chooseSkill,
   endFight,
   floorSeed,
   isBossFloor,
+  isShopFloor,
+  leaveShop,
   monsterForFloor,
   newRun,
   type LootId,
@@ -15,6 +19,7 @@ import {
 } from "../game/run";
 import { SKILLS } from "../game/fight";
 import { sound } from "../audio/sound";
+import { MerchantIcon } from "../art/MerchantIcon";
 import { Divider } from "../components/Ornaments";
 import { TileIcon } from "../game/view/TileIcon";
 import { Fight } from "./Fight";
@@ -165,10 +170,66 @@ export function Descent({ seed, start, stepMs, onLeave }: Props) {
           ))}
         </ul>
         <p class="descent__next">
-          {isBossFloor(next)
-            ? `A boss waits on floor ${next}.`
-            : `Floor ${next} of ${FLOORS} lies below.`}
+          {isShopFloor(run.floor)
+            ? "A merchant waits by the stairs."
+            : isBossFloor(next)
+              ? `A boss waits on floor ${next}.`
+              : `Floor ${next} of ${FLOORS} lies below.`}
         </p>
+      </main>
+    );
+  }
+
+  if (run.stage === "shop") {
+    const next = run.floor + 1;
+    return (
+      <main class="descent">
+        <MerchantIcon />
+        <p class="descent__eyebrow">Floor {run.floor}</p>
+        <h1 class="descent__title">The merchant</h1>
+        <Divider />
+        <p class="descent__hero">
+          Gold {hero.gold} · Health {hero.hp} / {hero.maxHp}
+        </p>
+        <ul class="loot" role="list">
+          {run.stock.map((item) => {
+            const ware = WARES[item.id];
+            const short = !item.sold && hero.gold < item.price;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  class="loot__card"
+                  disabled={item.sold || short}
+                  onClick={() => {
+                    sound.buy();
+                    setRun(buy(run, item.id));
+                  }}
+                >
+                  <TileIcon suit={ware.suit} />
+                  <span class="loot__name">
+                    {ware.name}
+                    <span class="shop__price">
+                      {item.sold ? "Sold" : `${item.price} gold`}
+                    </span>
+                  </span>
+                  <span class="loot__text">{ware.text}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <button
+          type="button"
+          class="btn btn--primary"
+          onClick={() => {
+            sound.deal();
+            setRun(leaveShop(run));
+          }}
+        >
+          Descend to floor {next}
+        </button>
+        {isBossFloor(next) && <p class="descent__next">A boss waits below.</p>}
       </main>
     );
   }

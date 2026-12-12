@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
 import { newHero } from "../game/fight";
-import { drawLoot, endFight, newRun, type RunState } from "../game/run";
+import {
+  WARES,
+  drawLoot,
+  drawStock,
+  endFight,
+  newRun,
+  type RunState,
+} from "../game/run";
 import { Descent, bestFloor } from "./Descent";
 
 beforeEach(() => localStorage.clear());
@@ -44,8 +51,8 @@ describe("Descent", () => {
   });
 
   it("warns when a boss waits below", () => {
-    render(<Descent start={cleared(9)} stepMs={0} />);
-    expect(screen.getByText(/a boss waits on floor 10/i)).toBeDefined();
+    render(<Descent start={cleared(19)} stepMs={0} />);
+    expect(screen.getByText(/a boss waits on floor 20/i)).toBeDefined();
   });
 
   it("sums up a lost run and starts again from floor 1", () => {
@@ -91,6 +98,55 @@ describe("Descent level-ups", () => {
   it("shows the hero's level in the fight", () => {
     render(<Descent start={{ ...newRun(7), level: 3 }} stepMs={0} />);
     expect(screen.getByText("Lv 3")).toBeDefined();
+  });
+});
+
+describe("Descent merchant", () => {
+  /** At the merchant after floor 6 with `gold`. */
+  const shopping = (gold: number): RunState => ({
+    ...newRun(7),
+    floor: 6,
+    stage: "shop",
+    stock: drawStock(99, 6),
+    hero: { ...newHero(), hp: 20, gold },
+  });
+
+  it("is announced on the reward screen before it opens", () => {
+    render(<Descent start={cleared(3)} stepMs={0} />);
+    expect(screen.getByText(/a merchant waits by the stairs/i)).toBeDefined();
+  });
+
+  it("sells wares for gold, once each", () => {
+    const run = shopping(1000);
+    render(<Descent start={run} stepMs={0} />);
+    expect(screen.getByRole("img", { name: /the merchant/i })).toBeDefined();
+    const item = run.stock[0]!;
+    const card = screen.getByRole("button", {
+      name: new RegExp(WARES[item.id].name),
+    }) as HTMLButtonElement;
+    fireEvent.click(card);
+    expect(
+      screen.getByText(`Gold ${1000 - item.price} · Health`, { exact: false }),
+    ).toBeDefined();
+    expect(card.disabled).toBe(true);
+    expect(card.textContent).toMatch(/sold/i);
+  });
+
+  it("greys out what you can't afford", () => {
+    render(<Descent start={shopping(0)} stepMs={0} />);
+    const wares = screen
+      .getAllByRole("button")
+      .filter((b) => b.classList.contains("loot__card")) as HTMLButtonElement[];
+    expect(wares).toHaveLength(4);
+    expect(wares.every((b) => b.disabled)).toBe(true);
+  });
+
+  it("leaves for the next floor", () => {
+    render(<Descent start={shopping(0)} stepMs={0} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /descend to floor 7/i }),
+    );
+    expect(screen.getByText(/^floor 7$/i)).toBeDefined();
   });
 });
 
