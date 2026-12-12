@@ -14,7 +14,7 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [x] Phase 3 — fights (hero and monster health, armour, attacks)
 - [ ] Phase 4 — The Descent
   - [x] 4a — the run: 30 floors, tougher monsters, bosses on 10/20/30, a reward pick after each win
-  - [ ] 4b — XP, level-ups and skills
+  - [x] 4b — XP, level-ups and skills (six shared skills, ranks I–III)
   - [ ] 4c — the merchant (spend gold)
   - [ ] 4d — gems and permanent upgrades
 - [ ] Phase 5 — classes (pick and unlock, skills)
