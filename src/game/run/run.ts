@@ -83,15 +83,23 @@ const LOOT: Record<LootId, Loot> = {
 };
 
 /**
- * Each floor down, monsters gain 30% of their base health and 14% of
- * their base damage. Tuned so a sensible player usually falls between
- * floors 8 and 20 before level-ups, the merchant and gems arrive.
+ * How much tougher monsters get, floor by floor. Health and damage grow
+ * steadily (the first number) and then faster and faster (the second),
+ * so the deep floors keep up with a hero whose skills have stacked up.
  */
+export const GROWTH = {
+  hp: [0.3, 0.01],
+  damage: [0.14, 0.005],
+} as const;
+
+const grow = ([steady, curve]: readonly [number, number], floor: number) =>
+  1 + steady * (floor - 1) + curve * (floor - 1) ** 2;
+
 export function scale(kind: MonsterKind, floor: number): MonsterKind {
   return {
     ...kind,
-    maxHp: Math.round(kind.maxHp * (1 + 0.3 * (floor - 1))),
-    damage: Math.round(kind.damage * (1 + 0.14 * (floor - 1))),
+    maxHp: Math.round(kind.maxHp * grow(GROWTH.hp, floor)),
+    damage: Math.round(kind.damage * grow(GROWTH.damage, floor)),
   };
 }
 
