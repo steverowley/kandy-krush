@@ -102,6 +102,22 @@ Tuned with a bot that only judges what a player can see: with every
 skill available it averages floor 18, and about 1 run in 20 clears all
 30 floors — room left for the merchant and gems.
 
+### The merchant (built in phase 4c)
+
+After floors 3, 6, 9… 27 the merchant offers four of these. Each can be
+bought once per visit; prices are base + per-floor × floor.
+
+| Ware                             | Effect                              | Price          |
+| -------------------------------- | ----------------------------------- | -------------- |
+| Health potion                    | Heal 40% of your health             | 30 + 3 × floor |
+| Iron plating                     | +15 max health, heal 15             | 60 + 5 × floor |
+| Whetstone / Bulwark / Herb pouch | +1 power for swords/shields/potions | 80 + 6 × floor |
+| Skill tonic                      | Fully charge your active skills     | 25 + 2 × floor |
+
+With every skill and sensible shopping (about 1.5 buys a visit), the
+balance bot averages floor 21 and clears the Descent in roughly 1 run
+in 3 — revisit prices after playtesting.
+
 ## Look & feel
 
 **Chalk and silhouette** — flat cream icons inside thin diamond frames,
@@ -179,7 +195,8 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
    - 4b _(done)_ — XP (bosses give triple), +4 max health per level, and
      a choice of three skills to learn or upgrade on every level-up.
      The shared skill pool is below; classes add their own in phase 5.
-   - 4c — the merchant: spend gold.
+   - 4c _(done)_ — the merchant: after every third floor, four wares
+     for gold, priced by depth (see below).
    - 4d — gems and permanent upgrades.
 5. **Classes.** Class select, the starting roster, unlocks and each
    class's skill pool.
