@@ -1,0 +1,67 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
+import { newHero } from "../game/fight";
+import { endFight, newRun, type RunState } from "../game/run";
+import { Descent, bestFloor } from "./Descent";
+
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+const meter = (name: RegExp) =>
+  Number(screen.getByRole("meter", { name }).getAttribute("aria-valuenow"));
+
+/** A run that has just cleared `floor` with a hurt hero. */
+const cleared = (floor: number): RunState =>
+  endFight({ ...newRun(7), floor }, { ...newHero(), hp: 10, gold: 5 }, true);
+
+describe("Descent", () => {
+  it("starts on floor 1 with a fresh hero", () => {
+    render(<Descent seed={7} stepMs={0} />);
+    expect(screen.getByText(/^floor 1$/i)).toBeDefined();
+    expect(meter(/your health/i)).toBe(40);
+  });
+
+  it("offers three rewards, then goes down with the hero as they were", () => {
+    const run = cleared(2);
+    render(<Descent start={run} stepMs={0} />);
+    expect(screen.getByText(/floor 2 cleared/i)).toBeDefined();
+    const cards = screen.getAllByRole("button");
+    expect(cards).toHaveLength(3);
+
+    const draught = run.loot.find((l) => l.id === "draught");
+    const pick = draught ?? run.loot.find((l) => l.id !== "heart")!;
+    fireEvent.click(
+      screen.getByRole("button", { name: new RegExp(pick.name) }),
+    );
+    expect(screen.getByText(/^floor 3$/i)).toBeDefined();
+    expect(meter(/your health/i)).toBe(draught ? 30 : 10);
+    expect(screen.getByTestId("gold").textContent).toBe("5");
+  });
+
+  it("warns when a boss waits below", () => {
+    render(<Descent start={cleared(9)} stepMs={0} />);
+    expect(screen.getByText(/a boss waits on floor 10/i)).toBeDefined();
+  });
+
+  it("sums up a lost run and starts again from floor 1", () => {
+    localStorage.setItem("dungeon:best-floor", "6");
+    const lost = endFight({ ...newRun(7), floor: 4 }, newHero(), false);
+    render(<Descent start={lost} stepMs={0} />);
+    expect(screen.getByText(/you fell on floor 4 of 30/i)).toBeDefined();
+    expect(screen.getByText(/deepest floor reached: 6/i)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /descend again/i }));
+    expect(screen.getByText(/^floor 1$/i)).toBeDefined();
+  });
+
+  it("celebrates a cleared Descent", () => {
+    const won = endFight({ ...newRun(7), floor: 30 }, newHero(), true);
+    render(<Descent start={won} stepMs={0} />);
+    expect(screen.getByRole("heading", { name: /conquered/i })).toBeDefined();
+  });
+});
+
+describe("bestFloor", () => {
+  it("is 0 before any run", () => {
+    expect(bestFloor()).toBe(0);
+  });
+});

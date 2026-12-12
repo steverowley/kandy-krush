@@ -5,6 +5,7 @@ import {
   playTurn,
   type Effects,
   type FightState,
+  type Hero,
   type MonsterKind,
 } from "../game/fight";
 import { MonsterIcon } from "../art/MonsterIcon";
@@ -31,6 +32,15 @@ type Props = {
   stepMs?: number;
   /** Leave the fight (back to the title screen). */
   onLeave?: () => void;
+  /** The hero as an earlier floor left them; a fresh hero otherwise. */
+  hero?: Hero;
+  /** Which floor of the Descent this is, shown above the monster. */
+  floor?: number;
+  /**
+   * Part of a run: the verdict hands the finished fight back here
+   * instead of offering a rematch.
+   */
+  onDone?: (fight: FightState) => void;
 };
 
 /** What the health bars and counters show, updated wave by wave. */
@@ -42,6 +52,14 @@ type Pop = {
   tone: "hurt" | "heal" | "guard";
   on: "foe" | "hero";
 };
+
+/** "The Cave Bat", but bosses' names already start with "The". */
+const the = (m: MonsterKind) => (m.boss ? m.name : `The ${m.name}`);
+
+const opening = (m: MonsterKind) =>
+  m.boss
+    ? `${m.name} rises from the dark!`
+    : `A ${m.name} blocks the way. Match swords to strike!`;
 
 const viewOf = (f: FightState): View => ({
   monsterHp: f.monster.hp,
@@ -94,16 +112,17 @@ export function Fight({
   monster: fixedMonster,
   stepMs = prefersReducedMotion() ? 0 : 240,
   onLeave,
+  hero: startHero,
+  floor,
+  onDone,
 }: Props) {
   const [fight, setFight] = useState<FightState>(() =>
-    newFight(seed ?? randomSeed(), fixedMonster),
+    newFight(seed ?? randomSeed(), fixedMonster, startHero),
   );
   const player = useCascadePlayer(stepMs, fight.game.board);
   const [view, setView] = useState<View>(() => viewOf(fight));
   const [selected, setSelected] = useState<Cell | null>(null);
-  const [line, setLine] = useState(
-    `A ${fight.monster.name} blocks the way. Match swords to strike!`,
-  );
+  const [line, setLine] = useState(() => opening(fight.monster));
   const [pops, setPops] = useState<Pop[]>([]);
   const [hit, setHit] = useState<"monster" | "hero" | null>(null);
   const [over, setOver] = useState(false);
@@ -178,7 +197,7 @@ export function Fight({
       const { total, attack } = result;
       if (next.status === "won") {
         setView(viewOf(next));
-        setLine(`The ${monster.name} falls!`);
+        setLine(`${the(monster)} falls!`);
         sound.victory();
         setOver(true);
         return;
@@ -201,7 +220,7 @@ export function Fight({
           pop(`−${hurt}`, "hurt", "hero");
         }
         setLine(
-          `The ${monster.name} strikes for ${attack.damage}` +
+          `${the(monster)} strikes for ${attack.damage}` +
             (attack.blocked === attack.damage
               ? " — your armour blocks it all."
               : attack.blocked
@@ -242,7 +261,7 @@ export function Fight({
     setPops([]);
     setOver(false);
     setResolving(false);
-    setLine(`A ${next.monster.name} blocks the way. Match swords to strike!`);
+    setLine(opening(next.monster));
     sound.deal();
   };
 
@@ -259,6 +278,12 @@ export function Fight({
       >
         <MonsterIcon kind={monster} />
         <div class="foe__info">
+          {floor !== undefined && (
+            <p class="foe__floor">
+              Floor {floor}
+              {monster.boss && " · Boss"}
+            </p>
+          )}
           <h1 class="foe__name">{monster.name}</h1>
           <Meter
             label={`${monster.name} health`}
@@ -355,22 +380,35 @@ export function Fight({
             </h2>
             <p class="verdict__text">
               {fight.status === "won"
-                ? `The ${monster.name} is slain. You found ${hero.gold} gold.`
-                : `The ${monster.name} was too much this time.`}
+                ? `${the(monster)} is slain. You found ${hero.gold} gold.`
+                : `${the(monster)} was too much this time.`}
             </p>
-            <div class="verdict__actions">
-              <button
-                type="button"
-                class="btn btn--primary"
-                onClick={restart}
-                ref={(el) => el?.focus()}
-              >
-                {fight.status === "won" ? "Fight again" : "Try again"}
-              </button>
-              <button type="button" class="btn" onClick={onLeave}>
-                Leave
-              </button>
-            </div>
+            {onDone ? (
+              <div class="verdict__actions">
+                <button
+                  type="button"
+                  class="btn btn--primary"
+                  onClick={() => onDone(fight)}
+                  ref={(el) => el?.focus()}
+                >
+                  {fight.status === "won" ? "Claim your reward" : "Continue"}
+                </button>
+              </div>
+            ) : (
+              <div class="verdict__actions">
+                <button
+                  type="button"
+                  class="btn btn--primary"
+                  onClick={restart}
+                  ref={(el) => el?.focus()}
+                >
+                  {fight.status === "won" ? "Fight again" : "Try again"}
+                </button>
+                <button type="button" class="btn" onClick={onLeave}>
+                  Leave
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

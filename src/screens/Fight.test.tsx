@@ -9,6 +9,7 @@ import {
 } from "@testing-library/preact";
 import { findValidMoves, type Cell } from "../game/engine";
 import { newFight, playTurn, type MonsterKind } from "../game/fight";
+import { monsterForFloor } from "../game/run";
 import { Fight } from "./Fight";
 
 afterEach(cleanup);
@@ -126,5 +127,43 @@ describe("Fight", () => {
       { timeout: 3000, interval: 1 },
     );
     expect(screen.getByRole("status").textContent).toMatch(/strikes/i);
+  });
+
+  it("shows the floor and starts with the hero a run carried over", () => {
+    const hero = { hp: 17, maxHp: 50, armour: 4, gold: 12 };
+    render(
+      <Fight seed={SEED} monster={RAT} hero={hero} floor={3} stepMs={0} />,
+    );
+    expect(screen.getByText(/^floor 3$/i)).toBeDefined();
+    expect(meter(/your health/i)).toBe(17);
+    expect(screen.getByTestId("armour").textContent).toBe("0");
+    expect(screen.getByTestId("gold").textContent).toBe("12");
+  });
+
+  it("announces a boss by name", () => {
+    const boss = monsterForFloor(1, 10);
+    render(<Fight seed={SEED} monster={boss} floor={10} stepMs={0} />);
+    expect(screen.getByText(/floor 10 · boss/i)).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe(
+      "The Rat King rises from the dark!",
+    );
+  });
+
+  it("hands a finished fight back to the run instead of a rematch", async () => {
+    const brute = { ...RAT, damage: 999, every: 1 };
+    let done: string | undefined;
+    render(
+      <Fight
+        seed={SEED}
+        monster={brute}
+        stepMs={0}
+        onDone={(f) => (done = f.status)}
+      />,
+    );
+    const [a, b] = findValidMoves(newFight(SEED, brute).game.board)[0]!;
+    await swap(a, b);
+    expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /continue/i }));
+    expect(done).toBe("lost");
   });
 });

@@ -1,0 +1,116 @@
+.descent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100dvh;
+  padding: 24px 16px 40px;
+  text-align: center;
+}
+
+.descent__eyebrow {
+  margin: 0;
+  color: var(--red);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.descent__title {
+  margin: 0;
+  font: 800 clamp(2.2rem, 10vw, 3rem) / 1 var(--font-display);
+}
+
+.descent__hero,
+.descent__next,
+.descent__summary,
+.descent__best {
+  margin: 0;
+  color: var(--cream-dim);
+  font-variant-numeric: lining-nums;
+}
+
+.descent__summary {
+  max-width: 30ch;
+  color: var(--cream);
+  font-size: 1.1rem;
+}
+
+.descent__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Rewards: three cards with a red edge and an inner chalk line. */
+.loot {
+  display: grid;
+  gap: 10px;
+  width: min(92vw, 420px);
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loot__card {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 14px;
+  width: 100%;
+  padding: 12px 16px 12px 10px;
+  border: 2px solid var(--red);
+  outline: 1px solid var(--line);
+  outline-offset: -7px;
+  background: var(--panel);
+  color: var(--cream);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: rise-in 260ms ease-out backwards;
+}
+
+.loot li:nth-child(2) .loot__card {
+  animation-delay: 70ms;
+}
+
+.loot li:nth-child(3) .loot__card {
+  animation-delay: 140ms;
+}
+
+.loot__card .tile-icon {
+  grid-row: span 2;
+  width: 52px;
+  height: 52px;
+}
+
+.loot__card:hover,
+.loot__card:focus-visible {
+  background: #2a2a2a;
+}
+
+.loot__card:focus-visible {
+  outline: 2px solid var(--cream);
+}
+
+.loot__card:active {
+  transform: scale(0.98);
+}
+
+.loot__name {
+  font: 800 1.2rem/1.1 var(--font-display);
+}
+
+.loot__text {
+  color: var(--cream-dim);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loot__card {
+    animation: none;
+  }
+}

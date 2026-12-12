@@ -1,9 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
+import { Descent } from "./screens/Descent";
 import { Fight } from "./screens/Fight";
 import { Practice } from "./screens/Practice";
 import { Splash } from "./screens/Splash";
 
 /** Screens are addressed by a plain #hash so the back button works. */
+const DESCENT = "#descent";
 const FIGHT = "#fight";
 const PRACTICE = "#practice";
 
@@ -21,7 +23,14 @@ export function App() {
     setHash(to);
   };
 
+  if (hash === DESCENT) return <Descent onLeave={() => go("")} />;
   if (hash === FIGHT) return <Fight onLeave={() => go("")} />;
   if (hash === PRACTICE) return <Practice />;
-  return <Splash onFight={() => go(FIGHT)} onPractice={() => go(PRACTICE)} />;
+  return (
+    <Splash
+      onDescend={() => go(DESCENT)}
+      onFight={() => go(FIGHT)}
+      onPractice={() => go(PRACTICE)}
+    />
+  );
 }
