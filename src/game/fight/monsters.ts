@@ -7,6 +7,8 @@ export type MonsterKind = {
   damage: number;
   /** Player moves between attacks. */
   every: number;
+  /** Bosses guard floors 10, 20 and 30 and wear a crown. */
+  boss?: boolean;
 };
 
 /**

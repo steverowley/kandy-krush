@@ -34,9 +34,16 @@ describe("App", () => {
     ).toBeDefined();
   });
 
-  it("opens a fight from the title screen", () => {
+  it("begins the Descent on floor 1 from the title screen", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /fight a monster/i }));
+    fireEvent.click(screen.getByRole("button", { name: /begin the descent/i }));
+    expect(location.hash).toBe("#descent");
+    expect(screen.getByText(/^floor 1$/i)).toBeDefined();
+  });
+
+  it("opens a quick fight from the title screen", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /quick fight/i }));
     expect(location.hash).toBe("#fight");
     expect(screen.getByRole("meter", { name: /your health/i })).toBeDefined();
   });

@@ -1,0 +1,150 @@
+import { useState } from "preact/hooks";
+import type { Suit } from "../game/engine";
+import {
+  FLOORS,
+  chooseLoot,
+  endFight,
+  floorSeed,
+  isBossFloor,
+  monsterForFloor,
+  newRun,
+  type LootId,
+  type RunState,
+} from "../game/run";
+import { sound } from "../audio/sound";
+import { Divider } from "../components/Ornaments";
+import { TileIcon } from "../game/view/TileIcon";
+import { Fight } from "./Fight";
+import "./Descent.css";
+
+const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
+
+const BEST_KEY = "dungeon:best-floor";
+
+/** The deepest floor reached on this device (won or lost), or 0. */
+export function bestFloor(): number {
+  try {
+    return Number(localStorage.getItem(BEST_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function recordFloor(floor: number) {
+  try {
+    if (floor > bestFloor()) localStorage.setItem(BEST_KEY, String(floor));
+  } catch {
+    // Storage can be off (private browsing); the record just isn't kept.
+  }
+}
+
+/** Which tile each reward is drawn with. */
+const LOOT_ICON: Record<LootId, Suit> = {
+  draught: "potion",
+  heart: "potion",
+  whetstone: "sword",
+  bulwark: "shield",
+  herbs: "potion",
+};
+
+type Props = {
+  /** Fixed seed for tests; random otherwise. */
+  seed?: number;
+  /** A run already under way, for tests. */
+  start?: RunState;
+  /** Pause between cascade frames, passed to each fight. */
+  stepMs?: number;
+  onLeave?: () => void;
+};
+
+/** The Descent: 30 floors, one hero, a reward after every win. */
+export function Descent({ seed, start, stepMs, onLeave }: Props) {
+  const [run, setRun] = useState<RunState>(
+    () => start ?? newRun(seed ?? randomSeed()),
+  );
+  const { hero } = run;
+
+  const again = () => {
+    setRun(newRun(randomSeed()));
+    sound.deal();
+  };
+
+  if (run.stage === "fight") {
+    return (
+      <Fight
+        key={`${run.seed}:${run.floor}`}
+        seed={floorSeed(run)}
+        monster={monsterForFloor(run.seed, run.floor)}
+        hero={hero}
+        floor={run.floor}
+        stepMs={stepMs}
+        onLeave={onLeave}
+        onDone={(fight) => {
+          recordFloor(run.floor);
+          setRun(endFight(run, fight.hero, fight.status === "won"));
+        }}
+      />
+    );
+  }
+
+  if (run.stage === "loot") {
+    const next = run.floor + 1;
+    return (
+      <main class="descent">
+        <p class="descent__eyebrow">Floor {run.floor} cleared</p>
+        <h1 class="descent__title">Choose a reward</h1>
+        <Divider />
+        <p class="descent__hero">
+          Health {hero.hp} / {hero.maxHp} · Gold {hero.gold}
+        </p>
+        <ul class="loot" role="list">
+          {run.loot.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                class="loot__card"
+                onClick={() => {
+                  sound.deal();
+                  setRun(chooseLoot(run, item.id));
+                }}
+              >
+                <TileIcon suit={LOOT_ICON[item.id]} />
+                <span class="loot__name">{item.name}</span>
+                <span class="loot__text">{item.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p class="descent__next">
+          {isBossFloor(next)
+            ? `A boss waits on floor ${next}.`
+            : `Floor ${next} of ${FLOORS} lies below.`}
+        </p>
+      </main>
+    );
+  }
+
+  const won = run.stage === "won";
+  const reached = won ? FLOORS : run.floor;
+  return (
+    <main class="descent">
+      <p class="descent__eyebrow">{won ? "The Descent" : "Run over"}</p>
+      <h1 class="descent__title">{won ? "Conquered" : "You fell"}</h1>
+      <Divider />
+      <p class="descent__summary">
+        {won
+          ? `You cleared all ${FLOORS} floors with ${hero.gold} gold.`
+          : `You fell on floor ${reached} of ${FLOORS} with ${hero.gold} gold.`}
+      </p>
+      <p class="descent__best">Deepest floor reached: {bestFloor()}</p>
+      <div class="descent__actions">
+        <button type="button" class="btn btn--primary" onClick={again}>
+          Descend again
+        </button>
+        <button type="button" class="btn" onClick={onLeave}>
+          Leave
+        </button>
+      </div>
+    </main>
+  );
+}

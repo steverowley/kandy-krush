@@ -24,6 +24,8 @@ export type Hero = {
   /** Soaks the next monster attack, then breaks. */
   armour: number;
   gold: number;
+  /** Extra power per matched tile, from loot. */
+  bonus?: Partial<Record<Suit, number>>;
 };
 
 export type Monster = MonsterKind & {
@@ -96,23 +98,39 @@ export function waveFactor(depth: number): number {
   return 1 + 0.25 * (depth - 1);
 }
 
-export function effectsOfWave(step: CascadeStep): Effects {
+export function effectsOfWave(
+  step: CascadeStep,
+  bonus: Hero["bonus"] = {},
+): Effects {
   const fx = none();
   const factor = waveFactor(step.depth);
   for (const group of step.matches) {
+    const power = TILE_POWER[group.suit] + (bonus[group.suit] ?? 0);
     fx[EFFECT_OF[group.suit]] += Math.round(
-      group.cells.length * TILE_POWER[group.suit] * factor,
+      group.cells.length * power * factor,
     );
   }
   fx.damage += step.bombBlasts * BOMB_DAMAGE;
   return fx;
 }
 
-export function newFight(seed: number, kind?: MonsterKind): FightState {
+export function newHero(): Hero {
+  return { hp: HERO_MAX_HP, maxHp: HERO_MAX_HP, armour: 0, gold: 0 };
+}
+
+/**
+ * A fresh fight. `hero` carries health, gold and bonuses over from an
+ * earlier floor; armour never carries over.
+ */
+export function newFight(
+  seed: number,
+  kind?: MonsterKind,
+  hero: Hero = newHero(),
+): FightState {
   const chosen = kind ?? pick(createRng(seed ^ 0x5bd1e995), MONSTERS);
   return {
     game: newGame(seed),
-    hero: { hp: HERO_MAX_HP, maxHp: HERO_MAX_HP, armour: 0, gold: 0 },
+    hero: { ...hero, armour: 0 },
     monster: { ...chosen, hp: chosen.maxHp, countdown: chosen.every },
     status: "fighting",
   };
@@ -124,7 +142,7 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
   const move = trySwap(state.game, a, b);
   if (!move.ok) return move;
 
-  const waves = move.steps.map(effectsOfWave);
+  const waves = move.steps.map((step) => effectsOfWave(step, state.hero.bonus));
   const total = waves.reduce(
     (sum, w) => ({
       damage: sum.damage + w.damage,

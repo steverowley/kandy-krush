@@ -12,7 +12,11 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [x] Phase 1 — engine + playable board
 - [x] Phase 2 — look & feel (chalk-and-silhouette style, tile art, motion, sound; Practice mode)
 - [x] Phase 3 — fights (hero and monster health, armour, attacks)
-- [ ] Phase 4 — The Descent (30 floors, bosses, levels and skills, loot, merchant, upgrades)
+- [ ] Phase 4 — The Descent
+  - [x] 4a — the run: 30 floors, tougher monsters, bosses on 10/20/30, a reward pick after each win
+  - [ ] 4b — XP, level-ups and skills
+  - [ ] 4c — the merchant (spend gold)
+  - [ ] 4d — gems and permanent upgrades
 - [ ] Phase 5 — classes (pick and unlock, skills)
 - [ ] Phase 6 — Daily Dungeon + polish
 - [ ] Phase 7 — launch (replace v1 on the live site)
@@ -45,11 +49,12 @@ npm run preview    # serve dist/ locally
 src/
   game/engine/   pure game rules — no UI, deterministic from a seed, fully tested
   game/fight/    pure fight rules: tile actions, monsters, attacks — fully tested
+  game/run/      pure Descent rules: floors, scaling, bosses, rewards — fully tested
   game/view/     the board and tile art (tap, swipe or keyboard to swap)
   art/           illustrations (inline SVG)
   audio/         synthesised sound effects (Web Audio, no files)
   components/    shared UI: ornaments
-  screens/       one file per screen: title (Splash), Fight, Practice
+  screens/       one file per screen: title (Splash), Descent, Fight, Practice
   styles.css     colour and type tokens for the chalk-and-silhouette style
 ```
 

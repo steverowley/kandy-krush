@@ -134,6 +134,38 @@ const ART: Record<MonsterKind["id"], () => preact.JSX.Element> = {
   skeleton: Skeleton,
 };
 
+/** Where each kind wears a crown: base centre, size and tilt. */
+const CROWN_AT: Record<
+  MonsterKind["id"],
+  [x: number, y: number, size: number, tilt: number]
+> = {
+  rat: [23, 41.5, 0.6, -22],
+  bat: [40, 25, 0.7, 0],
+  slime: [40, 27, 1, 0],
+  skeleton: [40, 20, 1, 0],
+};
+
+/** A bone-white crown with red jewels, worn by a boss. */
+function Crown({ on }: { on: MonsterKind["id"] }) {
+  const [x, y, size, tilt] = CROWN_AT[on];
+  return (
+    <g
+      transform={`translate(${x} ${y}) rotate(${tilt}) scale(${size}) translate(-40 -19)`}
+    >
+      <path
+        d="M29 19 31 9 36 14 40 6 44 14 49 9 51 19Z"
+        fill={CREAM}
+        stroke={CUT}
+        stroke-width="1"
+        stroke-linejoin="round"
+      />
+      <circle cx="36" cy="16" r="1.3" fill={RED} />
+      <circle cx="40" cy="15" r="1.5" fill={RED} />
+      <circle cx="44" cy="16" r="1.3" fill={RED} />
+    </g>
+  );
+}
+
 export function MonsterIcon({ kind }: { kind: MonsterKind }) {
   const Art = ART[kind.id];
   return (
@@ -156,6 +188,7 @@ export function MonsterIcon({ kind }: { kind: MonsterKind }) {
         />
       </g>
       <Art />
+      {kind.boss && <Crown on={kind.id} />}
     </svg>
   );
 }

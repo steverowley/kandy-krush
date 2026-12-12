@@ -64,10 +64,11 @@
   outline-offset: 4px;
 }
 
-.splash__soon {
+.splash__best {
   margin: 0;
   color: var(--cream-dim);
   font-size: 0.85rem;
+  font-variant-numeric: lining-nums;
 }
 
 @keyframes blink {
@@ -89,4 +90,10 @@
   .emblem__eyes {
     animation: none;
   }
+}
+
+.splash__more {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
 }
