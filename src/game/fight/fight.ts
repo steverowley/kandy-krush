@@ -8,6 +8,12 @@ import {
 } from "../engine";
 import { createRng, pick } from "../engine/rng";
 import { MONSTERS, type MonsterKind } from "./monsters";
+import {
+  chargeSkills,
+  startingArmour,
+  type Rank,
+  type SkillId,
+} from "./skills";
 
 /**
  * A fight: the player's board against one monster. Pure and JSON-safe,
@@ -26,6 +32,10 @@ export type Hero = {
   gold: number;
   /** Extra power per matched tile, from loot. */
   bonus?: Partial<Record<Suit, number>>;
+  /** Skills learned, by rank. */
+  skills?: Partial<Record<SkillId, Rank>>;
+  /** Active skills' charge, in matched tiles. Carries between floors. */
+  charge?: Partial<Record<SkillId, number>>;
 };
 
 export type Monster = MonsterKind & {
@@ -119,8 +129,8 @@ export function newHero(): Hero {
 }
 
 /**
- * A fresh fight. `hero` carries health, gold and bonuses over from an
- * earlier floor; armour never carries over.
+ * A fresh fight. `hero` carries health, gold, bonuses and skills over
+ * from an earlier floor; armour never carries over (Thick Skin aside).
  */
 export function newFight(
   seed: number,
@@ -130,7 +140,7 @@ export function newFight(
   const chosen = kind ?? pick(createRng(seed ^ 0x5bd1e995), MONSTERS);
   return {
     game: newGame(seed),
-    hero: { ...hero, armour: 0 },
+    hero: { ...hero, armour: startingArmour(hero) },
     monster: { ...chosen, hp: chosen.maxHp, countdown: chosen.every },
     status: "fighting",
   };
@@ -153,8 +163,13 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     none(),
   );
 
+  const tiles: Partial<Record<Suit, number>> = {};
+  for (const step of move.steps)
+    for (const group of step.matches)
+      tiles[group.suit] = (tiles[group.suit] ?? 0) + group.cells.length;
+
   const hero: Hero = {
-    ...state.hero,
+    ...chargeSkills(state.hero, tiles),
     hp: Math.min(state.hero.maxHp, state.hero.hp + total.heal),
     armour: state.hero.armour + total.armour,
     gold: state.hero.gold + total.gold,

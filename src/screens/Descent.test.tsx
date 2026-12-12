@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
 import { newHero } from "../game/fight";
-import { endFight, newRun, type RunState } from "../game/run";
+import { drawLoot, endFight, newRun, type RunState } from "../game/run";
 import { Descent, bestFloor } from "./Descent";
 
 beforeEach(() => localStorage.clear());
@@ -10,9 +10,14 @@ afterEach(cleanup);
 const meter = (name: RegExp) =>
   Number(screen.getByRole("meter", { name }).getAttribute("aria-valuenow"));
 
-/** A run that has just cleared `floor` with a hurt hero. */
-const cleared = (floor: number): RunState =>
-  endFight({ ...newRun(7), floor }, { ...newHero(), hp: 10, gold: 5 }, true);
+/** A run that has just cleared `floor` with a hurt hero, picking loot. */
+const cleared = (floor: number): RunState => ({
+  ...newRun(7),
+  floor,
+  stage: "loot",
+  loot: drawLoot(7, floor),
+  hero: { ...newHero(), hp: 10, gold: 5 },
+});
 
 describe("Descent", () => {
   it("starts on floor 1 with a fresh hero", () => {
@@ -57,6 +62,35 @@ describe("Descent", () => {
     const won = endFight({ ...newRun(7), floor: 30 }, newHero(), true);
     render(<Descent start={won} stepMs={0} />);
     expect(screen.getByRole("heading", { name: /conquered/i })).toBeDefined();
+  });
+});
+
+describe("Descent level-ups", () => {
+  it("offers three skills after a level-up, then the rewards", () => {
+    const run = endFight(
+      { ...newRun(7), floor: 2, xp: 12 },
+      { ...newHero(), hp: 20 },
+      true,
+    );
+    render(<Descent start={run} stepMs={0} />);
+    expect(screen.getByText(/^level 2$/i)).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: /choose a skill/i }),
+    ).toBeDefined();
+    const cards = screen.getAllByRole("button");
+    expect(cards).toHaveLength(3);
+    expect(cards[0]!.textContent).toMatch(/ I\s*New/);
+
+    fireEvent.click(cards[0]!);
+    expect(
+      screen.getByRole("heading", { name: /choose a reward/i }),
+    ).toBeDefined();
+    expect(screen.getByText(/level 2/i)).toBeDefined();
+  });
+
+  it("shows the hero's level in the fight", () => {
+    render(<Descent start={{ ...newRun(7), level: 3 }} stepMs={0} />);
+    expect(screen.getByText("Lv 3")).toBeDefined();
   });
 });
 

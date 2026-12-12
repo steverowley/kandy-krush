@@ -104,6 +104,15 @@
   font: 800 1.2rem/1.1 var(--font-display);
 }
 
+.loot__tag {
+  margin-left: 8px;
+  color: var(--red);
+  font: 600 0.68rem/1 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
 .loot__text {
   color: var(--cream-dim);
   font-size: 0.9rem;
