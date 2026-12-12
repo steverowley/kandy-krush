@@ -152,8 +152,14 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
 3. **Fights.** _(done)_ Hero and monster health, armour, attack
    countdowns, tile actions, four first-floor monsters, a single fight
    won or lost.
-4. **The Descent.** 30 floors, bosses, XP and level-ups with skills,
-   loot picks, merchant, gold, gems and permanent upgrades.
+4. **The Descent.** In four steps:
+   - 4a _(done)_ — the run: 30 floors, monsters 30% tougher and 14%
+     harder-hitting per floor, bosses on 10/20/30 (Rat King, Elder Ooze,
+     Bone Lord), a pick-one-of-three reward after each win, deepest floor
+     remembered.
+   - 4b — XP, level-ups and skills.
+   - 4c — the merchant: spend gold.
+   - 4d — gems and permanent upgrades.
 5. **Classes.** Class select, the starting roster, unlocks and each
    class's skill pool.
 6. **Daily Dungeon + polish.** Daily seed, tutorial, settings,
