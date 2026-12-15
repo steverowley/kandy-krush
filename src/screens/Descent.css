@@ -130,6 +130,35 @@
   vertical-align: middle;
 }
 
+.upgrades__gems {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 800 1.4rem/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+
+.upgrades__gems .tile-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.upgrades__cost {
+  margin-left: 8px;
+  color: var(--wild);
+  font: 600 0.8rem/1 var(--font-body);
+  font-variant-numeric: lining-nums;
+  vertical-align: middle;
+}
+
+.descent__gems {
+  margin: 0;
+  color: var(--wild);
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+}
+
 .merchant-icon {
   width: 112px;
   height: 112px;

@@ -10,6 +10,7 @@ import {
   type Rank,
   type SkillId,
 } from "../fight";
+import { emptyMeta, gemsFor, perksOf, type Meta } from "../meta";
 import {
   addBonus,
   applyWare,
@@ -57,6 +58,8 @@ export type RunState = {
   offers: SkillOffer[];
   /** The merchant's wares while `stage` is "shop". */
   stock: StockItem[];
+  /** XP multiplier from permanent upgrades. */
+  xpRate: number;
 };
 
 /** Max health gained on each level-up. */
@@ -154,11 +157,21 @@ export function monsterForFloor(seed: number, floor: number): MonsterKind {
   return scale(boss, floor);
 }
 
-export function newRun(seed: number): RunState {
+/** A fresh run, starting with any permanent upgrades bought with gems. */
+export function newRun(seed: number, meta: Meta = emptyMeta()): RunState {
+  const perks = perksOf(meta);
+  const base = newHero();
+  const hero = {
+    ...base,
+    maxHp: base.maxHp + perks.maxHp,
+    hp: base.hp + perks.maxHp,
+    gold: perks.gold,
+    ...(perks.swordBonus ? { bonus: { sword: perks.swordBonus } } : {}),
+  };
   return {
     seed,
     floor: 1,
-    hero: newHero(),
+    hero,
     stage: "fight",
     loot: [],
     xp: 0,
@@ -166,6 +179,7 @@ export function newRun(seed: number): RunState {
     pending: 0,
     offers: [],
     stock: [],
+    xpRate: perks.xpRate,
   };
 }
 
@@ -226,7 +240,7 @@ export function endFight(run: RunState, hero: Hero, won: boolean): RunState {
   if (run.floor === FLOORS)
     return { ...run, hero: carried, stage: "won", loot: [] };
 
-  const xp = run.xp + xpFor(run.floor);
+  const xp = run.xp + Math.round(xpFor(run.floor) * run.xpRate);
   const level = levelFor(xp);
   const gained = level - run.level;
   const healed = Math.min(carried.maxHp, carried.hp + floorHeal(carried));
@@ -307,4 +321,12 @@ export function buy(run: RunState, id: WareId): RunState {
 /** Leave the merchant and go down to the next floor. */
 export function leaveShop(run: RunState): RunState {
   return run.stage === "shop" ? descend(run) : run;
+}
+
+/** Gems a finished run earns: lost runs count the floors cleared. */
+export function runGems(run: RunState): number {
+  const won = run.stage === "won";
+  const cleared = won ? FLOORS : run.floor - 1;
+  const bosses = BOSS_FLOORS.filter((f) => f <= cleared).length;
+  return gemsFor(cleared, bosses, won);
 }

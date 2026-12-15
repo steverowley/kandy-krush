@@ -1,5 +1,6 @@
 import { DungeonEmblem } from "../art/DungeonEmblem";
 import { Divider } from "../components/Ornaments";
+import { loadMeta } from "../game/meta";
 import { bestFloor } from "./Descent";
 import "./Splash.css";
 
@@ -8,12 +9,15 @@ export function Splash({
   onDescend,
   onFight,
   onPractice,
+  onUpgrades,
 }: {
   onDescend: () => void;
   onFight: () => void;
   onPractice: () => void;
+  onUpgrades: () => void;
 }) {
   const best = bestFloor();
+  const { gems } = loadMeta();
   return (
     <main class="splash">
       <DungeonEmblem />
@@ -29,6 +33,9 @@ export function Splash({
         </button>
         <button type="button" class="btn" onClick={onPractice}>
           Practise
+        </button>
+        <button type="button" class="btn" onClick={onUpgrades}>
+          Upgrades{gems > 0 && ` · ${gems}`}
         </button>
       </div>
       {best > 0 && <p class="splash__best">Deepest floor reached: {best}</p>}

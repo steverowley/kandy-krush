@@ -14,10 +14,12 @@ import {
   leaveShop,
   monsterForFloor,
   newRun,
+  runGems,
   type LootId,
   type RunState,
 } from "../game/run";
 import { SKILLS } from "../game/fight";
+import { loadMeta, saveMeta } from "../game/meta";
 import { sound } from "../audio/sound";
 import { MerchantIcon } from "../art/MerchantIcon";
 import { Divider } from "../components/Ornaments";
@@ -65,17 +67,30 @@ type Props = {
   /** Pause between cascade frames, passed to each fight. */
   stepMs?: number;
   onLeave?: () => void;
+  /** Open the upgrades screen. */
+  onUpgrades?: () => void;
 };
 
+/** Bank a finished run's gems on this device; returns the new total. */
+function bankGems(run: RunState): number {
+  const meta = loadMeta();
+  const gems = meta.gems + runGems(run);
+  saveMeta({ ...meta, gems });
+  return gems;
+}
+
 /** The Descent: 30 floors, one hero, a skill per level and a reward per floor. */
-export function Descent({ seed, start, stepMs, onLeave }: Props) {
+export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
   const [run, setRun] = useState<RunState>(
-    () => start ?? newRun(seed ?? randomSeed()),
+    () => start ?? newRun(seed ?? randomSeed(), loadMeta()),
   );
+  // The gem total after this run was banked, once it has ended.
+  const [banked, setBanked] = useState<number | null>(null);
   const { hero } = run;
 
   const again = () => {
-    setRun(newRun(randomSeed()));
+    setRun(newRun(randomSeed(), loadMeta()));
+    setBanked(null);
     sound.deal();
   };
 
@@ -94,6 +109,8 @@ export function Descent({ seed, start, stepMs, onLeave }: Props) {
           recordFloor(run.floor);
           const next = endFight(run, fight.hero, fight.status === "won");
           if (next.stage === "level") sound.levelUp();
+          if (next.stage === "lost" || next.stage === "won")
+            setBanked(bankGems(next));
           setRun(next);
         }}
       />
@@ -246,11 +263,20 @@ export function Descent({ seed, start, stepMs, onLeave }: Props) {
           ? `You cleared all ${FLOORS} floors with ${hero.gold} gold.`
           : `You fell on floor ${reached} of ${FLOORS} with ${hero.gold} gold.`}
       </p>
+      <p class="descent__gems">
+        +{runGems(run)} gems
+        {banked !== null && ` · ${banked} to spend`}
+      </p>
       <p class="descent__best">Deepest floor reached: {bestFloor()}</p>
       <div class="descent__actions">
         <button type="button" class="btn btn--primary" onClick={again}>
           Descend again
         </button>
+        {onUpgrades && (
+          <button type="button" class="btn" onClick={onUpgrades}>
+            Upgrades
+          </button>
+        )}
         <button type="button" class="btn" onClick={onLeave}>
           Leave
         </button>

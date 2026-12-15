@@ -16,7 +16,7 @@ recoverable — see [Where v1 went](#where-v1-went).
   - [x] 4a — the run: 30 floors, tougher monsters, bosses on 10/20/30, a reward pick after each win
   - [x] 4b — XP, level-ups and skills (six shared skills, ranks I–III)
   - [x] 4c — the merchant (every third floor, spend gold)
-  - [ ] 4d — gems and permanent upgrades
+  - [x] 4d — gems and permanent upgrades
 - [ ] Phase 5 — classes (pick and unlock, skills)
 - [ ] Phase 6 — Daily Dungeon + polish
 - [ ] Phase 7 — launch (replace v1 on the live site)
