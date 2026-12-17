@@ -44,6 +44,8 @@ export const UPGRADES: Record<UpgradeId, Upgrade> = {
 export type Meta = {
   gems: number;
   upgrades: Partial<Record<UpgradeId, number>>;
+  /** Damage dealt to monsters across every run (unlocks the Berserker). */
+  damage?: number;
 };
 
 export const emptyMeta = (): Meta => ({ gems: 0, upgrades: {} });
@@ -61,6 +63,7 @@ export function buyUpgrade(meta: Meta, id: UpgradeId): Meta {
   const cost = nextCost(meta, id);
   if (cost === null || meta.gems < cost) return meta;
   return {
+    ...meta,
     gems: meta.gems - cost,
     upgrades: { ...meta.upgrades, [id]: levelOf(meta, id) + 1 },
   };

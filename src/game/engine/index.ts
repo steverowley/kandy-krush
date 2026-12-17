@@ -4,6 +4,7 @@ export {
   trySwap,
   dealBoard,
   reshuffle,
+  plantBomb,
   type GameState,
   type MoveResult,
 } from "./engine";

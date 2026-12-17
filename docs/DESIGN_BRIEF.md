@@ -73,30 +73,57 @@ the rest are **unlocked** by playing.
 - **Level-ups vs loot:** levelling grows the hero's skills; floor loot and
   the merchant give items and relics. Two separate ways to build.
 
-_(proposal)_ Starting roster:
+### The roster (built in phase 5)
 
-| Class         | Tile bonus        | Starting skill                               | Unlock                  |
-| ------------- | ----------------- | -------------------------------------------- | ----------------------- |
-| **Knight**    | Shields give +50% | _Shield Bash_ — turn your armour into damage | Open from the start     |
-| **Rogue**     | Coins give +50%   | _Backstab_ — next sword match hits double    | Reach floor 5           |
-| **Alchemist** | Potions give +50% | _Firebomb_ — plant a bomb tile anywhere      | Beat the first boss     |
-| **Berserker** | Swords give +50%  | _Rage_ — lower health, harder hits           | Deal 1,000 damage total |
-| **Cleric**    | Wild gems heal    | _Sanctuary_ — block the next monster attack  | Win a Daily Dungeon     |
+| Class         | Health | Tile bonus        | Starting skill | Unlock                      |
+| ------------- | ------ | ----------------- | -------------- | --------------------------- |
+| **Knight**    | 44     | Shields give +50% | Shield Bash    | Open from the start         |
+| **Rogue**     | 36     | Coins give +50%   | Backstab       | Reach floor 5               |
+| **Alchemist** | 38     | Potions give +50% | Firebomb       | Beat the first boss         |
+| **Berserker** | 28     | Swords give +50%  | Rage           | Deal 10,000 damage in total |
+| **Cleric**    | –      | Wild gems heal    | Sanctuary      | Win a Daily Dungeon         |
+
+The Knight also starts every fight with 5 armour. The Cleric arrives in
+phase 6 with the Daily Dungeon that unlocks it. The Berserker's unlock
+was raised from 1,000 to 10,000 damage: a single run deals far more
+than 1,000, so it would have unlocked on the first go. Progress towards
+each locked class is shown on the hero select screen.
+
+Each class has two skills of its own. It starts with the first at
+rank I; only it is offered the second (and upgrades of both).
+
+| Class     | Skill        | Type    | Charge     | Rank I → III                                                   |
+| --------- | ------------ | ------- | ---------- | -------------------------------------------------------------- |
+| Knight    | Shield Bash  | Active  | 8 shields  | Hit for 3× → 5× your armour                                    |
+| Knight    | Riposte      | Passive | –          | When armour blocks a hit, strike back for 1× → 2× what it took |
+| Rogue     | Backstab     | Active  | 15 coins   | Your next move's swords hit 2× → 3× as hard                    |
+| Rogue     | Poison       | Passive | –          | The monster loses 1% → 2% of its max health after every move   |
+| Alchemist | Firebomb     | Active  | 14 potions | Tap a tile: it becomes a bomb, and burn 4% → 12% of max health |
+| Alchemist | Volatile Mix | Passive | –          | Every bomb that goes off deals 4 → 12 more damage              |
+| Berserker | Rage         | Passive | –          | Swords +10% → +30% for each quarter of health missing          |
+| Berserker | Bloodlust    | Passive | –          | Heal 8% → 16% of the damage you deal                           |
+
+Balance bot, 100 runs a class, with every class taking its own skills
+first: Rogue and Alchemist clear the Descent about 75% of the time, the
+Berserker about 71% and the Knight about 51% (a hero with no class at
+all: 71%). **The Knight needs work:** the bot does far better with him
+when it skips Shield Bash and Riposte for the shared skills, so his own
+skills are the weak link, not his stats.
 
 ### Shared skills (built in phase 4b)
 
-Every hero can learn these. Active skills charge from one tile type and
+Every hero can learn these. (Shield Bash started here and became the
+Knight's own in phase 5.) Active skills charge from one tile type and
 are tapped to fire; firing doesn't use a move, and charge carries
 between floors.
 
-| Skill       | Type    | Charge     | Rank I → III                                 |
-| ----------- | ------- | ---------- | -------------------------------------------- |
-| Fireball    | Active  | 15 swords  | Burn 15% → 30% of the monster's max health   |
-| Shield Bash | Active  | 8 shields  | Hit for 3× → 5× your armour (armour is kept) |
-| Mend        | Active  | 24 potions | Heal 15% → 30% of max health                 |
-| Smoke Bomb  | Active  | 18 coins   | Delay the next attack by 1 → 3 moves         |
-| Thick Skin  | Passive | —          | Start every fight with 4 → 12 armour         |
-| Second Wind | Passive | —          | Heal 4 → 10 after every floor                |
+| Skill       | Type    | Charge     | Rank I → III                               |
+| ----------- | ------- | ---------- | ------------------------------------------ |
+| Fireball    | Active  | 15 swords  | Burn 15% → 30% of the monster's max health |
+| Mend        | Active  | 24 potions | Heal 15% → 30% of max health               |
+| Smoke Bomb  | Active  | 18 coins   | Delay the next attack by 1 → 3 moves       |
+| Thick Skin  | Passive | —          | Start every fight with 4 → 12 more armour  |
+| Second Wind | Passive | —          | Heal 4 → 10 after every floor              |
 
 Tuned with a bot that only judges what a player can see: with every
 skill available it averages floor 18, and about 1 run in 20 clears all
@@ -214,9 +241,10 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
      for gold, priced by depth (see below).
    - 4d _(done)_ — gems after every run, spent between runs on
      permanent upgrades (see below).
-5. **Classes.** Class select, the starting roster, unlocks and each
-   class's skill pool.
-6. **Daily Dungeon + polish.** Daily seed, tutorial, settings,
+5. **Classes.** _(done)_ Hero select, four classes (Knight, Rogue,
+   Alchemist, Berserker), unlocks and each class's own skills. Knight
+   balance still to do.
+6. **Daily Dungeon + polish.** The Cleric, daily seed, tutorial, settings,
    save/resume, accessibility, offline install.
 7. **Launch.** Replace v1 on the live site.
 
@@ -224,4 +252,4 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
 
 - The final name (owner is gathering references).
 - Which v1 roguelike upgrades, relics and bosses are worth bringing back.
-- The full skill list for each class.
+- How to make the Knight's own skills worth taking.

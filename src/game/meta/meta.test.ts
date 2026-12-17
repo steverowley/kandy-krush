@@ -42,9 +42,10 @@ describe("upgrades", () => {
       swordBonus: 1,
     });
     const run = newRun(1, meta);
+    // The Knight starts on 44.
     expect(run.hero).toMatchObject({
-      maxHp: 50,
-      hp: 50,
+      maxHp: 54,
+      hp: 54,
       gold: 40,
       bonus: { sword: 1 },
     });

@@ -4,6 +4,7 @@ import {
   BOMB_DAMAGE,
   effectsOfWave,
   newFight,
+  newHero,
   playTurn,
   waveFactor,
   type FightState,
@@ -54,8 +55,9 @@ describe("effectsOfWave", () => {
   });
 
   it("adds the hero's tile bonuses", () => {
-    expect(effectsOfWave(wave("sword", 3), { sword: 1 }).damage).toBe(9);
-    expect(effectsOfWave(wave("potion", 3), { sword: 1 }).heal).toBe(3);
+    const hero = { ...newHero(), bonus: { sword: 1 } };
+    expect(effectsOfWave(wave("sword", 3), hero).damage).toBe(9);
+    expect(effectsOfWave(wave("potion", 3), hero).heal).toBe(3);
   });
 });
 
@@ -110,7 +112,7 @@ describe("playTurn", () => {
 
     const armour = 2 + r.total.armour;
     const blocked = Math.min(armour, 7);
-    expect(r.attack).toEqual({ damage: 7, blocked });
+    expect(r.attack).toEqual({ damage: 7, blocked, riposte: 0 });
     expect(r.state.hero.armour).toBe(0); // armour breaks once struck
     expect(r.state.hero.hp).toBe(
       Math.min(40, 30 + r.total.heal) - (7 - blocked),

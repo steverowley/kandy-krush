@@ -57,6 +57,22 @@ export function newGame(seed: number, rows = 8, cols = 8): GameState {
   return { board: dealBoard(rows, cols, deck), deck, score: 0, moves: 0 };
 }
 
+/**
+ * Turn the tile at `cell` into a bomb of the same suit (a skill's doing,
+ * not a move). Null if the cell is off the board or already a bomb.
+ * A wild tile becomes a bomb too. Pure.
+ */
+export function plantBomb(state: GameState, cell: Cell): GameState | null {
+  const { board } = state;
+  if (!inBounds(board, cell)) return null;
+  const i = cell.row * board.cols + cell.col;
+  const tile = board.tiles[i];
+  if (!tile || tile.kind === "bomb") return null;
+  const tiles = board.tiles.slice();
+  tiles[i] = { ...tile, kind: "bomb" };
+  return { ...state, board: { ...board, tiles } };
+}
+
 /** Attempt the player's swap. Pure: the input state is never changed. */
 export function trySwap(state: GameState, a: Cell, b: Cell): MoveResult {
   const { board } = state;
