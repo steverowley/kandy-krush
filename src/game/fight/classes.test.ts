@@ -30,6 +30,8 @@ import {
   POISON,
   RAGE,
   RIPOSTE,
+  RIPOSTE_HEAL,
+  RIPOSTE_KEEP,
   VOLATILE,
   chargeSkills,
   fireSkill,
@@ -130,6 +132,25 @@ describe("Knight: Riposte", () => {
     expect(r.attack!.riposte).toBe(Math.round(DUMMY.damage * RIPOSTE[1]));
     expect(r.state.monster.hp).toBe(
       DUMMY.maxHp - r.total.damage - r.attack!.riposte,
+    );
+    // Half of the armour the hit didn't use is kept.
+    const left = 50 + r.total.armour - DUMMY.damage;
+    expect(r.state.hero.armour).toBe(Math.floor(left * RIPOSTE_KEEP[1]));
+  });
+
+  it("heals a share of what the armour blocked", () => {
+    const hero: Hero = {
+      ...newHero(),
+      hp: 10,
+      cls: "knight",
+      skills: { riposte: 3 },
+    };
+    const f0 = newFight(3, DUMMY, hero);
+    const r = firstMove({ ...f0, hero: { ...f0.hero, armour: 50 } });
+    const mended = Math.round(DUMMY.damage * RIPOSTE_HEAL[2]);
+    expect(r.attack!.mended).toBe(mended);
+    expect(r.state.hero.hp).toBe(
+      Math.min(hero.maxHp, 10 + r.total.heal) + mended,
     );
   });
 

@@ -235,6 +235,7 @@ export function Fight({
           pop(`−${attack.riposte}`, "hurt", "foe");
           flash("monster");
         }
+        if (attack.mended) pop(`+${attack.mended}`, "heal", "hero");
         setLine(
           `${the(monster)} strikes for ${attack.damage}` +
             (attack.blocked === attack.damage
@@ -242,7 +243,12 @@ export function Fight({
               : attack.blocked
                 ? ` — your armour blocks ${attack.blocked}.`
                 : ".") +
-            (attack.riposte ? ` You strike back for ${attack.riposte}.` : ""),
+            (attack.riposte ? ` You strike back for ${attack.riposte}` : "") +
+            (attack.mended
+              ? ` and recover ${attack.mended}.`
+              : attack.riposte
+                ? "."
+                : ""),
         );
         if (next.status === "lost") {
           sound.defeat();

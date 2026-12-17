@@ -14,6 +14,8 @@ import {
   POISON,
   RAGE,
   RIPOSTE,
+  RIPOSTE_HEAL,
+  RIPOSTE_KEEP,
   VOLATILE,
   chargeSkills,
   perRank,
@@ -78,6 +80,8 @@ export type MonsterAttack = {
   blocked: number;
   /** Riposte: damage struck back at the monster. */
   riposte: number;
+  /** Riposte: health the hero got back. */
+  mended: number;
 };
 
 export type TurnResult =
@@ -229,8 +233,11 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
   if (monster.hp === 0) status = "won";
   else if (--monster.countdown === 0) {
     const blocked = Math.min(hero.armour, monster.damage);
-    // Armour lasts until it's struck: whatever the hit didn't use breaks.
-    hero.armour = 0;
+    // Armour lasts until it's struck: whatever the hit didn't use breaks,
+    // apart from the share Riposte keeps.
+    hero.armour = Math.floor(
+      (hero.armour - blocked) * perRank(hero, "riposte", RIPOSTE_KEEP),
+    );
     hero.hp = Math.max(0, hero.hp - (monster.damage - blocked));
     monster.countdown = monster.every;
     // A riposte only lands if the hero is still standing.
@@ -242,7 +249,15 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
           )
         : 0;
     monster.hp -= riposte;
-    attack = { damage: monster.damage, blocked, riposte };
+    const mended =
+      hero.hp > 0
+        ? Math.min(
+            hero.maxHp - hero.hp,
+            Math.round(blocked * perRank(hero, "riposte", RIPOSTE_HEAL)),
+          )
+        : 0;
+    hero.hp += mended;
+    attack = { damage: monster.damage, blocked, riposte, mended };
     if (hero.hp === 0) status = "lost";
     else if (monster.hp === 0) status = "won";
   }

@@ -46,7 +46,7 @@ export const CLASSES: Record<ClassId, HeroClass> = {
   knight: {
     id: "knight",
     name: "Knight",
-    blurb: "Stands behind a shield and hits back hard.",
+    blurb: "Stands behind a shield, hits back and recovers.",
     suit: "shield",
     maxHp: 44,
     armour: 5,

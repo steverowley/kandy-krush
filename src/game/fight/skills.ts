@@ -114,9 +114,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     cost: 8,
     cls: "knight",
     ranks: [
-      "Hit for 3× your armour",
-      "Hit for 4× your armour",
-      "Hit for 5× your armour",
+      "Hit for 3× your armour + 6% of the monster's max health",
+      "Hit for 4× your armour + 9% of the monster's max health",
+      "Hit for 5× your armour + 12% of the monster's max health",
     ],
   },
   riposte: {
@@ -127,9 +127,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     cost: 0,
     cls: "knight",
     ranks: [
-      "When armour blocks a hit, strike back for half of what it blocked",
-      "When armour blocks a hit, strike back for all of what it blocked",
-      "When armour blocks a hit, strike back for 1.5× what it blocked",
+      "When armour blocks a hit: strike back for what it blocked, heal a quarter of it, keep 25% of the armour left",
+      "When armour blocks a hit: strike back for 1.5× what it blocked, heal half of it, keep half the armour left",
+      "When armour blocks a hit: strike back for 2× what it blocked, heal 75% of it, keep 75% of the armour left",
     ],
   },
 
@@ -221,11 +221,16 @@ export const SKILLS: Record<SkillId, Skill> = {
 
 const FIREBALL = [0.15, 0.22, 0.3] as const;
 const BASH = [3, 4, 5] as const;
+const BASH_SHARE = [0.06, 0.09, 0.12] as const;
 const MEND = [0.15, 0.22, 0.3] as const;
 const SMOKE = [1, 2, 3] as const;
 const THICK_SKIN = [4, 8, 12] as const;
 const SECOND_WIND = [4, 7, 10] as const;
 export const RIPOSTE = [1, 1.5, 2] as const;
+/** Riposte also keeps this share of the armour a hit didn't use. */
+export const RIPOSTE_KEEP = [0.25, 0.5, 0.75] as const;
+/** …and heals this share of what the armour blocked. */
+export const RIPOSTE_HEAL = [0.25, 0.5, 0.75] as const;
 export const BACKSTAB = [2, 2.5, 3] as const;
 export const POISON = [0.01, 0.015, 0.02] as const;
 const FIREBOMB = [0.04, 0.08, 0.12] as const;
@@ -331,7 +336,8 @@ export function fireSkill(
       damage = Math.round(monster.maxHp * FIREBALL[i]);
       break;
     case "bash":
-      damage = hero.armour * BASH[i];
+      damage =
+        hero.armour * BASH[i] + Math.round(monster.maxHp * BASH_SHARE[i]);
       break;
     case "mend":
       heal = Math.min(hero.maxHp - hero.hp, Math.round(hero.maxHp * MEND[i]));

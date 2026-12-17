@@ -43,6 +43,8 @@ import {
 } from "../src/game/run";
 
 const RUNS = Number(process.argv[2]) || 200;
+/** Totals across every fight, for working out where a class is weak. */
+const STATS = { attacks: 0, blocked: 0, taken: 0, riposte: 0, dealt: 0 };
 /** Start further along the seed list, to split a batch across processes. */
 const OFFSET = Number(process.env.OFFSET) || 0;
 
@@ -81,7 +83,7 @@ function fireSkills(f: FightState, next: [Cell, Cell] | null): FightState {
     const { hero, monster } = f;
     const want: Record<SkillId, boolean> = {
       fireball: true,
-      bash: hero.armour >= 6,
+      bash: true,
       mend: hero.hp < hero.maxHp * 0.6,
       smoke: monster.countdown === 1,
       backstab: true,
@@ -108,6 +110,13 @@ function playFight(run: RunState): { f: FightState; dealt: number } {
     if (!move) break;
     const r = playTurn(f, move[0], move[1]);
     if (!r.ok) break;
+    if (r.attack) {
+      STATS.attacks++;
+      STATS.blocked += r.attack.blocked;
+      STATS.taken += r.attack.damage - r.attack.blocked;
+      STATS.riposte += r.attack.riposte;
+    }
+    STATS.dealt += r.total.damage;
     f = r.state;
   }
   return { f, dealt: f.monster.maxHp - f.monster.hp };
@@ -203,4 +212,5 @@ for (const cls of ["none", ...CLASS_IDS] as const) {
       `  floor 11+ ${pct(reached[11]).padStart(4)}` +
       `  damage/run ${Math.round(damage / RUNS)}`,
   );
+  if (process.env.STATS) console.log(cls, JSON.stringify(STATS));
 }
