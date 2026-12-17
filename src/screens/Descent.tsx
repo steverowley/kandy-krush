@@ -30,6 +30,7 @@ import {
   type Progress,
 } from "../game/fight";
 import { loadMeta, saveMeta } from "../game/meta";
+import { keepPending, postRun, toPosted, whoAmI } from "../online/online";
 import { sound } from "../audio/sound";
 import { MerchantIcon } from "../art/MerchantIcon";
 import { Divider } from "../components/Ornaments";
@@ -80,7 +81,79 @@ type Props = {
   onLeave?: () => void;
   /** Open the upgrades screen. */
   onUpgrades?: () => void;
+  /** Open sign-in, to post the run; runs aren't posted without it. */
+  onAccount?: () => void;
+  /** Open the leaderboards. */
+  onBoards?: () => void;
 };
+
+type Posting = "checking" | "posted" | "signed-out" | "no-name" | "failed";
+
+/**
+ * Posts a finished run to the leaderboards if the player is signed in.
+ * If not, the run is kept so it can be posted after signing in.
+ */
+function PostRun({
+  run,
+  onAccount,
+  onBoards,
+}: {
+  run: RunState;
+  onAccount: () => void;
+  onBoards?: () => void;
+}) {
+  const [state, setState] = useState<Posting>("checking");
+  useEffect(() => {
+    const posted = toPosted(run);
+    if (!posted) return;
+    let live = true;
+    (async () => {
+      try {
+        const me = await whoAmI();
+        if (!me?.name) {
+          keepPending(posted);
+          if (live) setState(me ? "no-name" : "signed-out");
+          return;
+        }
+        await postRun(posted);
+        if (live) setState("posted");
+      } catch {
+        keepPending(posted);
+        if (live) setState("failed");
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [run]);
+
+  if (state === "checking") return null;
+  if (state === "posted")
+    return (
+      <p class="descent__posted" role="status">
+        Posted to the leaderboards.{" "}
+        <button type="button" class="link" onClick={onBoards ?? onAccount}>
+          See them
+        </button>
+      </p>
+    );
+  return (
+    <p class="descent__posted">
+      {state === "failed"
+        ? "Couldn't post this run. "
+        : state === "no-name"
+          ? "Pick a name to post this run. "
+          : "Sign in to put this run on the leaderboards. "}
+      <button type="button" class="link" onClick={onAccount}>
+        {state === "failed"
+          ? "Try again"
+          : state === "no-name"
+            ? "Pick a name"
+            : "Sign in"}
+      </button>
+    </p>
+  );
+}
 
 /** What class unlocks are measured against, on this device. */
 export function progress(): Progress {
@@ -112,7 +185,15 @@ export function abandonRun(): void {
 }
 
 /** The Descent: 30 floors, one hero, a skill per level and a reward per floor. */
-export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
+export function Descent({
+  seed,
+  start,
+  stepMs,
+  onLeave,
+  onUpgrades,
+  onAccount,
+  onBoards,
+}: Props) {
   // A run saved on this device is picked up where it was left.
   const [saved] = useState(() => (start ? null : loadRun()));
   // No run until a class is chosen.
@@ -169,7 +250,7 @@ export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
           // Beating a floor means reaching the one below it.
           recordFloor(won ? Math.min(FLOORS, run.floor + 1) : run.floor);
           const dealt = fight.monster.maxHp - fight.monster.hp;
-          const next = endFight(run, fight.hero, won, dealt);
+          const next = endFight(run, fight.hero, won, dealt, fight.game.moves);
           if (next.stage === "level") sound.levelUp();
           if (next.stage === "lost" || next.stage === "won")
             setBanked(bank(next, before));
@@ -339,6 +420,9 @@ export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
         </p>
       ))}
       <p class="descent__best">Deepest floor reached: {bestFloor()}</p>
+      {onAccount && (
+        <PostRun run={run} onAccount={onAccount} onBoards={onBoards} />
+      )}
       <div class="descent__actions">
         <button type="button" class="btn btn--primary" onClick={again}>
           Descend again

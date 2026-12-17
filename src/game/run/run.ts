@@ -64,6 +64,8 @@ export type RunState = {
   xpRate: number;
   /** Damage dealt to monsters this run, for class unlocks. */
   damage: number;
+  /** Moves made this run: the leaderboard tie-break (fewer is better). */
+  moves?: number;
 };
 
 /** Max health gained on each level-up. */
@@ -261,19 +263,21 @@ export function drawLoot(seed: number, floor: number): Loot[] {
 
 /**
  * The floor's fight ended. `hero` is the hero as the fight left them;
- * `dealt` is the damage they did to the monster.
+ * `dealt` is the damage they did to the monster, `moves` the moves made.
  */
 export function endFight(
   run: RunState,
   hero: Hero,
   won: boolean,
   dealt = 0,
+  moves = 0,
 ): RunState {
   const carried: Hero = { ...hero, armour: 0 };
   const damage = run.damage + dealt;
-  if (!won) return { ...run, hero: carried, damage, stage: "lost", loot: [] };
-  if (run.floor === FLOORS)
-    return { ...run, hero: carried, damage, stage: "won", loot: [] };
+  const total = (run.moves ?? 0) + moves;
+  const ended = { ...run, hero: carried, damage, moves: total, loot: [] };
+  if (!won) return { ...ended, stage: "lost" };
+  if (run.floor === FLOORS) return { ...ended, stage: "won" };
 
   const xp = run.xp + Math.round(xpFor(run.floor) * run.xpRate);
   const level = levelFor(xp);
@@ -282,6 +286,7 @@ export function endFight(
   return nextChoice({
     ...run,
     damage,
+    moves: total,
     xp,
     level,
     pending: gained,
