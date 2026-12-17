@@ -1,4 +1,4 @@
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { isAdjacent, swapTiles, type Cell } from "../game/engine";
 import {
   SKILLS,
@@ -48,6 +48,10 @@ type Props = {
    * instead of offering a rematch.
    */
   onDone?: (fight: FightState) => void;
+  /** A fight already under way (from a save), instead of a fresh one. */
+  resume?: FightState;
+  /** Called with the fight as it stands after every move and skill. */
+  onSave?: (fight: FightState) => void;
 };
 
 /** What the health bars and counters show, updated wave by wave. */
@@ -123,17 +127,23 @@ export function Fight({
   floor,
   level,
   onDone,
+  resume,
+  onSave,
 }: Props) {
-  const [fight, setFight] = useState<FightState>(() =>
-    newFight(seed ?? randomSeed(), fixedMonster, startHero),
+  const [fight, setFight] = useState<FightState>(
+    () => resume ?? newFight(seed ?? randomSeed(), fixedMonster, startHero),
   );
   const player = useCascadePlayer(stepMs, fight.game.board);
   const [view, setView] = useState<View>(() => viewOf(fight));
   const [selected, setSelected] = useState<Cell | null>(null);
-  const [line, setLine] = useState(() => opening(fight.monster));
+  const [line, setLine] = useState(() =>
+    resume
+      ? `Back in the fight with ${the(fight.monster)}.`
+      : opening(fight.monster),
+  );
   const [pops, setPops] = useState<Pop[]>([]);
   const [hit, setHit] = useState<"monster" | "hero" | null>(null);
-  const [over, setOver] = useState(false);
+  const [over, setOver] = useState(() => fight.status !== "fighting");
   // True from a valid swap until its cascade and the monster's reply finish.
   const [resolving, setResolving] = useState(false);
   // A skill waiting for the player to tap its target tile.
@@ -144,6 +154,12 @@ export function Fight({
   const popId = useRef(0);
 
   const { monster, hero } = fight;
+
+  // Keep the save up to date. The state is the move's final result, so
+  // leaving mid-animation resumes after it, never before.
+  useEffect(() => {
+    onSave?.(fight);
+  }, [fight]);
 
   const pop = (text: string, tone: Pop["tone"], on: Pop["on"]) => {
     const id = ++popId.current;

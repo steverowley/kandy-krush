@@ -34,6 +34,14 @@
   letter-spacing: 0.04em;
 }
 
+/* Under "Continue": which hero, which floor. */
+.splash__sub {
+  display: block;
+  font: 600 0.78rem/1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* A rough red brush stroke. */
 .splash__begin {
   min-height: 52px;
