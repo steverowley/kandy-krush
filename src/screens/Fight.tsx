@@ -136,6 +136,8 @@ export function Fight({
   const [over, setOver] = useState(false);
   // True from a valid swap until its cascade and the monster's reply finish.
   const [resolving, setResolving] = useState(false);
+  // A skill waiting for the player to tap its target tile.
+  const [aiming, setAiming] = useState<SkillId | null>(null);
   const [muted, setMutedState] = useState(isMuted);
   // Bumped when a new fight starts, so a stale turn stops mid-way.
   const turn = useRef(0);
@@ -156,6 +158,7 @@ export function Fight({
 
   const swap = async (a: Cell, b: Cell) => {
     setSelected(null);
+    setAiming(null);
     const result = playTurn(fight, a, b);
     if (!result.ok) {
       sound.refuse();
@@ -202,8 +205,9 @@ export function Fight({
       );
       if (!done || turn.current !== token) return;
 
-      const { total, attack } = result;
-      if (next.status === "won") {
+      const { total, attack, poison } = result;
+      if (poison) pop(`−${poison}`, "hurt", "foe");
+      if (next.status === "won" && !attack) {
         setView(viewOf(next));
         setLine(`${the(monster)} falls!`);
         sound.victory();
@@ -211,9 +215,9 @@ export function Fight({
         return;
       }
       setLine(
-        result.steps.length > 1
+        (result.steps.length > 1
           ? `${result.steps.length}-wave chain! ${describe(total)}`
-          : describe(total),
+          : describe(total)) + (poison ? ` · poison ${poison}` : ""),
       );
 
       if (attack) {
@@ -227,16 +231,25 @@ export function Fight({
           flash("hero");
           pop(`−${hurt}`, "hurt", "hero");
         }
+        if (attack.riposte) {
+          pop(`−${attack.riposte}`, "hurt", "foe");
+          flash("monster");
+        }
         setLine(
           `${the(monster)} strikes for ${attack.damage}` +
             (attack.blocked === attack.damage
               ? " — your armour blocks it all."
               : attack.blocked
                 ? ` — your armour blocks ${attack.blocked}.`
-                : "."),
+                : ".") +
+            (attack.riposte ? ` You strike back for ${attack.riposte}.` : ""),
         );
         if (next.status === "lost") {
           sound.defeat();
+          setOver(true);
+        } else if (next.status === "won") {
+          setLine(`${the(monster)} falls to your riposte!`);
+          sound.victory();
           setOver(true);
         }
       } else {
@@ -248,15 +261,35 @@ export function Fight({
     }
   };
 
-  const cast = (id: SkillId) => {
+  const cast = (id: SkillId, target?: Cell) => {
     if (resolving || over) return;
-    const result = fireSkill(fight, id);
-    if (!result.ok) return;
     const skill = SKILLS[id];
+    if (skill.target && !target) {
+      // Tap the skill again to put it away.
+      if (aiming === id) {
+        setAiming(null);
+        setLine(`${skill.name} put away.`);
+      } else {
+        setAiming(id);
+        setSelected(null);
+        setLine("Tap a tile to turn it into a bomb.");
+      }
+      return;
+    }
+    setAiming(null);
+    const result = fireSkill(fight, id, target);
+    if (!result.ok) {
+      if (result.reason === "needs-target") {
+        sound.refuse();
+        setLine("That tile is already a bomb.");
+      }
+      return;
+    }
     const next = result.state;
     setFight(next);
     setView(viewOf(next));
     setSelected(null);
+    if (result.planted) player.reset(next.game.board);
     sound.skill(skill.suit);
     if (result.damage) {
       pop(`−${result.damage}`, "hurt", "foe");
@@ -264,13 +297,17 @@ export function Fight({
     }
     if (result.heal) pop(`+${result.heal}`, "heal", "hero");
     setLine(
-      result.damage
-        ? `${skill.name} hits for ${result.damage}!`
-        : result.heal
-          ? `${skill.name} heals ${result.heal}.`
-          : result.delay
-            ? `${skill.name}! ${the(monster)} attacks ${result.delay} ${result.delay === 1 ? "move" : "moves"} later.`
-            : `${skill.name} fizzles — nothing to use.`,
+      result.planted
+        ? `${skill.name}! A bomb is planted and the flames burn for ${result.damage}.`
+        : result.primed
+          ? `${skill.name}! Your next move's swords hit ${result.primed}× as hard.`
+          : result.damage
+            ? `${skill.name} hits for ${result.damage}!`
+            : result.heal
+              ? `${skill.name} heals ${result.heal}.`
+              : result.delay
+                ? `${skill.name}! ${the(monster)} attacks ${result.delay} ${result.delay === 1 ? "move" : "moves"} later.`
+                : `${skill.name} fizzles — nothing to use.`,
     );
     if (next.status === "won") {
       setLine(`${the(monster)} falls!`);
@@ -281,6 +318,10 @@ export function Fight({
 
   const select = (cell: Cell) => {
     if (resolving || over) return;
+    if (aiming) {
+      cast(aiming, cell);
+      return;
+    }
     if (selected && selected.row === cell.row && selected.col === cell.col)
       setSelected(null);
     else if (selected && isAdjacent(selected, cell)) void swap(selected, cell);
@@ -310,7 +351,7 @@ export function Fight({
       : `Attacks in ${monster.countdown} moves`;
 
   return (
-    <main class="fight">
+    <main class={`fight${aiming ? " is-aiming" : ""}`}>
       <section
         class={`foe${hit === "monster" ? " is-hit" : ""}`}
         aria-label="Monster"
@@ -363,12 +404,14 @@ export function Fight({
           {activeSkills(hero).map((skill) => {
             const charge = hero.charge?.[skill.id] ?? 0;
             const ready = isReady(hero, skill.id);
+            const aimed = aiming === skill.id;
             return (
               <button
                 key={skill.id}
                 type="button"
-                class={`skill${ready ? " is-ready" : ""}`}
+                class={`skill${ready ? " is-ready" : ""}${aimed ? " is-aiming" : ""}`}
                 disabled={!ready || resolving || over}
+                aria-pressed={skill.target ? aimed : undefined}
                 onClick={() => cast(skill.id)}
                 aria-label={
                   ready

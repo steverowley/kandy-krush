@@ -1,10 +1,12 @@
 import { createRng, nextInt, pick } from "../engine/rng";
 import {
+  CLASSES,
   MONSTERS,
   SKILLS,
+  canLearn,
   floorHeal,
-  newHero,
   rankOf,
+  type ClassId,
   type Hero,
   type MonsterKind,
   type Rank,
@@ -60,6 +62,8 @@ export type RunState = {
   stock: StockItem[];
   /** XP multiplier from permanent upgrades. */
   xpRate: number;
+  /** Damage dealt to monsters this run, for class unlocks. */
+  damage: number;
 };
 
 /** Max health gained on each level-up. */
@@ -157,10 +161,30 @@ export function monsterForFloor(seed: number, floor: number): MonsterKind {
   return scale(boss, floor);
 }
 
-/** A fresh run, starting with any permanent upgrades bought with gems. */
-export function newRun(seed: number, meta: Meta = emptyMeta()): RunState {
+/** A class's hero at the start of a run, before any upgrades. */
+export function heroFor(cls: ClassId): Hero {
+  const c = CLASSES[cls];
+  return {
+    hp: c.maxHp,
+    maxHp: c.maxHp,
+    armour: 0,
+    gold: 0,
+    cls,
+    skills: { [c.skill]: 1 },
+  };
+}
+
+/**
+ * A fresh run as `cls`, starting with any permanent upgrades bought
+ * with gems.
+ */
+export function newRun(
+  seed: number,
+  meta: Meta = emptyMeta(),
+  cls: ClassId = "knight",
+): RunState {
   const perks = perksOf(meta);
-  const base = newHero();
+  const base = heroFor(cls);
   const hero = {
     ...base,
     maxHp: base.maxHp + perks.maxHp,
@@ -180,12 +204,14 @@ export function newRun(seed: number, meta: Meta = emptyMeta()): RunState {
     offers: [],
     stock: [],
     xpRate: perks.xpRate,
+    damage: 0,
   };
 }
 
 /**
  * Up to three skills to learn or upgrade, fixed by the run's seed, the
- * floor and which level-up this is. Empty once every skill is maxed.
+ * floor and which level-up this is: the shared skills and the hero's
+ * class's own. Empty once every one is maxed.
  */
 export function drawOffers(
   seed: number,
@@ -197,7 +223,7 @@ export function drawOffers(
     floorSeed({ seed, floor }) ^ Math.imul(level, 0x85ebca6b),
   );
   const pool: SkillOffer[] = Object.values(SKILLS)
-    .filter((s) => rankOf(hero, s.id) < 3)
+    .filter((s) => canLearn(hero, s) && rankOf(hero, s.id) < 3)
     .map((s) => ({ id: s.id, rank: (rankOf(hero, s.id) + 1) as Rank }));
   const out: SkillOffer[] = [];
   while (out.length < 3 && pool.length > 0) {
@@ -233,12 +259,21 @@ export function drawLoot(seed: number, floor: number): Loot[] {
   return out;
 }
 
-/** The floor's fight ended. `hero` is the hero as the fight left them. */
-export function endFight(run: RunState, hero: Hero, won: boolean): RunState {
+/**
+ * The floor's fight ended. `hero` is the hero as the fight left them;
+ * `dealt` is the damage they did to the monster.
+ */
+export function endFight(
+  run: RunState,
+  hero: Hero,
+  won: boolean,
+  dealt = 0,
+): RunState {
   const carried: Hero = { ...hero, armour: 0 };
-  if (!won) return { ...run, hero: carried, stage: "lost", loot: [] };
+  const damage = run.damage + dealt;
+  if (!won) return { ...run, hero: carried, damage, stage: "lost", loot: [] };
   if (run.floor === FLOORS)
-    return { ...run, hero: carried, stage: "won", loot: [] };
+    return { ...run, hero: carried, damage, stage: "won", loot: [] };
 
   const xp = run.xp + Math.round(xpFor(run.floor) * run.xpRate);
   const level = levelFor(xp);
@@ -246,6 +281,7 @@ export function endFight(run: RunState, hero: Hero, won: boolean): RunState {
   const healed = Math.min(carried.maxHp, carried.hp + floorHeal(carried));
   return nextChoice({
     ...run,
+    damage,
     xp,
     level,
     pending: gained,
@@ -287,7 +323,6 @@ export function applyLoot(hero: Hero, id: LootId): Hero {
   }
 }
 
-/** Take one of the offered rewards and go down to the next floor. */
 /** Down the stairs to the next floor's fight. */
 function descend(run: RunState): RunState {
   return { ...run, floor: run.floor + 1, stage: "fight", loot: [], stock: [] };

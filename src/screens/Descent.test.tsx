@@ -9,11 +9,14 @@ import {
   newRun,
   type RunState,
 } from "../game/run";
-import { saveMeta } from "../game/meta";
-import { Descent, bestFloor } from "./Descent";
+import { loadMeta, saveMeta } from "../game/meta";
+import { Descent, bank, bestFloor, progress } from "./Descent";
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
+
+const pickKnight = () =>
+  fireEvent.click(screen.getByRole("button", { name: /knight/i }));
 
 const meter = (name: RegExp) =>
   Number(screen.getByRole("meter", { name }).getAttribute("aria-valuenow"));
@@ -28,16 +31,46 @@ const cleared = (floor: number): RunState => ({
 });
 
 describe("Descent", () => {
-  it("starts on floor 1 with a fresh hero", () => {
+  it("starts with a choice of hero, then floor 1", () => {
     render(<Descent seed={7} stepMs={0} />);
+    expect(
+      screen.getByRole("heading", { name: /choose your hero/i }),
+    ).toBeDefined();
+    pickKnight();
     expect(screen.getByText(/^floor 1$/i)).toBeDefined();
-    expect(meter(/your health/i)).toBe(40);
+    expect(meter(/your health/i)).toBe(44);
+    // The Knight starts with Shield Bash and 5 armour.
+    expect(screen.getByRole("button", { name: /shield bash/i })).toBeDefined();
+    expect(screen.getByTestId("armour").textContent).toBe("5");
+  });
+
+  it("keeps heroes locked until they're earned", () => {
+    render(<Descent seed={7} stepMs={0} />);
+    const card = (name: RegExp) =>
+      screen.getByRole("button", { name }) as HTMLButtonElement;
+    expect(card(/knight/i).disabled).toBe(false);
+    expect(card(/rogue/i).disabled).toBe(true);
+    expect(card(/rogue/i).textContent).toMatch(/reach floor 5/i);
+    expect(card(/berserker/i).textContent).toMatch(/0 \/ 10,000 dealt/);
+  });
+
+  it("opens heroes as floors are reached and damage is dealt", () => {
+    localStorage.setItem("dungeon:best-floor", "11");
+    saveMeta({ gems: 0, upgrades: {}, damage: 10000 });
+    render(<Descent seed={7} stepMs={0} />);
+    for (const name of [/rogue/i, /alchemist/i, /berserker/i])
+      expect(
+        (screen.getByRole("button", { name }) as HTMLButtonElement).disabled,
+      ).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: /berserker/i }));
+    expect(meter(/your health/i)).toBe(28);
   });
 
   it("starts a run with the permanent upgrades bought", () => {
     saveMeta({ gems: 0, upgrades: { vitality: 2 } });
     render(<Descent seed={7} stepMs={0} />);
-    expect(meter(/your health/i)).toBe(50);
+    pickKnight();
+    expect(meter(/your health/i)).toBe(54);
   });
 
   it("shows the gems a finished run earns", () => {
@@ -77,7 +110,25 @@ describe("Descent", () => {
     expect(screen.getByText(/you fell on floor 4 of 30/i)).toBeDefined();
     expect(screen.getByText(/deepest floor reached: 6/i)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /descend again/i }));
+    pickKnight();
     expect(screen.getByText(/^floor 1$/i)).toBeDefined();
+  });
+
+  it("banks a run's gems and damage, and names any hero it unlocked", () => {
+    // The run reached floor 5 (recorded as its fight ended): the Rogue opens.
+    localStorage.setItem("dungeon:best-floor", "5");
+    const lost = {
+      ...newRun(7),
+      floor: 5,
+      stage: "lost" as const,
+      damage: 300,
+    };
+    expect(bank(lost, { best: 4, damage: 0 })).toEqual({
+      gems: 4,
+      unlocked: ["rogue"],
+    });
+    expect(loadMeta()).toMatchObject({ gems: 4, damage: 300 });
+    expect(progress()).toEqual({ best: 5, damage: 300 });
   });
 
   it("celebrates a cleared Descent", () => {

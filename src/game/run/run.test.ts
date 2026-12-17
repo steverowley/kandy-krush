@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newHero } from "../fight";
+import { CLASSES, SKILLS, newHero } from "../fight";
 import {
   FLOORS,
   LEVEL_HP,
@@ -13,6 +13,7 @@ import {
   drawLoot,
   endFight,
   floorSeed,
+  heroFor,
   isBossFloor,
   monsterForFloor,
   newRun,
@@ -61,12 +62,28 @@ describe("drawLoot", () => {
 });
 
 describe("a run", () => {
-  it("starts on floor 1 with a fresh hero", () => {
+  it("starts on floor 1 with a fresh hero of the chosen class", () => {
     expect(newRun(1)).toMatchObject({
       floor: 1,
       stage: "fight",
-      hero: newHero(),
+      hero: heroFor("knight"),
+      damage: 0,
     });
+    expect(newRun(1, undefined, "rogue").hero).toEqual({
+      hp: CLASSES.rogue.maxHp,
+      maxHp: CLASSES.rogue.maxHp,
+      armour: 0,
+      gold: 0,
+      cls: "rogue",
+      skills: { backstab: 1 },
+    });
+  });
+
+  it("adds up the damage dealt, win or lose", () => {
+    const run = endFight(newRun(1), newHero(), true, 80);
+    expect(run.damage).toBe(80);
+    const next = chooseLoot(run, run.loot[0]!.id);
+    expect(endFight(next, newHero(), false, 25).damage).toBe(105);
   });
 
   it("offers loot after a win, then goes down a floor", () => {
@@ -170,6 +187,24 @@ describe("levelling up", () => {
       const mend = offers.find((o) => o.id === "mend");
       if (mend) expect(mend.rank).toBe(3);
     }
+  });
+
+  it("offers each class its own skills, and no other class's", () => {
+    const classOf = (id: keyof typeof SKILLS) => SKILLS[id].cls;
+    for (const cls of ["knight", "rogue", "alchemist", "berserker"] as const) {
+      const seen = new Set<string>();
+      for (let level = 2; level < 40; level++)
+        for (const o of drawOffers(level, 4, level, heroFor(cls)))
+          seen.add(o.id);
+      for (const id of seen)
+        expect([undefined, cls]).toContain(classOf(id as keyof typeof SKILLS));
+      const own = Object.values(SKILLS).filter((s) => s.cls === cls);
+      for (const s of own) expect(seen.has(s.id)).toBe(true);
+    }
+    // A hero with no class (a quick fight) only sees the shared skills.
+    for (let level = 2; level < 20; level++)
+      for (const o of drawOffers(level, 4, level, newHero()))
+        expect(classOf(o.id)).toBeUndefined();
   });
 
   it("skips to the rewards once every skill is maxed", () => {

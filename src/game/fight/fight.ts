@@ -7,9 +7,16 @@ import {
   type Suit,
 } from "../engine";
 import { createRng, pick } from "../engine/rng";
+import { CLASS_FOCUS, CLASSES, type ClassId } from "./classes";
 import { MONSTERS, type MonsterKind } from "./monsters";
 import {
+  BLOODLUST,
+  POISON,
+  RAGE,
+  RIPOSTE,
+  VOLATILE,
   chargeSkills,
+  perRank,
   startingArmour,
   type Rank,
   type SkillId,
@@ -30,12 +37,16 @@ export type Hero = {
   /** Soaks the next monster attack, then breaks. */
   armour: number;
   gold: number;
+  /** The hero's class in the Descent; none in a quick fight. */
+  cls?: ClassId;
   /** Extra power per matched tile, from loot. */
   bonus?: Partial<Record<Suit, number>>;
   /** Skills learned, by rank. */
   skills?: Partial<Record<SkillId, Rank>>;
   /** Active skills' charge, in matched tiles. Carries between floors. */
   charge?: Partial<Record<SkillId, number>>;
+  /** Backstab: the next move's swords hit this many times as hard. */
+  primed?: number;
 };
 
 export type Monster = MonsterKind & {
@@ -65,6 +76,8 @@ export type MonsterAttack = {
   damage: number;
   /** How much of `damage` the hero's armour soaked. */
   blocked: number;
+  /** Riposte: damage struck back at the monster. */
+  riposte: number;
 };
 
 export type TurnResult =
@@ -76,6 +89,8 @@ export type TurnResult =
       /** Effects of each cascade wave, in the same order as `steps`. */
       waves: Effects[];
       total: Effects;
+      /** Poison: damage the monster took after the move. */
+      poison: number;
       /** Set when the monster struck back after this move. */
       attack?: MonsterAttack;
       reshuffled: boolean;
@@ -108,19 +123,36 @@ export function waveFactor(depth: number): number {
   return 1 + 0.25 * (depth - 1);
 }
 
+/** Rage: quarters of health missing, 0 to 3. */
+export const quartersMissing = (hero: Hero): number =>
+  Math.min(3, Math.floor((4 * (hero.maxHp - hero.hp)) / hero.maxHp));
+
+/** How hard this hero's swords hit right now: Rage and Backstab. */
+export function swordFactor(hero: Hero): number {
+  const rage = 1 + perRank(hero, "rage", RAGE) * quartersMissing(hero);
+  return rage * (hero.primed ?? 1);
+}
+
+/** What one cascade wave does for `hero` (a plain hero if none given). */
 export function effectsOfWave(
   step: CascadeStep,
-  bonus: Hero["bonus"] = {},
+  hero: Hero = newHero(),
 ): Effects {
   const fx = none();
   const factor = waveFactor(step.depth);
+  const focus = hero.cls ? CLASSES[hero.cls].suit : null;
+  const swords = swordFactor(hero);
   for (const group of step.matches) {
-    const power = TILE_POWER[group.suit] + (bonus[group.suit] ?? 0);
+    let power = TILE_POWER[group.suit] + (hero.bonus?.[group.suit] ?? 0);
+    if (group.suit === focus) power *= CLASS_FOCUS;
+    if (group.suit === "sword") power *= swords;
     fx[EFFECT_OF[group.suit]] += Math.round(
       group.cells.length * power * factor,
     );
   }
-  fx.damage += step.bombBlasts * BOMB_DAMAGE;
+  fx.damage +=
+    step.bombBlasts * (BOMB_DAMAGE + perRank(hero, "volatile", VOLATILE));
+  fx.heal += Math.round(fx.damage * perRank(hero, "bloodlust", BLOODLUST));
   return fx;
 }
 
@@ -130,7 +162,8 @@ export function newHero(): Hero {
 
 /**
  * A fresh fight. `hero` carries health, gold, bonuses and skills over
- * from an earlier floor; armour never carries over (Thick Skin aside).
+ * from an earlier floor; armour never carries over (class and Thick Skin
+ * set what each fight starts with).
  */
 export function newFight(
   seed: number,
@@ -152,7 +185,7 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
   const move = trySwap(state.game, a, b);
   if (!move.ok) return move;
 
-  const waves = move.steps.map((step) => effectsOfWave(step, state.hero.bonus));
+  const waves = move.steps.map((step) => effectsOfWave(step, state.hero));
   const total = waves.reduce(
     (sum, w) => ({
       damage: sum.damage + w.damage,
@@ -174,22 +207,44 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     armour: state.hero.armour + total.armour,
     gold: state.hero.gold + total.gold,
   };
+  // A Backstab is spent on the move after it, swords or not.
+  delete hero.primed;
   const monster: Monster = {
     ...state.monster,
     hp: Math.max(0, state.monster.hp - total.damage),
   };
+
+  // Poison works between the hero's move and the monster's reply.
+  const poison =
+    monster.hp > 0
+      ? Math.min(
+          monster.hp,
+          Math.round(monster.maxHp * perRank(hero, "poison", POISON)),
+        )
+      : 0;
+  monster.hp -= poison;
 
   let status: FightStatus = "fighting";
   let attack: MonsterAttack | undefined;
   if (monster.hp === 0) status = "won";
   else if (--monster.countdown === 0) {
     const blocked = Math.min(hero.armour, monster.damage);
-    attack = { damage: monster.damage, blocked };
     // Armour lasts until it's struck: whatever the hit didn't use breaks.
     hero.armour = 0;
     hero.hp = Math.max(0, hero.hp - (monster.damage - blocked));
     monster.countdown = monster.every;
+    // A riposte only lands if the hero is still standing.
+    const riposte =
+      hero.hp > 0
+        ? Math.min(
+            monster.hp,
+            Math.round(blocked * perRank(hero, "riposte", RIPOSTE)),
+          )
+        : 0;
+    monster.hp -= riposte;
+    attack = { damage: monster.damage, blocked, riposte };
     if (hero.hp === 0) status = "lost";
+    else if (monster.hp === 0) status = "won";
   }
 
   return {
@@ -198,6 +253,7 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     steps: move.steps,
     waves,
     total,
+    poison,
     attack,
     reshuffled: move.reshuffled,
   };

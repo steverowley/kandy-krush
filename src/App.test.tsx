@@ -38,6 +38,7 @@ describe("App", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /begin the descent/i }));
     expect(location.hash).toBe("#descent");
+    fireEvent.click(screen.getByRole("button", { name: /knight/i }));
     expect(screen.getByText(/^floor 1$/i)).toBeDefined();
   });
 

@@ -18,12 +18,19 @@ import {
   type LootId,
   type RunState,
 } from "../game/run";
-import { SKILLS } from "../game/fight";
+import {
+  CLASSES,
+  SKILLS,
+  newlyUnlocked,
+  type ClassId,
+  type Progress,
+} from "../game/fight";
 import { loadMeta, saveMeta } from "../game/meta";
 import { sound } from "../audio/sound";
 import { MerchantIcon } from "../art/MerchantIcon";
 import { Divider } from "../components/Ornaments";
 import { TileIcon } from "../game/view/TileIcon";
+import { ClassSelect } from "./ClassSelect";
 import { Fight } from "./Fight";
 import "./Descent.css";
 
@@ -71,25 +78,47 @@ type Props = {
   onUpgrades?: () => void;
 };
 
-/** Bank a finished run's gems on this device; returns the new total. */
-function bankGems(run: RunState): number {
+/** What class unlocks are measured against, on this device. */
+export function progress(): Progress {
+  return { best: bestFloor(), damage: loadMeta().damage ?? 0 };
+}
+
+/** What banking a finished run gave: the gem total and any new classes. */
+export type Banked = { gems: number; unlocked: ClassId[] };
+
+/**
+ * Bank a finished run on this device: its gems and its damage (which,
+ * with the deepest floor, unlocks classes).
+ */
+export function bank(run: RunState, before: Progress): Banked {
   const meta = loadMeta();
   const gems = meta.gems + runGems(run);
-  saveMeta({ ...meta, gems });
-  return gems;
+  saveMeta({ ...meta, gems, damage: (meta.damage ?? 0) + run.damage });
+  return { gems, unlocked: newlyUnlocked(before, progress()) };
 }
 
 /** The Descent: 30 floors, one hero, a skill per level and a reward per floor. */
 export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
-  const [run, setRun] = useState<RunState>(
-    () => start ?? newRun(seed ?? randomSeed(), loadMeta()),
-  );
-  // The gem total after this run was banked, once it has ended.
-  const [banked, setBanked] = useState<number | null>(null);
+  // No run until a class is chosen.
+  const [run, setRun] = useState<RunState | null>(start ?? null);
+  // What this run banked, once it has ended.
+  const [banked, setBanked] = useState<Banked | null>(null);
+
+  const begin = (cls: ClassId) => {
+    setRun(newRun(seed ?? randomSeed(), loadMeta(), cls));
+    setBanked(null);
+    sound.deal();
+  };
+
+  if (!run)
+    return (
+      <ClassSelect progress={progress()} onPick={begin} onLeave={onLeave} />
+    );
+
   const { hero } = run;
 
   const again = () => {
-    setRun(newRun(randomSeed(), loadMeta()));
+    setRun(null);
     setBanked(null);
     sound.deal();
   };
@@ -106,11 +135,15 @@ export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
         stepMs={stepMs}
         onLeave={onLeave}
         onDone={(fight) => {
-          recordFloor(run.floor);
-          const next = endFight(run, fight.hero, fight.status === "won");
+          const before = progress();
+          const won = fight.status === "won";
+          // Beating a floor means reaching the one below it.
+          recordFloor(won ? Math.min(FLOORS, run.floor + 1) : run.floor);
+          const dealt = fight.monster.maxHp - fight.monster.hp;
+          const next = endFight(run, fight.hero, won, dealt);
           if (next.stage === "level") sound.levelUp();
           if (next.stage === "lost" || next.stage === "won")
-            setBanked(bankGems(next));
+            setBanked(bank(next, before));
           setRun(next);
         }}
       />
@@ -146,6 +179,7 @@ export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
                     <span class="loot__tag">
                       {rank === 1 ? "New" : "Upgrade"}
                       {skill.kind === "passive" && " · Passive"}
+                      {skill.cls && ` · ${CLASSES[skill.cls].name}`}
                     </span>
                   </span>
                   <span class="loot__text">{skill.ranks[rank - 1]}</span>
@@ -265,8 +299,16 @@ export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
       </p>
       <p class="descent__gems">
         +{runGems(run)} gems
-        {banked !== null && ` · ${banked} to spend`}
+        {banked && ` · ${banked.gems} to spend`}
       </p>
+      {banked?.unlocked.map((id) => (
+        <p key={id} class="descent__unlock" role="status">
+          <TileIcon suit={CLASSES[id].suit} />
+          <span>
+            New hero unlocked: <strong>The {CLASSES[id].name}</strong>
+          </span>
+        </p>
+      ))}
       <p class="descent__best">Deepest floor reached: {bestFloor()}</p>
       <div class="descent__actions">
         <button type="button" class="btn btn--primary" onClick={again}>

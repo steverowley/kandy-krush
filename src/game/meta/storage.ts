@@ -11,6 +11,7 @@ export function loadMeta(): Meta {
     return {
       gems: Number(data.gems) || 0,
       upgrades: data.upgrades ?? {},
+      ...(data.damage ? { damage: Number(data.damage) || 0 } : {}),
     };
   } catch {
     return emptyMeta();

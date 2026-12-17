@@ -199,6 +199,19 @@
   cursor: default;
 }
 
+/* Aiming a skill at a tile: the skill stays lit, the board takes aim. */
+.skill.is-aiming {
+  border-color: var(--potion);
+  background: #26331f;
+  animation: none;
+}
+
+.fight.is-aiming .board {
+  outline: 2px dashed var(--potion);
+  outline-offset: 4px;
+  cursor: crosshair;
+}
+
 .skill:focus-visible {
   outline: 2px solid var(--cream);
   outline-offset: 2px;
