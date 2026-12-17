@@ -112,7 +112,7 @@ describe("playTurn", () => {
 
     const armour = 2 + r.total.armour;
     const blocked = Math.min(armour, 7);
-    expect(r.attack).toEqual({ damage: 7, blocked, riposte: 0 });
+    expect(r.attack).toEqual({ damage: 7, blocked, riposte: 0, mended: 0 });
     expect(r.state.hero.armour).toBe(0); // armour breaks once struck
     expect(r.state.hero.hp).toBe(
       Math.min(40, 30 + r.total.heal) - (7 - blocked),

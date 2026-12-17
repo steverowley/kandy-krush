@@ -92,23 +92,26 @@ each locked class is shown on the hero select screen.
 Each class has two skills of its own. It starts with the first at
 rank I; only it is offered the second (and upgrades of both).
 
-| Class     | Skill        | Type    | Charge     | Rank I → III                                                   |
-| --------- | ------------ | ------- | ---------- | -------------------------------------------------------------- |
-| Knight    | Shield Bash  | Active  | 8 shields  | Hit for 3× → 5× your armour                                    |
-| Knight    | Riposte      | Passive | –          | When armour blocks a hit, strike back for 1× → 2× what it took |
-| Rogue     | Backstab     | Active  | 15 coins   | Your next move's swords hit 2× → 3× as hard                    |
-| Rogue     | Poison       | Passive | –          | The monster loses 1% → 2% of its max health after every move   |
-| Alchemist | Firebomb     | Active  | 14 potions | Tap a tile: it becomes a bomb, and burn 4% → 12% of max health |
-| Alchemist | Volatile Mix | Passive | –          | Every bomb that goes off deals 4 → 12 more damage              |
-| Berserker | Rage         | Passive | –          | Swords +10% → +30% for each quarter of health missing          |
-| Berserker | Bloodlust    | Passive | –          | Heal 8% → 16% of the damage you deal                           |
+| Class     | Skill        | Type    | Charge     | Rank I → III                                                                                                            |
+| --------- | ------------ | ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Knight    | Shield Bash  | Active  | 8 shields  | Hit for 3× → 5× your armour, plus 6% → 12% of max health                                                                |
+| Knight    | Riposte      | Passive | –          | When armour blocks a hit: strike back for 1× → 2× what it took, heal 25% → 75% of it, keep 25% → 75% of the armour left |
+| Rogue     | Backstab     | Active  | 15 coins   | Your next move's swords hit 2× → 3× as hard                                                                             |
+| Rogue     | Poison       | Passive | –          | The monster loses 1% → 2% of its max health after every move                                                            |
+| Alchemist | Firebomb     | Active  | 14 potions | Tap a tile: it becomes a bomb, and burn 4% → 12% of max health                                                          |
+| Alchemist | Volatile Mix | Passive | –          | Every bomb that goes off deals 4 → 12 more damage                                                                       |
+| Berserker | Rage         | Passive | –          | Swords +10% → +30% for each quarter of health missing                                                                   |
+| Berserker | Bloodlust    | Passive | –          | Heal 8% → 16% of the damage you deal                                                                                    |
 
 Balance bot, 100 runs a class, with every class taking its own skills
-first: Rogue and Alchemist clear the Descent about 75% of the time, the
-Berserker about 71% and the Knight about 51% (a hero with no class at
-all: 71%). **The Knight needs work:** the bot does far better with him
-when it skips Shield Bash and Riposte for the shared skills, so his own
-skills are the weak link, not his stats.
+first: the Knight, Rogue and Alchemist clear the Descent about 75% of
+the time and the Berserker about 71% (a hero with no class at all: 71%).
+
+The Knight was at 51% when first built. The bot's damage figures showed
+why: Riposte already did a quarter of his damage, but he had no way to
+heal, while every other class does (potions, Bloodlust, or gold for the
+merchant's potions). So Shield Bash now grows with the monster's size,
+and Riposte heals and keeps some armour between hits.
 
 ### Shared skills (built in phase 4b)
 
@@ -242,8 +245,7 @@ end of phase 1 onward. The rebuild replaced v1 on the live site at v0.5.0.
    - 4d _(done)_ — gems after every run, spent between runs on
      permanent upgrades (see below).
 5. **Classes.** _(done)_ Hero select, four classes (Knight, Rogue,
-   Alchemist, Berserker), unlocks and each class's own skills. Knight
-   balance still to do.
+   Alchemist, Berserker), unlocks and each class's own skills.
 6. **Daily Dungeon + polish.** The Cleric, daily seed, tutorial, settings,
    save/resume, accessibility, offline install.
 7. **Launch.** _(went live early, at v0.5.0)_ Final polish and announce.
@@ -252,4 +254,3 @@ end of phase 1 onward. The rebuild replaced v1 on the live site at v0.5.0.
 
 - The final name (owner is gathering references).
 - Which v1 roguelike upgrades, relics and bosses are worth bringing back.
-- How to make the Knight's own skills worth taking.

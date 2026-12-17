@@ -17,7 +17,7 @@ recoverable — see [Where v1 went](#where-v1-went).
   - [x] 4b — XP, level-ups and skills (six shared skills, ranks I–III)
   - [x] 4c — the merchant (every third floor, spend gold)
   - [x] 4d — gems and permanent upgrades
-- [x] Phase 5 — classes: hero select, Knight / Rogue / Alchemist / Berserker, unlocks, class skills (Knight balance still to do)
+- [x] Phase 5 — classes: hero select, Knight / Rogue / Alchemist / Berserker, unlocks, class skills
 - [ ] Phase 6 — Daily Dungeon (and the Cleric) + polish
 - [x] Rebuild deployed to the live site (v0.5.0), replacing v1 early
 - [ ] Phase 7 — launch polish
