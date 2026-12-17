@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { Suit } from "../game/engine";
 import {
   FLOORS,
@@ -7,14 +7,17 @@ import {
   buy,
   chooseLoot,
   chooseSkill,
+  clearRun,
   endFight,
   floorSeed,
   isBossFloor,
   isShopFloor,
   leaveShop,
+  loadRun,
   monsterForFloor,
   newRun,
   runGems,
+  saveRun,
   type LootId,
   type RunState,
 } from "../game/run";
@@ -23,6 +26,7 @@ import {
   SKILLS,
   newlyUnlocked,
   type ClassId,
+  type FightState,
   type Progress,
 } from "../game/fight";
 import { loadMeta, saveMeta } from "../game/meta";
@@ -97,12 +101,34 @@ export function bank(run: RunState, before: Progress): Banked {
   return { gems, unlocked: newlyUnlocked(before, progress()) };
 }
 
+/**
+ * Give up the saved run, if any, to start a new one. It counts as a run
+ * that fell on its floor: its gems and damage are banked.
+ */
+export function abandonRun(): void {
+  const saved = loadRun();
+  if (saved) bank({ ...saved.run, stage: "lost", loot: [] }, progress());
+  clearRun();
+}
+
 /** The Descent: 30 floors, one hero, a skill per level and a reward per floor. */
 export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
+  // A run saved on this device is picked up where it was left.
+  const [saved] = useState(() => (start ? null : loadRun()));
   // No run until a class is chosen.
-  const [run, setRun] = useState<RunState | null>(start ?? null);
+  const [run, setRun] = useState<RunState | null>(start ?? saved?.run ?? null);
+  // The fight under way when the run was saved; used once, on its floor.
+  const [resume, setResume] = useState<FightState | undefined>(saved?.fight);
   // What this run banked, once it has ended.
   const [banked, setBanked] = useState<Banked | null>(null);
+
+  // Save between fights. During a fight, the fight saves itself after
+  // every move (see onSave below).
+  useEffect(() => {
+    if (!run) return;
+    if (run.stage === "lost" || run.stage === "won") clearRun();
+    else if (run.stage !== "fight") saveRun(run);
+  }, [run]);
 
   const begin = (cls: ClassId) => {
     setRun(newRun(seed ?? randomSeed(), loadMeta(), cls));
@@ -134,7 +160,10 @@ export function Descent({ seed, start, stepMs, onLeave, onUpgrades }: Props) {
         level={run.level}
         stepMs={stepMs}
         onLeave={onLeave}
+        resume={resume}
+        onSave={(fight) => saveRun(run, fight)}
         onDone={(fight) => {
+          setResume(undefined);
           const before = progress();
           const won = fight.status === "won";
           // Beating a floor means reaching the one below it.
