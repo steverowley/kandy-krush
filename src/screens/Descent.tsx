@@ -5,6 +5,7 @@ import {
   LEVEL_HP,
   WARES,
   buy,
+  buysPerVisit,
   chooseLoot,
   chooseSkill,
   clearRun,
@@ -18,6 +19,7 @@ import {
   newRun,
   runGems,
   saveRun,
+  shopClosed,
   type LootId,
   type RunState,
 } from "../game/run";
@@ -352,16 +354,24 @@ export function Descent({
         <p class="descent__hero">
           Gold {hero.gold} · Health {hero.hp} / {hero.maxHp}
         </p>
+        <p class="descent__next">
+          {shopClosed(run)
+            ? "The merchant packs up the rest."
+            : buysPerVisit(hero) > 1
+              ? "Two purchases this visit: the merchant knows a fellow rogue."
+              : "One purchase per visit. Choose well."}
+        </p>
         <ul class="loot" role="list">
           {run.stock.map((item) => {
             const ware = WARES[item.id];
+            const closed = !item.sold && shopClosed(run);
             const short = !item.sold && hero.gold < item.price;
             return (
               <li key={item.id}>
                 <button
                   type="button"
                   class="loot__card"
-                  disabled={item.sold || short}
+                  disabled={item.sold || closed || short}
                   onClick={() => {
                     sound.buy();
                     setRun(buy(run, item.id));

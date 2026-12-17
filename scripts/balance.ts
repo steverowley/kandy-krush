@@ -45,6 +45,8 @@ import {
 const RUNS = Number(process.argv[2]) || 200;
 /** Totals across every fight, for working out where a class is weak. */
 const STATS = { attacks: 0, blocked: 0, taken: 0, riposte: 0, dealt: 0 };
+/** How many runs ended on each floor. */
+const FELL: Record<number, number> = {};
 /** Start further along the seed list, to split a batch across processes. */
 const OFFSET = Number(process.env.OFFSET) || 0;
 
@@ -198,6 +200,7 @@ for (const cls of ["none", ...CLASS_IDS] as const) {
   for (let i = 0; i < RUNS; i++) {
     const run = playRun(((i + OFFSET) * 2654435761) >>> 0, cls);
     const floor = run.stage === "won" ? FLOORS : run.floor;
+    if (run.stage !== "won") FELL[floor] = (FELL[floor] ?? 0) + 1;
     floors += floor;
     if (run.stage === "won") wins++;
     damage += run.damage;
@@ -213,4 +216,5 @@ for (const cls of ["none", ...CLASS_IDS] as const) {
       `  damage/run ${Math.round(damage / RUNS)}`,
   );
   if (process.env.STATS) console.log(cls, JSON.stringify(STATS));
+  if (process.env.STATS) console.log(cls, "fell on", JSON.stringify(FELL));
 }

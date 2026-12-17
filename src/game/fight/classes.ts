@@ -34,6 +34,10 @@ export type HeroClass = {
   maxHp: number;
   /** Armour at the start of every fight. */
   armour: number;
+  /** Damage each matched tile of the class's own type also deals. */
+  strike?: number;
+  /** Purchases per merchant visit (everyone else gets one). */
+  buys?: number;
   /** The skill it starts every run with, at rank I. */
   skill: SkillId;
   unlock: Unlock;
@@ -56,10 +60,13 @@ export const CLASSES: Record<ClassId, HeroClass> = {
   rogue: {
     id: "rogue",
     name: "Rogue",
-    blurb: "Rich, quick and poisonous. Strikes when the moment is right.",
+    blurb:
+      "Coins strike as well as pay, and the merchant sells him two things.",
     suit: "coin",
-    maxHp: 36,
+    maxHp: 38,
     armour: 0,
+    strike: 1,
+    buys: 2,
     skill: "backstab",
     unlock: { kind: "floor", floor: 5, text: "Reach floor 5" },
   },

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { isAdjacent, swapTiles, type Cell } from "../game/engine";
 import {
+  ABILITIES,
   SKILLS,
   activeSkills,
+  attackDamage,
   fireSkill,
   isReady,
   newFight,
@@ -221,8 +223,9 @@ export function Fight({
       );
       if (!done || turn.current !== token) return;
 
-      const { total, attack, poison } = result;
+      const { total, attack, poison, events, warded } = result;
       if (poison) pop(`−${poison}`, "hurt", "foe");
+      if (warded) pop(`ward −${warded}`, "guard", "foe");
       if (next.status === "won" && !attack) {
         setView(viewOf(next));
         setLine(`${the(monster)} falls!`);
@@ -231,10 +234,18 @@ export function Fight({
         return;
       }
       setLine(
-        (result.steps.length > 1
-          ? `${result.steps.length}-wave chain! ${describe(total)}`
-          : describe(total)) + (poison ? ` · poison ${poison}` : ""),
+        events.length > 0
+          ? events.join(" ")
+          : (result.steps.length > 1
+              ? `${result.steps.length}-wave chain! ${describe(total)}`
+              : describe(total)) + (poison ? ` · poison ${poison}` : ""),
       );
+      if (events.length > 0) {
+        flash("monster");
+        sound.monsterAttack();
+        if (stepMs > 0 && attack) await wait(stepMs * 3);
+        if (turn.current !== token) return;
+      }
 
       if (attack) {
         if (stepMs > 0) await wait(stepMs * 1.5);
@@ -253,7 +264,7 @@ export function Fight({
         }
         if (attack.mended) pop(`+${attack.mended}`, "heal", "hero");
         setLine(
-          `${the(monster)} strikes for ${attack.damage}` +
+          `${the(monster)} ${attack.bites ? "bites twice" : "strikes"} for ${attack.damage}` +
             (attack.blocked === attack.damage
               ? " — your armour blocks it all."
               : attack.blocked
@@ -264,7 +275,8 @@ export function Fight({
               ? ` and recover ${attack.mended}.`
               : attack.riposte
                 ? "."
-                : ""),
+                : "") +
+            (attack.drained ? " Its curse drains your skills." : ""),
         );
         if (next.status === "lost") {
           sound.defeat();
@@ -384,9 +396,19 @@ export function Fight({
             <p class="foe__floor">
               Floor {floor}
               {monster.boss && " · Boss"}
+              {monster.elite && " · Elite"}
             </p>
           )}
           <h1 class="foe__name">{monster.name}</h1>
+          {monster.abilities && (
+            <ul class="foe__abilities" aria-label="Abilities">
+              {monster.abilities.map((id) => (
+                <li key={id} title={ABILITIES[id].text}>
+                  {ABILITIES[id].name}
+                </li>
+              ))}
+            </ul>
+          )}
           <Meter
             label={`${monster.name} health`}
             value={view.monsterHp}
@@ -394,7 +416,11 @@ export function Fight({
             tone="monster"
           />
           <p class="foe__intent" data-testid="intent">
-            {countdown} · <strong>{monster.damage}</strong> damage
+            {countdown} · <strong>{attackDamage(monster)}</strong> damage
+            {monster.abilities?.includes("swarm") && " in two bites"}
+            {(monster.ward ?? 0) > 0 && (
+              <span class="foe__ward"> · Ward {monster.ward}</span>
+            )}
           </p>
         </div>
         <div class="pops pops--foe" aria-hidden="true">

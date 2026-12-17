@@ -1,6 +1,6 @@
 import { plantBomb, type Cell, type Suit } from "../engine";
 import { CLASSES, type ClassId } from "./classes";
-import type { FightState, Hero } from "./fight";
+import { hurt, type FightState, type Hero } from "./fight";
 
 /**
  * Skills, learned and upgraded on level-ups (ranks I–III).
@@ -114,9 +114,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     cost: 8,
     cls: "knight",
     ranks: [
-      "Hit for 3× your armour + 6% of the monster's max health",
-      "Hit for 4× your armour + 9% of the monster's max health",
-      "Hit for 5× your armour + 12% of the monster's max health",
+      "Spend all your armour to hit for 3× it + 6% of the monster's max health",
+      "Spend all your armour to hit for 4× it + 9% of the monster's max health",
+      "Spend all your armour to hit for 5× it + 12% of the monster's max health",
     ],
   },
   riposte: {
@@ -338,6 +338,8 @@ export function fireSkill(
     case "bash":
       damage =
         hero.armour * BASH[i] + Math.round(monster.maxHp * BASH_SHARE[i]);
+      // The armour goes into the blow: Bash cashes in your defence.
+      hero = { ...hero, armour: 0 };
       break;
     case "mend":
       heal = Math.min(hero.maxHp - hero.hp, Math.round(hero.maxHp * MEND[i]));
@@ -363,7 +365,8 @@ export function fireSkill(
       return { ok: false, reason: "not-ready" };
   }
 
-  monster = { ...monster, hp: Math.max(0, monster.hp - damage) };
+  monster = { ...monster };
+  hurt(monster, damage);
   return {
     ok: true,
     state: {

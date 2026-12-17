@@ -188,7 +188,7 @@ export function MonsterIcon({ kind }: { kind: MonsterKind }) {
         />
       </g>
       <Art />
-      {kind.boss && <Crown on={kind.id} />}
+      {(kind.boss || kind.elite) && <Crown on={kind.id} />}
     </svg>
   );
 }
