@@ -220,7 +220,7 @@ realistic horror, neon arcade, or a direct copy of the reference game.
 ## Build roadmap
 
 Each phase is one or more pull requests, and the game is playable from the
-end of phase 1 onward. The live site keeps serving v1 until phase 7.
+end of phase 1 onward. The rebuild replaced v1 on the live site at v0.5.0.
 
 1. **Engine + board.** _(done)_ Match-three rules, cascades, special
    tiles, scoring, seeded randomness — fully tested.
@@ -246,7 +246,7 @@ end of phase 1 onward. The live site keeps serving v1 until phase 7.
    balance still to do.
 6. **Daily Dungeon + polish.** The Cleric, daily seed, tutorial, settings,
    save/resume, accessibility, offline install.
-7. **Launch.** Replace v1 on the live site.
+7. **Launch.** _(went live early, at v0.5.0)_ Final polish and announce.
 
 ## Open questions
 

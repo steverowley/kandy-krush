@@ -19,7 +19,8 @@ recoverable — see [Where v1 went](#where-v1-went).
   - [x] 4d — gems and permanent upgrades
 - [x] Phase 5 — classes: hero select, Knight / Rogue / Alchemist / Berserker, unlocks, class skills (Knight balance still to do)
 - [ ] Phase 6 — Daily Dungeon (and the Cleric) + polish
-- [ ] Phase 7 — launch (replace v1 on the live site)
+- [x] Rebuild deployed to the live site (v0.5.0), replacing v1 early
+- [ ] Phase 7 — launch polish
 
 ## Commands
 
@@ -68,8 +69,7 @@ on every pull request.
 
 `.github/workflows/deploy.yml` deploys to GitHub Pages **manually only**
 (Actions tab → Deploy to GitHub Pages → Run workflow). It is deliberately not
-triggered by pushes to `main`, so the live v1 game stays up until the new game
-is ready to replace it.
+triggered by pushes to `main`: each release is deployed on purpose.
 
 ## Where v1 went
 
@@ -83,8 +83,8 @@ lives in git history. The last v1 commit is `5ecda1a`.
   git checkout 5ecda1a -- src/game/engine   # example: the match-3 engine
   ```
 
-- The live GitHub Pages site keeps serving v1 until someone runs the manual
-  deploy workflow.
+- The live GitHub Pages site served v1 until v0.5.0, when the rebuild
+  replaced it.
 
 ## Notes
 
