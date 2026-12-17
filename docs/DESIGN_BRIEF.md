@@ -78,7 +78,7 @@ the rest are **unlocked** by playing.
 | Class         | Health | Tile bonus        | Starting skill | Unlock                      |
 | ------------- | ------ | ----------------- | -------------- | --------------------------- |
 | **Knight**    | 44     | Shields give +50% | Shield Bash    | Open from the start         |
-| **Rogue**     | 36     | Coins give +50%   | Backstab       | Reach floor 5               |
+| **Rogue**     | 38     | Coins give +50%   | Backstab       | Reach floor 5               |
 | **Alchemist** | 38     | Potions give +50% | Firebomb       | Beat the first boss         |
 | **Berserker** | 28     | Swords give +50%  | Rage           | Deal 10,000 damage in total |
 | **Cleric**    | –      | Wild gems heal    | Sanctuary      | Win a Daily Dungeon         |
@@ -134,8 +134,9 @@ skill available it averages floor 18, and about 1 run in 20 clears all
 
 ### The merchant (built in phase 4c)
 
-After floors 3, 6, 9… 27 the merchant offers four of these. Each can be
-bought once per visit; prices are base + per-floor × floor.
+After floors 3, 6, 9… 27 the merchant offers four of these. **One
+purchase per visit** (the Rogue gets two); prices are base + per-floor ×
+floor.
 
 | Ware                             | Effect                              | Price          |
 | -------------------------------- | ----------------------------------- | -------------- |
@@ -210,6 +211,24 @@ realistic horror, neon arcade, or a direct copy of the reference game.
 - **Leaderboards** _(built)_ — sign in (Google or an email link) only to
   post runs; playing never needs an account. Boards: overall, one per
   class, and daily. Ranked by deepest floor, then fewest moves.
+
+## Bosses and elites (built)
+
+Bosses guard floors 10, 20 and 30, each with two abilities. Elites (a
+tougher monster with a crown and one random ability, double XP) guard
+floors 5, 15 and 25. Abilities are listed under the monster's name.
+
+| Monster    | Abilities                                                                         |
+| ---------- | --------------------------------------------------------------------------------- |
+| Rat King   | Swarm (bites twice, 60% each), Regenerate (2% a move)                             |
+| Elder Ooze | Divide (at half health: heals 25%, attacks a move sooner), Regenerate             |
+| Bone Lord  | Bone Ward (at half health: a ward soaking 20%), Enrage (×1.5 below 30%)           |
+| Elites     | One of Swarm, Curse (attacks drain 4 skill charge), Regenerate, Enrage, Bone Ward |
+
+Shield Bash now spends the armour it uses, so armour can't be stacked
+into one-shots. With bosses, elites and the one-purchase merchant, the
+balance bot clears the Descent 35% to 45% of the time with every class
+(it was 71% to 76%): meant to feel hard, as the genre should.
 
 ## The endgame: Overdrive _(proposal)_
 

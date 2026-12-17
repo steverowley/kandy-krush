@@ -1,6 +1,8 @@
 import { createRng, nextInt, pick } from "../engine/rng";
 import {
   CLASSES,
+  ELITE_ABILITIES,
+  ELITE_PREFIX,
   MONSTERS,
   SKILLS,
   canLearn,
@@ -33,6 +35,8 @@ import {
  */
 export const FLOORS = 30;
 export const BOSS_FLOORS = [10, 20, 30] as const;
+/** Elites: a tougher monster with one ability, halfway to each boss. */
+export const ELITE_FLOORS = [5, 15, 25] as const;
 
 export type Stage = "fight" | "level" | "loot" | "shop" | "won" | "lost";
 
@@ -71,9 +75,10 @@ export type RunState = {
 /** Max health gained on each level-up. */
 export const LEVEL_HP = 4;
 
-/** XP for clearing a floor; bosses give triple. */
+/** XP for clearing a floor; elites give double, bosses triple. */
 export function xpFor(floor: number): number {
-  return (10 + 2 * floor) * (isBossFloor(floor) ? 3 : 1);
+  const base = 10 + 2 * floor;
+  return base * (isBossFloor(floor) ? 3 : isEliteFloor(floor) ? 2 : 1);
 }
 
 /** Total XP needed to reach `level`: 20 for level 2, then 10 more each. */
@@ -129,6 +134,7 @@ const BOSSES: Record<(typeof BOSS_FLOORS)[number], MonsterKind> = {
     damage: 7,
     every: 1,
     boss: true,
+    abilities: ["swarm", "regen"],
   },
   20: {
     id: "slime",
@@ -137,6 +143,7 @@ const BOSSES: Record<(typeof BOSS_FLOORS)[number], MonsterKind> = {
     damage: 17,
     every: 3,
     boss: true,
+    abilities: ["divide", "regen"],
   },
   30: {
     id: "skeleton",
@@ -145,11 +152,19 @@ const BOSSES: Record<(typeof BOSS_FLOORS)[number], MonsterKind> = {
     damage: 22,
     every: 4,
     boss: true,
+    abilities: ["ward", "enrage"],
   },
 };
 
 export const isBossFloor = (floor: number): boolean =>
   (BOSS_FLOORS as readonly number[]).includes(floor);
+
+export const isEliteFloor = (floor: number): boolean =>
+  (ELITE_FLOORS as readonly number[]).includes(floor);
+
+/** Elites have more health and hit a little harder than their kind. */
+export const ELITE_HP = 1.6;
+export const ELITE_DAMAGE = 1.15;
 
 /** Each floor's fight has its own seed, fixed by the run's seed. */
 export function floorSeed(run: Pick<RunState, "seed" | "floor">): number {
@@ -157,10 +172,23 @@ export function floorSeed(run: Pick<RunState, "seed" | "floor">): number {
 }
 
 export function monsterForFloor(seed: number, floor: number): MonsterKind {
-  const boss = isBossFloor(floor)
-    ? BOSSES[floor as (typeof BOSS_FLOORS)[number]]
-    : pick(createRng(floorSeed({ seed, floor }) ^ 0x5bd1e995), MONSTERS);
-  return scale(boss, floor);
+  if (isBossFloor(floor))
+    return scale(BOSSES[floor as (typeof BOSS_FLOORS)[number]], floor);
+  const rng = createRng(floorSeed({ seed, floor }) ^ 0x5bd1e995);
+  const kind = pick(rng, MONSTERS);
+  if (!isEliteFloor(floor)) return scale(kind, floor);
+  const ability = pick(rng, ELITE_ABILITIES);
+  return scale(
+    {
+      ...kind,
+      name: `${ELITE_PREFIX[ability]} ${kind.name}`,
+      maxHp: Math.round(kind.maxHp * ELITE_HP),
+      damage: Math.round(kind.damage * ELITE_DAMAGE),
+      elite: true,
+      abilities: [ability],
+    },
+    floor,
+  );
 }
 
 /** A class's hero at the start of a run, before any upgrades. */
@@ -345,10 +373,23 @@ export function chooseLoot(run: RunState, id: LootId): RunState {
   };
 }
 
-/** Buy one of the merchant's wares, if it's in stock and affordable. */
+/** Purchases this hero may make per merchant visit: one, or the Rogue's two. */
+export const buysPerVisit = (hero: Hero): number =>
+  (hero.cls && CLASSES[hero.cls].buys) || 1;
+
+/** True once this visit's purchases are used up. */
+export const shopClosed = (run: RunState): boolean =>
+  run.stock.filter((i) => i.sold).length >= buysPerVisit(run.hero);
+
+/**
+ * Buy one of the merchant's wares, if it's in stock and affordable. The
+ * merchant sells one thing per visit (two to a Rogue); then the rest is
+ * closed.
+ */
 export function buy(run: RunState, id: WareId): RunState {
   const item = run.stock.find((i) => i.id === id);
   if (run.stage !== "shop" || !item || item.sold) return run;
+  if (shopClosed(run)) return run;
   if (run.hero.gold < item.price) return run;
   const hero = applyWare({ ...run.hero, gold: run.hero.gold - item.price }, id);
   return {

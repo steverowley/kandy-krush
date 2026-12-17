@@ -378,3 +378,26 @@
     transition: none;
   }
 }
+
+/* Boss and elite abilities, as small red tags under the name. */
+.foe__abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.foe__abilities li {
+  padding: 1px 6px;
+  border: 1px solid var(--red);
+  color: var(--cream);
+  font: 600 0.68rem/1.4 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.foe__ward {
+  color: var(--shield);
+}

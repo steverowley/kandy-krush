@@ -8,7 +8,18 @@ import {
 } from "../engine";
 import { createRng, pick } from "../engine/rng";
 import { CLASS_FOCUS, CLASSES, type ClassId } from "./classes";
-import { MONSTERS, type MonsterKind } from "./monsters";
+import {
+  CURSE_DRAIN,
+  DIVIDE_HEAL,
+  ENRAGE,
+  ENRAGE_BELOW,
+  MONSTERS,
+  REGEN,
+  SWARM_HIT,
+  WARD,
+  type AbilityId,
+  type MonsterKind,
+} from "./monsters";
 import {
   BLOODLUST,
   POISON,
@@ -55,7 +66,70 @@ export type Monster = MonsterKind & {
   hp: number;
   /** Player moves left until the next attack. */
   countdown: number;
+  /** Bone Ward: damage still to soak before health is touched. */
+  ward?: number;
+  /** One-off abilities already used this fight (Divide, Bone Ward). */
+  used?: AbilityId[];
 };
+
+const has = (m: Monster, id: AbilityId) => m.abilities?.includes(id) ?? false;
+
+/** Damage a monster, a ward soaking it first. Returns how much the ward took. */
+export function hurt(monster: Monster, damage: number): number {
+  const soaked = Math.min(monster.ward ?? 0, damage);
+  if (soaked) monster.ward = (monster.ward ?? 0) - soaked;
+  monster.hp = Math.max(0, monster.hp - (damage - soaked));
+  return soaked;
+}
+
+/**
+ * What a monster's abilities do once the hero's damage has landed:
+ * Divide and Bone Ward at half health (once each), Regenerate every move.
+ * Changes `monster` in place and says what happened.
+ */
+function afterHit(monster: Monster): string[] {
+  const events: string[] = [];
+  if (monster.hp === 0) return events;
+  const once = (id: AbilityId) => {
+    if (!has(monster, id) || monster.used?.includes(id)) return false;
+    if (monster.hp > monster.maxHp / 2) return false;
+    monster.used = [...(monster.used ?? []), id];
+    return true;
+  };
+  const name = theName(monster);
+  if (once("divide")) {
+    monster.hp = Math.min(
+      monster.maxHp,
+      monster.hp + Math.round(monster.maxHp * DIVIDE_HEAL),
+    );
+    monster.every = Math.max(1, monster.every - 1);
+    monster.countdown = Math.min(monster.countdown, monster.every);
+    events.push(`${name} splits and reforms, faster than before!`);
+  }
+  if (once("ward")) {
+    monster.ward = Math.round(monster.maxHp * WARD);
+    events.push(`${name} raises a ward of bone!`);
+  }
+  if (has(monster, "regen") && monster.hp < monster.maxHp) {
+    monster.hp = Math.min(
+      monster.maxHp,
+      monster.hp + Math.ceil(monster.maxHp * REGEN),
+    );
+  }
+  return events;
+}
+
+/** "The Cave Bat"; bosses' names already start with "The". */
+export const theName = (m: MonsterKind) => (m.boss ? m.name : `the ${m.name}`);
+
+/** How hard the monster's next attack hits, before armour. */
+export function attackDamage(monster: Monster): number {
+  let damage = monster.damage;
+  if (has(monster, "enrage") && monster.hp < monster.maxHp * ENRAGE_BELOW)
+    damage = Math.round(damage * ENRAGE);
+  if (has(monster, "swarm")) damage = 2 * Math.round(damage * SWARM_HIT);
+  return damage;
+}
 
 export type FightStatus = "fighting" | "won" | "lost";
 
@@ -82,6 +156,10 @@ export type MonsterAttack = {
   riposte: number;
   /** Riposte: health the hero got back. */
   mended: number;
+  /** Swarm: the attack came as two bites. */
+  bites?: number;
+  /** Curse: charge drained from each skill. */
+  drained?: number;
 };
 
 export type TurnResult =
@@ -95,6 +173,10 @@ export type TurnResult =
       total: Effects;
       /** Poison: damage the monster took after the move. */
       poison: number;
+      /** Damage the monster's ward soaked this move. */
+      warded: number;
+      /** What the monster's abilities did, in words. */
+      events: string[];
       /** Set when the monster struck back after this move. */
       attack?: MonsterAttack;
       reshuffled: boolean;
@@ -144,7 +226,8 @@ export function effectsOfWave(
 ): Effects {
   const fx = none();
   const factor = waveFactor(step.depth);
-  const focus = hero.cls ? CLASSES[hero.cls].suit : null;
+  const cls = hero.cls ? CLASSES[hero.cls] : null;
+  const focus = cls?.suit ?? null;
   const swords = swordFactor(hero);
   for (const group of step.matches) {
     let power = TILE_POWER[group.suit] + (hero.bonus?.[group.suit] ?? 0);
@@ -153,6 +236,9 @@ export function effectsOfWave(
     fx[EFFECT_OF[group.suit]] += Math.round(
       group.cells.length * power * factor,
     );
+    // The Rogue's coins strike as well as pay.
+    if (group.suit === focus && cls?.strike)
+      fx.damage += Math.round(group.cells.length * cls.strike * factor);
   }
   fx.damage +=
     step.bombBlasts * (BOMB_DAMAGE + perRank(hero, "volatile", VOLATILE));
@@ -213,10 +299,8 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
   };
   // A Backstab is spent on the move after it, swords or not.
   delete hero.primed;
-  const monster: Monster = {
-    ...state.monster,
-    hp: Math.max(0, state.monster.hp - total.damage),
-  };
+  const monster: Monster = { ...state.monster };
+  let warded = hurt(monster, total.damage);
 
   // Poison works between the hero's move and the monster's reply.
   const poison =
@@ -226,20 +310,33 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
           Math.round(monster.maxHp * perRank(hero, "poison", POISON)),
         )
       : 0;
-  monster.hp -= poison;
+  warded += hurt(monster, poison);
+  const events = afterHit(monster);
 
   let status: FightStatus = "fighting";
   let attack: MonsterAttack | undefined;
   if (monster.hp === 0) status = "won";
   else if (--monster.countdown === 0) {
-    const blocked = Math.min(hero.armour, monster.damage);
+    const damage = attackDamage(monster);
+    const blocked = Math.min(hero.armour, damage);
     // Armour lasts until it's struck: whatever the hit didn't use breaks,
     // apart from the share Riposte keeps.
     hero.armour = Math.floor(
       (hero.armour - blocked) * perRank(hero, "riposte", RIPOSTE_KEEP),
     );
-    hero.hp = Math.max(0, hero.hp - (monster.damage - blocked));
+    hero.hp = Math.max(0, hero.hp - (damage - blocked));
     monster.countdown = monster.every;
+    // Curse: the attack drains every skill's charge.
+    let drained: number | undefined;
+    if (has(monster, "curse") && hero.charge) {
+      drained = CURSE_DRAIN;
+      hero.charge = Object.fromEntries(
+        Object.entries(hero.charge).map(([id, c]) => [
+          id,
+          Math.max(0, (c ?? 0) - CURSE_DRAIN),
+        ]),
+      );
+    }
     // A riposte only lands if the hero is still standing.
     const riposte =
       hero.hp > 0
@@ -248,7 +345,7 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
             Math.round(blocked * perRank(hero, "riposte", RIPOSTE)),
           )
         : 0;
-    monster.hp -= riposte;
+    warded += hurt(monster, riposte);
     const mended =
       hero.hp > 0
         ? Math.min(
@@ -257,7 +354,9 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
           )
         : 0;
     hero.hp += mended;
-    attack = { damage: monster.damage, blocked, riposte, mended };
+    attack = { damage, blocked, riposte, mended };
+    if (has(monster, "swarm")) attack.bites = 2;
+    if (drained) attack.drained = drained;
     if (hero.hp === 0) status = "lost";
     else if (monster.hp === 0) status = "won";
   }
@@ -269,6 +368,8 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     waves,
     total,
     poison,
+    warded,
+    events,
     attack,
     reshuffled: move.reshuffled,
   };
