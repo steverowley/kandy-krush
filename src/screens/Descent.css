@@ -159,6 +159,28 @@
   font-variant-numeric: lining-nums;
 }
 
+.descent__posted {
+  margin: 0;
+  color: var(--cream-dim);
+  font-size: 0.9rem;
+}
+
+/* A text button, for small asides like "Sign in". */
+.link {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--cream);
+}
+
 .merchant-icon {
   width: 112px;
   height: 112px;

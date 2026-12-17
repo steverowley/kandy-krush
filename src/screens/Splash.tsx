@@ -12,11 +12,13 @@ export function Splash({
   onFight,
   onPractice,
   onUpgrades,
+  onBoards,
 }: {
   onDescend: () => void;
   onFight: () => void;
   onPractice: () => void;
   onUpgrades: () => void;
+  onBoards: () => void;
 }) {
   const best = bestFloor();
   const { gems } = loadMeta();
@@ -67,6 +69,9 @@ export function Splash({
         </button>
         <button type="button" class="btn" onClick={onUpgrades}>
           Upgrades{gems > 0 && ` · ${gems}`}
+        </button>
+        <button type="button" class="btn" onClick={onBoards}>
+          Leaderboards
         </button>
       </div>
       {best > 0 && <p class="splash__best">Deepest floor reached: {best}</p>}

@@ -15,6 +15,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "preact": "^10.29.2"
   },
   "devDependencies": {
