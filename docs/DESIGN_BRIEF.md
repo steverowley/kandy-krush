@@ -207,6 +207,62 @@ realistic horror, neon arcade, or a direct copy of the reference game.
   10/20/30, level-ups, loot, merchant, permanent upgrades.
 - **Daily Dungeon** — one shared seeded dungeon per day (the daily hook).
 - **Practice** — a calm board with no monster, for learning the tiles.
+- **Leaderboards** _(built)_ — sign in (Google or an email link) only to
+  post runs; playing never needs an account. Boards: overall, one per
+  class, and daily. Ranked by deepest floor, then fewest moves.
+
+## The endgame: Overdrive _(proposal)_
+
+The late game should feel like Vampire Survivors: by floor 25 the board
+is a storm of procs, chains and explosions the player set in motion and
+can barely follow. The match-three board stays the input; what changes
+is how much each move sets off.
+
+**1. Relics with procs.** Relics (from loot, bosses and the merchant) are
+passive items that trigger on board events, not just stat bumps:
+
+| Relic        | Trigger            | Effect                                                 |
+| ------------ | ------------------ | ------------------------------------------------------ |
+| Storm Rod    | Match of 4+        | Lightning jumps between 3 random tiles, clearing them  |
+| Ember Ring   | Every cascade wave | 15% chance a random tile bursts into flame (clears it) |
+| Echo Stone   | Chain of 4+ waves  | Replays the first wave's damage                        |
+| Gilded Fang  | Coin match         | 10% chance each coin turns into a wild                 |
+| Grave Bell   | Monster below 25%  | Every sword tile on the board strikes once             |
+| Mirror Shard | Bomb goes off      | Fires a second, smaller bomb on a random tile          |
+
+Procs clear tiles, so they **start new cascades**, which **trigger more
+procs**. That feedback loop is the Vampire Survivors feeling. A per-move
+safety cap stops infinite loops.
+
+**2. Evolutions.** A rank III skill plus the matching relic evolves into
+something much bigger, shown with a full-screen moment:
+
+- Fireball III + Ember Ring → **Meteor Storm**: every fireball also
+  rains 6 meteors on random tiles.
+- Shield Bash III + Storm Rod → **Thunder Aegis**: bashing chains
+  lightning through every shield tile.
+- Backstab III + Gilded Fang → **Midas Edge**: primed swords turn the
+  coins they touch into wilds.
+- Firebomb III + Mirror Shard → **Cluster Charge**: the planted bomb
+  splits into four.
+- Rage III + Grave Bell → **Bloodstorm**: below half health, every
+  sword match echoes twice.
+
+**3. Overdrive.** Big chains fill an Overdrive meter. When it's full,
+the next three moves are frenzied: every proc chance doubles, tiles are
+worth double, and the board shakes and glows.
+
+**4. The Abyss.** After floor 30, an endless descent with no cap.
+Monsters scale forever and relic slots keep opening. It gets its own
+leaderboard: deepest Abyss floor.
+
+**5. Making it read.** A particle layer over the board (lightning arcs,
+embers, meteor trails), a big combo counter ("×14 CHAIN"), damage
+numbers that stack, screen shake that scales with the chain. Particles
+are capped so iPhones stay smooth, and "reduce motion" calms it all.
+
+**Build order:** relics and procs (with the safety cap) → particles and
+combo counter → evolutions → Overdrive → the Abyss.
 
 ## What changes from the earlier rebuild
 
@@ -218,7 +274,7 @@ realistic horror, neon arcade, or a direct copy of the reference game.
 
 ## Deliberately out of scope
 
-- _(proposal)_ Online accounts, leaderboards, multiplayer, payments or ads.
+- _(proposal)_ Multiplayer, payments or ads.
 
 ## Build roadmap
 
@@ -247,8 +303,11 @@ end of phase 1 onward. The rebuild replaced v1 on the live site at v0.5.0.
 5. **Classes.** _(done)_ Hero select, four classes (Knight, Rogue,
    Alchemist, Berserker), unlocks and each class's own skills.
 6. **Daily Dungeon + polish.** The Cleric, daily seed, tutorial, settings,
-   save/resume, accessibility, offline install.
+   save/resume _(done)_, accessibility, offline install. Sign-in and
+   leaderboards _(done)_.
 7. **Launch.** _(went live early, at v0.5.0)_ Final polish and announce.
+8. **Overdrive.** The endgame above: relics and procs, evolutions,
+   Overdrive, the Abyss.
 
 ## Open questions
 
