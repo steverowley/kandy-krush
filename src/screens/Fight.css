@@ -64,6 +64,11 @@
     scale: 1.22;
     transform-origin: 50% 100%;
   }
+  /* These fill their sheets already. */
+  .monster:is(.monster--hound, .monster--crow, .monster--wick, .monster--mimic)
+    .monster__stage {
+    scale: 1;
+  }
   .foe .foe__intent {
     max-width: 10.4rem;
     font-size: 0.8rem;

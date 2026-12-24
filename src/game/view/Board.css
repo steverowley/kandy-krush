@@ -179,6 +179,15 @@
   stroke-width: 3px;
 }
 
+.fx--firebomb circle {
+  fill: rgb(95 174 74 / 0.6);
+  stroke: #ffcf6b;
+  stroke-width: 4px;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx-burst 520ms ease-out forwards;
+}
+
 .fx--bell circle {
   fill: rgb(226 72 61 / 0.4);
   stroke: var(--sword);
@@ -208,7 +217,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fx,
-  .fx--ember circle {
+  .fx--ember circle,
+  .fx--firebomb circle {
     animation: none;
   }
 }

@@ -32,6 +32,19 @@ const MARKS: Record<VfxKind, () => preact.JSX.Element> = {
     </g>
   ),
   smash: Burst,
+  // A gout of candle flame.
+  burn: () => (
+    <g class="vfx__pop">
+      <path
+        class="vfx__hot"
+        d="M50 4C72 28 90 44 84 68 79 90 62 97 50 97 34 97 19 88 16 68 13 50 26 44 30 26 38 32 42 38 43 44 50 34 52 20 50 4Z"
+      />
+      <path
+        class="vfx__pale"
+        d="M51 44C62 58 68 66 64 78 61 87 55 90 50 90 42 90 35 85 34 76 33 66 41 64 42 56 48 60 51 54 51 44Z"
+      />
+    </g>
+  ),
   bite: () => (
     <>
       <g class="vfx__jaw vfx__jaw--top">

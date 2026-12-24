@@ -11,6 +11,7 @@ import {
   type SkillOffer,
   ELITE_PREFIX,
   MONSTERS,
+  RESIDENTS,
   floorHeal,
   type ClassId,
   type Hero,
@@ -179,11 +180,39 @@ export function floorSeed(run: Pick<RunState, "seed" | "floor">): number {
   return (run.seed ^ Math.imul(run.floor, 0x9e3779b1)) >>> 0;
 }
 
+/**
+ * Who waits on an ordinary floor. Monsters are dealt like a shuffled deck:
+ * everyone who lives at this depth turns up once before anyone comes back,
+ * and never twice running, even across a reshuffle or a new depth.
+ */
+export function residentOf(seed: number, floor: number): MonsterKind {
+  let last = "";
+  let dealt = "";
+  for (let depth = 0; depth <= Math.floor((floor - 1) / 10); depth++) {
+    const home = RESIDENTS[Math.min(depth, RESIDENTS.length - 1)]!;
+    const rng = createRng(
+      (seed ^ Math.imul(depth + 1, 0x9e3779b1) ^ 0x5bd1e995) >>> 0,
+    );
+    const deck: string[] = [];
+    for (let f = depth * 10 + 1; f <= Math.min(floor, depth * 10 + 9); f++) {
+      if (deck.length === 0) {
+        const pool = [...home];
+        while (pool.length > 0)
+          deck.push(pool.splice(nextInt(rng, pool.length), 1)[0]!);
+        if (deck[0] === last) deck.push(deck.shift()!);
+      }
+      dealt = deck.shift()!;
+      last = dealt;
+    }
+  }
+  return MONSTERS.find((m) => m.id === dealt)!;
+}
+
 export function monsterForFloor(seed: number, floor: number): MonsterKind {
   if (isBossFloor(floor))
     return scale(BOSSES[floor as (typeof BOSS_FLOORS)[number]], floor);
   const rng = createRng(floorSeed({ seed, floor }) ^ 0x5bd1e995);
-  const kind = pick(rng, MONSTERS);
+  const kind = residentOf(seed, floor);
   if (!isEliteFloor(floor)) return scale(kind, floor);
   const ability = pick(rng, ELITE_ABILITIES);
   return scale(

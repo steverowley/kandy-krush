@@ -1,0 +1,654 @@
+/* The hero's abilities. Props are flat cut-outs; only what burns, brews or
+   gleams gets bloom. Each waits for --land, when the damage shows. */
+.hero-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.fxp {
+  position: absolute;
+  opacity: 0;
+}
+
+.fxp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The light each one throws. */
+.fxp--flash {
+  --light: 255 214 170;
+  inset: -20%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--light) / 0.75),
+    rgb(var(--light) / 0.25) 34%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+  animation: fx-light 420ms ease-out var(--land);
+}
+.hero-fx--bash .fxp--flash,
+.hero-fx--riposte .fxp--flash {
+  --light: 95 214 214;
+}
+.hero-fx--poison .fxp--flash,
+.hero-fx--volatile .fxp--flash {
+  --light: 120 220 90;
+}
+.hero-fx--stab .fxp--flash {
+  --light: 255 190 80;
+}
+.hero-fx--chop .fxp--flash,
+.hero-fx--fireball .fxp--flash {
+  --light: 255 90 50;
+}
+.hero-fx--backstab .fxp--flash,
+.hero-fx--smoke .fxp--flash {
+  display: none;
+}
+
+@keyframes fx-light {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- Knight --- */
+
+.fxp--shield {
+  inset: 8% 10% -8%;
+  animation: fx-slam 900ms cubic-bezier(0.5, 0, 0.7, 1) forwards;
+}
+
+@keyframes fx-slam {
+  0% {
+    opacity: 1;
+    transform: translateY(120%) scale(0.7);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(74%) scale(0.86, 0.76);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-6%) scale(1.12, 1.16);
+  }
+  48% {
+    opacity: 1;
+    transform: translateY(0) scale(1.18, 0.9);
+  }
+  66% {
+    opacity: 1;
+    transform: translateY(4%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(70%) scale(0.8);
+  }
+}
+
+.fxp--burst {
+  inset: -14%;
+  animation: fx-pop 460ms ease-out var(--land);
+}
+
+.fxp--ring {
+  inset: 4%;
+  border: 9px solid #9be8e8;
+  border-radius: 50%;
+  animation: fx-ring 560ms ease-out var(--land);
+}
+.fxp--ring.fxp--fire {
+  border-color: #ffb45e;
+}
+
+@keyframes fx-pop {
+  0% {
+    opacity: 1;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2) rotate(8deg);
+  }
+}
+
+@keyframes fx-ring {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+.fxp--parry {
+  inset: 52% 28% 4%;
+  animation: fx-pop 360ms ease-out;
+}
+.fxp--thrust {
+  inset: 2% 28% 14%;
+  animation: fx-thrust 620ms cubic-bezier(0.2, 0.9, 0.3, 1) 60ms both;
+}
+.fxp--glint {
+  inset: 6% 34% 58%;
+  animation: fx-pop 420ms ease-out var(--land);
+}
+
+@keyframes fx-thrust {
+  0% {
+    opacity: 1;
+    transform: translate(26%, 110%) rotate(-16deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(0, -8%) rotate(-4deg) scale(1, 1.2);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(20%, 80%) rotate(-14deg);
+  }
+}
+
+/* --- Rogue --- */
+
+.fxp--dusk {
+  inset: -30%;
+  background: radial-gradient(circle, rgb(8 6 14 / 0.9) 40%, transparent 70%);
+  animation: fx-dusk 900ms ease-out;
+}
+.fxp--lurk {
+  inset: 20% -4% 30% 54%;
+  animation: fx-lurk 900ms ease-out both;
+}
+.fxp--wink {
+  inset: 6% 6% 70% 70%;
+  animation: fx-pop 440ms ease-out 380ms;
+}
+
+@keyframes fx-dusk {
+  30%,
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes fx-lurk {
+  0% {
+    opacity: 0;
+    transform: translateX(60%) rotate(50deg);
+  }
+  35%,
+  72% {
+    opacity: 1;
+    transform: rotate(18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(0) scale(0.8);
+  }
+}
+
+.fxp--dagger {
+  --turn: 180deg;
+  inset: 8% 24% 32%;
+  animation: fx-dagger 520ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.fxp--dagger.fxp--n1 {
+  --turn: 62deg;
+  animation-delay: 90ms;
+}
+.fxp--dagger.fxp--n2 {
+  --turn: -62deg;
+  animation-delay: 180ms;
+}
+
+/* In along its own length, point first. */
+@keyframes fx-dagger {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(170%);
+  }
+  12% {
+    opacity: 1;
+  }
+  34%,
+  66% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(16%);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(40%);
+  }
+}
+
+.fxp--coin,
+.fxp--shard,
+.fxp--bubble {
+  --x: 0%;
+  inset: 44%;
+  animation: fx-spray 640ms ease-out var(--land);
+}
+.fxp--n0 {
+  --x: -330%;
+}
+.fxp--n1 {
+  --x: 300%;
+}
+.fxp--n2 {
+  --x: -150%;
+}
+.fxp--n3 {
+  --x: 170%;
+}
+.fxp--n4 {
+  --x: 30%;
+}
+
+@keyframes fx-spray {
+  0% {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.7), -240%) rotate(200deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), 160%) rotate(420deg);
+  }
+}
+
+.fxp--sick {
+  inset: 0;
+  background: radial-gradient(circle, rgb(95 174 74 / 0.75), transparent 64%);
+  mix-blend-mode: screen;
+  animation: fx-dusk 760ms ease-out;
+}
+.fxp--skull {
+  inset: 6% 32% 58%;
+  animation: fx-float 860ms ease-out both;
+}
+.fxp--bubble {
+  animation: fx-bubble 760ms ease-out var(--land);
+}
+
+@keyframes fx-float {
+  0% {
+    opacity: 0;
+    transform: translateY(90%) scale(0.4);
+  }
+  35%,
+  65% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60%) scale(0.9);
+  }
+}
+
+@keyframes fx-bubble {
+  0% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.4), 200%) scale(0.5);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), -260%) scale(1.2);
+  }
+}
+
+/* --- Alchemist --- */
+
+.fxp--flask {
+  inset: 30% 34% 38%;
+  animation: fx-lob 430ms linear;
+}
+
+@keyframes fx-lob {
+  0% {
+    opacity: 1;
+    transform: translate(-150%, 260%) rotate(-300deg) scale(0.8);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(-46%, -90%) rotate(-90deg) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fxp--blaze {
+  inset: 12% 22% 6%;
+  transform-origin: 50% 100%;
+  animation: fx-blaze 720ms ease-out var(--land);
+}
+.fxp--blaze.fxp--n0 {
+  inset: 44% 54% 2% 2%;
+  animation-delay: calc(var(--land) + 90ms);
+}
+.fxp--blaze.fxp--n1 {
+  inset: 40% 2% 2% 52%;
+  animation-delay: calc(var(--land) + 150ms);
+}
+
+@keyframes fx-blaze {
+  0% {
+    opacity: 1;
+    transform: scale(0.5, 0.2);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.05, 1.2);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(0.94, 0.96) skewX(4deg);
+  }
+  74% {
+    opacity: 1;
+    transform: scale(1, 1.08) skewX(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6, 1.3);
+  }
+}
+
+.fxp--fizz {
+  inset: 0 40% 40% 0;
+  animation: fx-pop 420ms ease-out var(--land);
+}
+.fxp--fizz.fxp--n1 {
+  inset: 30% 0 10% 40%;
+  animation-delay: calc(var(--land) + 90ms);
+}
+.fxp--fizz.fxp--n2 {
+  inset: 46% 36% -6% 4%;
+  animation-delay: calc(var(--land) + 180ms);
+}
+
+/* --- Berserker --- */
+
+.fxp--axe {
+  inset: -4% 6% 12% 14%;
+  transform-origin: 50% 110%;
+  animation: fx-chop 460ms cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+.fxp--gash {
+  inset: 4% 0 6%;
+  animation: fx-pop 380ms ease-out var(--land);
+}
+
+@keyframes fx-chop {
+  0% {
+    opacity: 1;
+    transform: rotate(-74deg) scale(0.9);
+  }
+  30%,
+  60% {
+    opacity: 1;
+    transform: rotate(34deg) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(52deg);
+  }
+}
+
+/* --- Shared --- */
+
+.fxp--ball {
+  inset: 18% 24% 22%;
+  animation: fx-ball 380ms cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+@keyframes fx-ball {
+  0% {
+    opacity: 1;
+    transform: translateY(210%) scale(0.5) rotate(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.fxp--puff {
+  inset: 24% 20% 18%;
+  animation: fx-puff 1100ms ease-out both;
+}
+.fxp--puff.fxp--n0 {
+  inset: 40% 52% 0 -6%;
+}
+.fxp--puff.fxp--n1 {
+  inset: 36% -8% 2% 50%;
+  animation-delay: 60ms;
+}
+.fxp--puff.fxp--n2 {
+  inset: 2% 40% 44% 6%;
+  animation-delay: 120ms;
+}
+.fxp--puff.fxp--n3 {
+  inset: 0 2% 48% 44%;
+  animation-delay: 160ms;
+}
+
+@keyframes fx-puff {
+  0% {
+    opacity: 0;
+    transform: translateY(50%) scale(0.2);
+  }
+  30%,
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24%) scale(1.3);
+  }
+}
+
+/* --- On the hero's side --- */
+
+.drain__drop {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  z-index: 7;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 7px rgb(224 58 58 / 0.9));
+  pointer-events: none;
+  animation: drain 780ms cubic-bezier(0.5, 0, 0.8, 0.5) 120ms;
+}
+.drain__drop--0 {
+  --side: -120px;
+}
+.drain__drop--1 {
+  --side: 110px;
+  animation-delay: 170ms;
+}
+.drain__drop--2 {
+  --side: -50px;
+  animation-delay: 220ms;
+}
+.drain__drop--3 {
+  --side: 60px;
+  animation-delay: 260ms;
+}
+.drain__drop--4 {
+  --side: 10px;
+  animation-delay: 310ms;
+}
+
+@keyframes drain {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--side), -3svh) scale(1.2);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-40px, 66svh) scale(0.7);
+  }
+}
+
+/* Backstab is ready: every sword on the board gleams gold. */
+.fight.is-primed .tile--sword {
+  background: #4b370c;
+  box-shadow: inset 0 0 0 2px #ffd98a;
+}
+.fight.is-primed .tile--sword::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgb(255 235 180 / 0.75) 50%,
+    transparent 60%
+  );
+  background-size: 260% 100%;
+  animation: gleam 1.5s linear infinite;
+}
+
+@keyframes gleam {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+/* Rage: the hero's own strip catches fire, higher with every quarter
+   lost. It burns behind the bars and never climbs onto the board. */
+.rage {
+  position: absolute;
+  inset: auto calc(50% - 50vw) -8px;
+  z-index: -1;
+  height: calc(34% * var(--rage));
+  opacity: 0.6;
+  background: repeat-x 0 100% / 26px 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 40' preserveAspectRatio='none'%3E%3Cpath d='M13 0C19 12 26 20 26 40H0C0 26 6 22 7 10 10 14 13 10 13 0Z' fill='%23e03a3a'/%3E%3Cpath d='M13 18C17 26 19 30 19 40H7C7 32 11 28 13 18Z' fill='%23f0a545'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 6px rgb(224 58 58 / 0.9));
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: rage 520ms steps(3) infinite alternate;
+}
+
+@keyframes rage {
+  to {
+    transform: scaleY(0.72);
+  }
+}
+
+/* Mend: a green breath over the hero's strip. */
+.mend {
+  position: absolute;
+  inset: -16px -8px -50px;
+  background: radial-gradient(ellipse, rgb(120 220 90 / 0.7), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  animation: fx-dusk 900ms ease-out;
+}
+
+/* Poisoned: it drips until it falls. */
+.sickly {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.sickly i {
+  position: absolute;
+  top: 46%;
+  left: 30%;
+  width: 7px;
+  height: 11px;
+  border: 1.5px solid #1a1a1a;
+  border-radius: 50% 50% 50% 50% / 65% 65% 38% 38%;
+  background: #8ede75;
+  opacity: 0;
+  animation: sick-drip 2.2s ease-in infinite;
+}
+.sickly i:nth-child(2) {
+  top: 40%;
+  left: 62%;
+  animation-delay: 0.8s;
+}
+.sickly i:nth-child(3) {
+  top: 56%;
+  left: 48%;
+  animation-delay: 1.5s;
+}
+
+@keyframes sick-drip {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fx,
+  .drain,
+  .mend,
+  .sickly {
+    display: none;
+  }
+  .rage,
+  .fight.is-primed .tile--sword::after {
+    animation: none;
+  }
+}

@@ -15,6 +15,8 @@ import {
   isReady,
   newFight,
   playTurn,
+  quartersMissing,
+  rankOf,
   type Effects,
   type FightState,
   type Hero,
@@ -33,6 +35,15 @@ import {
   windupPose,
   type Clip,
 } from "../art/clips";
+import {
+  CAST_FX,
+  Drain,
+  FX_MS,
+  HeroFx,
+  LANDS,
+  type HeroAct,
+  type HeroFxKind,
+} from "../art/HeroFx";
 import { darkness, depthFor } from "../art/depths";
 import { Scene } from "../components/Scene";
 import { isMuted, setMuted, sound } from "../audio/sound";
@@ -188,6 +199,10 @@ export function Fight({
   const [act, setAct] = useState<Act | null>(null);
   const actId = useRef(0);
   const lastFlinch = useRef(-1);
+  // The hero's abilities playing right now.
+  const [heroActs, setHeroActs] = useState<HeroAct[]>([]);
+  const [drains, setDrains] = useState<number[]>([]);
+  const [mending, setMending] = useState(0);
   // Its next attack, picked ahead so its wind-up can warn you.
   const [nextAttack, setNextAttack] = useState(() => another(ATTACKS, -1));
   const [over, setOver] = useState(() => fight.status !== "fighting");
@@ -223,9 +238,37 @@ export function Fight({
     if (stepMs > 0) setAct({ id: ++actId.current, clip });
   };
 
-  const flinch = (damage: number) => {
+  const flinch = (damage: number, marked = true) => {
     lastFlinch.current = another(FLINCH_COUNT, lastFlinch.current);
-    perform(flinchClip(lastFlinch.current, damage > monster.maxHp * 0.12));
+    perform(
+      flinchClip(
+        lastFlinch.current,
+        damage > monster.maxHp * 0.12,
+        marked ? "slash" : null,
+      ),
+    );
+  };
+
+  /** Play one of the hero's abilities over the monster. */
+  const show = (kind: HeroFxKind) => {
+    if (stepMs === 0) return;
+    const id = ++actId.current;
+    // A long chain replaces old effects rather than piling them up.
+    setHeroActs((a) => [...a.slice(-2), { id, kind }]);
+    setTimeout(() => setHeroActs((a) => a.filter((x) => x.id !== id)), FX_MS);
+  };
+
+  const drain = () => {
+    if (stepMs === 0) return;
+    const id = ++actId.current;
+    setDrains((d) => [...d.slice(-1), id]);
+    setTimeout(() => setDrains((d) => d.filter((x) => x !== id)), FX_MS);
+  };
+
+  const quake = () => {
+    if (stepMs === 0) return;
+    setShake(2);
+    setTimeout(() => setShake(0), 400);
   };
 
   const flash = () => {
@@ -269,7 +312,21 @@ export function Fight({
           setLine(`Wave ${step.depth}: ${describe(fx)}`);
           if (fx.damage) {
             pop(`−${fx.damage}`, "hurt", "foe");
-            flinch(fx.damage);
+            // Whose blow is it? Class abilities strike in their own way.
+            const swords = step.matches.some((m) => m.suit === "sword");
+            const own: HeroFxKind | null =
+              step.bombBlasts > 0 && rankOf(hero, "volatile") > 0
+                ? "volatile"
+                : swords && hero.primed
+                  ? "stab"
+                  : swords &&
+                      rankOf(hero, "rage") > 0 &&
+                      quartersMissing(hero) > 0
+                    ? "chop"
+                    : null;
+            if (own) show(own);
+            flinch(fx.damage, !own);
+            if (rankOf(hero, "bloodlust") > 0 && fx.heal > 0) drain();
           }
           if (fx.heal) pop(`+${fx.heal}`, "heal", "hero");
           if (fx.armour) pop(`+${fx.armour}`, "guard", "hero");
@@ -299,7 +356,10 @@ export function Fight({
       setEffects([]);
       setShake(0);
       setTimeout(() => turn.current === token && setChain(0), 900);
-      if (poison) pop(`−${poison}`, "hurt", "foe");
+      if (poison) {
+        pop(`−${poison}`, "hurt", "foe");
+        show("poison");
+      }
       if (result.echo) pop(`echo −${result.echo}`, "hurt", "foe");
       if (result.surged) {
         sound.levelUp();
@@ -362,10 +422,14 @@ export function Fight({
           pop(`−${hurt}`, "hurt", "hero");
         }
         if (attack.riposte) {
-          pop(`−${attack.riposte}`, "hurt", "foe");
+          show("riposte");
           setTimeout(
-            () => turn.current === token && flinch(attack.riposte),
-            stepMs > 0 ? lengthOf(clip) - clip.impact : 0,
+            () => {
+              if (turn.current !== token) return;
+              pop(`−${attack.riposte}`, "hurt", "foe");
+              flinch(attack.riposte, false);
+            },
+            stepMs > 0 ? LANDS.riposte : 0,
           );
         }
         if (attack.mended) pop(`+${attack.mended}`, "heal", "hero");
@@ -427,33 +491,60 @@ export function Fight({
     }
     const next = result.state;
     setFight(next);
-    setView(viewOf(next));
     setSelected(null);
-    if (result.planted) player.reset(next.game.board);
     sound.skill(skill.suit);
-    if (result.damage) {
-      pop(`−${result.damage}`, "hurt", "foe");
-      flinch(result.damage);
+    const kind = CAST_FX[id];
+    if (kind) show(kind);
+
+    // The numbers, the flinch and the kill wait for the blow to land.
+    const land = () => {
+      setView(viewOf(next));
+      if (result.planted) {
+        player.reset(next.game.board);
+        const fx = ++fxId.current;
+        setEffects([{ id: fx, kind: "firebomb", cells: [result.planted] }]);
+      }
+      if (result.damage) {
+        pop(`−${result.damage}`, "hurt", "foe");
+        flinch(result.damage, false);
+        sound.bomb();
+        quake();
+      }
+      if (result.heal) {
+        pop(`+${result.heal}`, "heal", "hero");
+        if (stepMs > 0) setMending(++actId.current);
+      }
+      setLine(
+        result.planted
+          ? `${skill.name}! A bomb is planted and the flames burn for ${result.damage}.`
+          : result.primed
+            ? `${skill.name}! Your next move's swords hit ${result.primed}× as hard.`
+            : result.damage
+              ? `${skill.name} hits for ${result.damage}!`
+              : result.heal
+                ? `${skill.name} heals ${result.heal}.`
+                : result.delay
+                  ? `${skill.name}! ${the(monster)} attacks ${result.delay} ${result.delay === 1 ? "move" : "moves"} later.`
+                  : `${skill.name} fizzles: nothing to use.`,
+      );
+      if (next.status === "won") {
+        setLine(`${the(monster)} falls!`);
+        sound.victory();
+        setOver(true);
+      }
+    };
+
+    if (stepMs === 0 || !kind) {
+      land();
+      return;
     }
-    if (result.heal) pop(`+${result.heal}`, "heal", "hero");
-    setLine(
-      result.planted
-        ? `${skill.name}! A bomb is planted and the flames burn for ${result.damage}.`
-        : result.primed
-          ? `${skill.name}! Your next move's swords hit ${result.primed}× as hard.`
-          : result.damage
-            ? `${skill.name} hits for ${result.damage}!`
-            : result.heal
-              ? `${skill.name} heals ${result.heal}.`
-              : result.delay
-                ? `${skill.name}! ${the(monster)} attacks ${result.delay} ${result.delay === 1 ? "move" : "moves"} later.`
-                : `${skill.name} fizzles: nothing to use.`,
-    );
-    if (next.status === "won") {
-      setLine(`${the(monster)} falls!`);
-      sound.victory();
-      setOver(true);
-    }
+    const token = ++turn.current;
+    setResolving(true);
+    setTimeout(() => {
+      if (turn.current !== token) return;
+      land();
+      setResolving(false);
+    }, LANDS[kind]);
   };
 
   const select = (cell: Cell) => {
@@ -506,6 +597,11 @@ export function Fight({
 
   const depth = depthFor(floor);
   const frenzy = hero.frenzy ?? 0;
+  // Rage burns by the health on show, so it flares as the blow lands.
+  const rage =
+    rankOf(hero, "rage") > 0
+      ? quartersMissing({ ...hero, hp: view.heroHp })
+      : 0;
   const mood: Mood =
     over && fight.status === "won"
       ? "slain"
@@ -519,6 +615,7 @@ export function Fight({
         "fight",
         aiming && "is-aiming",
         frenzy > 0 && "is-frenzy",
+        hero.primed && "is-primed",
         hit === "hero" && "is-struck",
         shake === 1 && "is-shaking",
         shake === 2 && "is-quaking",
@@ -539,7 +636,16 @@ export function Fight({
           mood={mood}
           act={act}
           rest={mood === "looming" ? windupPose(monster, nextAttack) : 0}
-        />
+        >
+          {rankOf(hero, "poison") > 0 && !over && (
+            <div class="sickly" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+          )}
+          <HeroFx acts={heroActs} />
+        </Monster>
 
         <header class="foe__head">
           <div class="foe__title">
@@ -634,6 +740,8 @@ export function Fight({
         </div>
       </section>
 
+      <Drain ids={drains} />
+
       <p class="fight__line" role="status" aria-live="polite">
         {line}
       </p>
@@ -663,6 +771,10 @@ export function Fight({
         class={`hero${hit === "hero" ? " is-hit" : ""}`}
         aria-label="You"
       >
+        {rage > 0 && (
+          <div class="rage" style={{ "--rage": rage }} aria-hidden="true" />
+        )}
+        {mending > 0 && <div key={mending} class="mend" aria-hidden="true" />}
         <div class="hero__power">
           <div
             class={`hero__od${frenzy > 0 ? " is-frenzy" : ""}`}
