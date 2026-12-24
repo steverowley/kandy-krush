@@ -1,5 +1,4 @@
-/* Carved stone tiles in a dark well. The board never dims: torchlight
-   plays on the room around it. */
+/* Charcoal tiles on a darker well, inside a thin double frame. */
 .board {
   position: relative;
   display: grid;
@@ -7,12 +6,11 @@
   gap: 2px;
   width: var(--board, min(94vw, 470px));
   aspect-ratio: 1;
-  padding: 5px;
-  border: 1px solid #4a4038;
-  background: #0b0a09;
-  box-shadow:
-    0 0 0 3px #191512,
-    0 0 0 4px #4a4038;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--deep);
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
   overflow: clip; /* new tiles drop in from above, hidden until inside */
   touch-action: none; /* swipes swap tiles instead of scrolling the page */
   user-select: none;
@@ -25,36 +23,22 @@
   place-items: center;
   padding: 0;
   border: 0;
-  background: #1c1815;
+  background: var(--panel);
   cursor: pointer;
   transition:
     transform 140ms ease,
-    opacity 160ms ease;
+    opacity 180ms ease,
+    filter 180ms ease;
 }
 
 .tile-icon {
-  width: 92%;
-  height: 92%;
+  width: 94%;
+  height: 94%;
 }
 
-.tile-icon--sword {
-  --plate: #9c2b23;
-}
-.tile-icon--shield {
-  --plate: #1b666b;
-}
-.tile-icon--potion {
-  --plate: #3a6e2f;
-}
-.tile-icon--coin {
-  --plate: #7f5b10;
-}
-.tile-icon--wild {
-  --plate: #6840b8;
-}
-
-.tile-icon__plate {
-  fill: var(--plate);
+.tile-icon__chalk {
+  opacity: 1;
+  stroke-width: 1.9;
 }
 
 .tile:disabled {
@@ -70,60 +54,37 @@
   background: transparent;
 }
 
-/* Special tiles sit on lit stone, so they're found at a glance. */
-.tile--bomb {
-  background: #6b2c0c;
-}
-.tile--wild {
-  background: #37225f;
-}
-
-.tile-icon__fuse {
-  fill: none;
-  stroke: var(--ember);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.tile-icon__fuse circle {
-  fill: #ffe0a3;
-}
-
 .tile--bomb .tile-icon__fuse {
-  animation: pulse 0.7s ease-in-out infinite alternate;
+  animation: pulse 0.8s ease-in-out infinite alternate;
 }
 
-.tile--wild .tile-icon__plate {
-  stroke: #c9aefc;
-  stroke-width: 1.5;
-}
-
-/* Picked up: raised and ringed in cream. Red is kept for danger. */
 .tile--selected {
   z-index: 2;
-  transform: scale(1.12);
-  background: #3a322b;
-  box-shadow:
-    0 0 0 2px var(--cream),
-    0 6px 14px #000;
+  transform: scale(1.1);
+  background: #2e2e2e;
+  box-shadow: 0 0 0 2px var(--red);
+}
+.tile--selected .tile-icon__chalk {
+  opacity: 1;
 }
 
-/* Cleared: the tile smudges away and its dust takes over (Dust.tsx). */
 .tile--clearing {
-  transform: scale(1.18);
+  transform: scale(1.3) rotate(8deg);
   opacity: 0;
+  filter: brightness(2);
 }
 
 .board-dust {
   position: absolute;
-  inset: 5px;
-  width: calc(100% - 10px);
-  height: calc(100% - 10px);
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
   pointer-events: none;
 }
 
 @keyframes pulse {
   to {
-    opacity: 0.45;
+    opacity: 0.3;
   }
 }
 

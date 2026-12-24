@@ -166,36 +166,36 @@ Everything costs 510 gems — roughly 20–25 average runs.
 
 ## Look & feel
 
-**Torchlit linocut** (replaced the flat chalk-and-silhouette look): bone-cream
-prints carved out of near-black stone, lit by fire. You are somewhere, going
-down.
+**Cute first, sinister second.** Inspired by the feel of Cult of the Lamb:
+adorable, chunky creatures doing something occult, with a straight face.
+Original characters and marks only; never copy its designs. The style grew
+from the chalk-and-silhouette icons, which are still the tiles.
 
-- **Light tells the story.** Every fight happens in a painted room lit by two
-  torches. The room darkens on the way to each boss and as your health runs
-  out; long chains make the torches flare; Overdrive sets the room ablaze.
-  Only the scenery ever dims: the board and bars stay at full strength.
-- **Three depths:** the Cellars (floors 1 to 10, warm torches), the Flooded
-  Crypts (11 to 20, cold teal braziers), the Bone Halls (21 to 30, red ember).
-  The scenery changes after each boss.
-- **The monster owns the room.** It fills the space above the board, leans in
-  when its attack is next, flinches when hit and lunges when it strikes. Each
-  boss has its own figure; elites burn with a red outline.
-- **Colour:** page `#0e0c0b`, panels `#1a1613`, cream `#f0e6d2`. Ember
-  (`#f08a35`) is the torch and every main action. Red is only ever danger (and
-  swords). Swords red, shields teal, potions green, coins gold, wild purple.
-- **Tiles:** a cream silhouette on a solid plate. Each type owns a plate
-  colour and a plate shape (diamond, square, circle, hexagon, star), so the
-  board reads for colour-blind players too. Bombs and wilds sit on lit stone.
-  Drawn in code, because they must stay crisp at 40px.
-- **Chalk dust:** cleared tiles smudge into dust of their own colour.
+- **Characters:** flat paper cut-outs. Oversized head, tiny body, big round
+  red eyes, thick wobbly near-black outline, flat bone cream with one red
+  accent. Each has a joke (the Skeleton fights in a cooking pot, with a spoon).
+- **Never:** engraving, hatching, texture, gradients or realistic detail. A
+  gritty linocut version was tried and dropped: it lost the charm.
+- **Colour:** charcoal page (`#1a1a1a`), panels (`#222222`), cream
+  (`#f0e6d2`), grey frames (`#555555`), red (`#e03a3a`) for danger, accents
+  and the main button. Tiles: swords red, shields teal, potions green, coins
+  orange, wild purple.
+- **Tiles and ornaments:** cream silhouettes in thin diamond frames with
+  chalked ticks and crosses, drawn in code.
+- **The room:** quiet, flat charcoal shapes, always darker than the
+  characters. The fire changes with depth: red in the Cellars, teal in the
+  Flooded Crypts, amber in the Bone Halls. It dims as you go deeper or get
+  hurt, flares on long chains and blazes in Overdrive.
+- **Monsters react:** they lean in when their attack is next, flinch, lunge
+  and fall. Every boss has its own figure. Never cover a face with text.
+- **Title:** the doorway's eyes are drawn in code (`Doorway.tsx`), so they
+  blink like eyelids, not like a light switching off.
 - **Type:** Alegreya for titles, numbers and buttons; Fira Sans for the rest.
-- **One screen:** a fight never scrolls, down to an iPhone SE with Safari's
-  bars showing.
-- **Motion:** only opacity and transforms animate; "Reduce motion" stills it.
+- **Buttons:** rough brush strokes, red for the main action, black for the rest.
+- **One screen:** a fight never scrolls, down to an iPhone SE.
 
-The scenery, monsters, heroes and merchant were generated for this game with
-Higgsfield (GPT Image 2.5) as one print series: new pieces should pass an
-existing one as the style reference. They live in `src/art/img` as WebP.
+Characters, the room and the arch were made with Higgsfield (GPT Image 2.5).
+For new ones, pass the original icons and the Rat King as style references.
 
 **Must NOT look like:** candy or pastel match-three, glossy 3D, gore or
 realistic horror, neon arcade, or a direct copy of the reference game.

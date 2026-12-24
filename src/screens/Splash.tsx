@@ -1,4 +1,5 @@
-import title from "../art/img/title.webp";
+import { Doorway } from "../art/Doorway";
+import { Divider } from "../components/Ornaments";
 import { CLASSES } from "../game/fight";
 import { loadMeta } from "../game/meta";
 import { loadRun } from "../game/run";
@@ -38,19 +39,10 @@ export function Splash({
 
   return (
     <main class="splash">
-      <div class="splash__scene">
-        <img
-          class="splash__art"
-          src={title}
-          alt="An adventurer with a torch at the top of a stair. Beyond a dark doorway, two red eyes watch."
-        />
-        <span class="splash__torch" aria-hidden="true" />
-        <span class="splash__lids" aria-hidden="true" />
-      </div>
-      <header class="splash__head">
-        <h1 class="splash__title">Dungeon Cascade</h1>
-        <p class="splash__tagline">A match-three dungeon crawl</p>
-      </header>
+      <h1 class="splash__title">Dungeon Cascade</h1>
+      <Divider />
+      <p class="splash__tagline">A match-three dungeon crawl</p>
+      <Doorway />
       <div class="splash__menu">
         {saved ? (
           <button type="button" class="splash__begin" onClick={onDescend}>

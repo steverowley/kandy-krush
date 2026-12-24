@@ -1,6 +1,4 @@
-import cellars from "./img/cellars.webp";
-import crypt from "./img/crypt.webp";
-import bones from "./img/bones.webp";
+import room from "./img/room.webp";
 
 /**
  * The three depths of the dungeon. The scenery changes after each boss,
@@ -15,9 +13,9 @@ export type Depth = {
 };
 
 export const DEPTHS: readonly Depth[] = [
-  { id: "cellars", name: "The Cellars", until: 10, art: cellars },
-  { id: "crypt", name: "The Flooded Crypts", until: 20, art: crypt },
-  { id: "bones", name: "The Bone Halls", until: 30, art: bones },
+  { id: "cellars", name: "The Cellars", until: 10, art: room },
+  { id: "crypt", name: "The Flooded Crypts", until: 20, art: room },
+  { id: "bones", name: "The Bone Halls", until: 30, art: room },
 ];
 
 export const depthFor = (floor = 1): Depth =>

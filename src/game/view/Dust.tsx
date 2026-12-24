@@ -12,11 +12,11 @@ type Grain = {
 };
 
 const COLOUR = {
-  sword: "#ef6a5d",
-  shield: "#4cc4c4",
-  potion: "#84cc6c",
-  coin: "#ecc255",
-  wild: "#b18cf0",
+  sword: "#e2483d",
+  shield: "#2fa6a6",
+  potion: "#5fae4a",
+  coin: "#e8892f",
+  wild: "#8a5cd6",
 } as const;
 
 const PER_TILE = 9;

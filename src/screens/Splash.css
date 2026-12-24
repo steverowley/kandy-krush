@@ -1,121 +1,116 @@
-/* The title is the painting: name in the dark above it, ways in below. */
 .splash {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 10px;
   min-height: 100svh;
-  padding: calc(26px + env(safe-area-inset-top)) 16px
-    calc(22px + env(safe-area-inset-bottom));
+  padding: calc(20px + env(safe-area-inset-top)) 16px
+    calc(20px + env(safe-area-inset-bottom));
   overflow: clip;
+  background: #151515; /* the picture's own ground, so it has no edges */
 }
 
-.splash__scene {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: -1;
-  width: max(100vw, 56.25svh);
-  max-width: 900px;
-  aspect-ratio: 9 / 16;
-  transform: translate(-50%, -50%);
+.doorway {
+  position: relative;
+  width: min(100vw, 470px, (100svh - 372px) * 0.808);
+  min-width: 210px;
+  aspect-ratio: 1080 / 1337;
+  margin: -4px 0;
 }
 
-.splash__art {
+.doorway__art {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
-@media (min-width: 700px) {
-  .splash__scene {
-    width: 56.25svh;
-    min-width: 520px;
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 18%,
-      #000 82%,
-      transparent
-    );
-  }
-}
-
-.splash__torch {
+.doorway__eyes {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 52% 38%,
-    rgb(255 150 60 / 0.4),
-    transparent 30%
-  );
-  animation: flicker 3.1s ease-in-out infinite;
-}
-
-/* What waits below blinks. */
-.splash__lids {
-  position: absolute;
-  top: 28.5%;
-  left: 34%;
+  top: 34.5%;
+  left: 36%;
   width: 28%;
-  height: 6%;
-  background: radial-gradient(#070606 60%, transparent 72%);
-  opacity: 0;
-  animation: blink 6s infinite;
+  overflow: visible;
 }
 
-@keyframes blink {
+/* A quick shut and a softer open. Now and then, twice. */
+.doorway__eye {
+  animation: eye-blink 6.4s infinite;
+}
+
+.doorway__gaze,
+.doorway__glint {
+  animation: eye-glance 12.8s infinite;
+}
+
+@keyframes eye-blink {
   0%,
-  94%,
+  46%,
+  48.6%,
+  91%,
+  93.4%,
+  95%,
+  97.6%,
   100% {
-    opacity: 0;
+    transform: scaleY(1);
   }
+  47%,
+  47.4%,
+  92%,
+  92.3%,
   96%,
-  97% {
-    opacity: 1;
+  96.3% {
+    transform: scaleY(0.07);
   }
 }
 
-.splash__head {
-  text-align: center;
-  text-shadow:
-    0 0 6px #000,
-    0 0 18px #000,
-    0 0 30px #000;
+@keyframes eye-glance {
+  0%,
+  28%,
+  56%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  46% {
+    transform: translateX(-4px);
+  }
+  48%,
+  54% {
+    transform: translateX(4px);
+  }
 }
 
-.splash__menu {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+.ornament--divider {
+  width: min(70vw, 260px);
 }
 
 .splash__title {
-  margin: 0;
-  font: 800 clamp(2.9rem, 15vw, 4.4rem) / 0.9 var(--font-display);
+  margin: 4px 0 0;
+  font: 800 clamp(2.4rem, 11.5vw, 3.4rem) / 1 var(--font-display);
+  text-align: center;
 }
 
 .splash__tagline {
-  margin: 10px 0 0;
-  color: var(--cream);
+  margin: 0;
+  color: var(--cream-dim);
 }
 
 /* Under "Continue": which hero, which floor. */
 .splash__sub {
   display: block;
-  font: 600 0.85rem/1.3 var(--font-body);
+  font: 600 0.78rem/1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-/* A rough ember brush stroke. */
+/* A rough red brush stroke. */
 .splash__begin {
   min-height: 52px;
   padding: 10px 48px;
   border: 0;
-  background: var(--ember);
-  color: #1a0f06;
+  background: var(--red);
+  color: var(--deep);
   font: 800 1.35rem var(--font-display);
   clip-path: polygon(
     3% 10%,
@@ -136,7 +131,7 @@
 
 .splash__begin:focus-visible {
   outline: 2px solid var(--cream);
-  outline-offset: -6px;
+  outline-offset: 4px;
 }
 
 .splash__best {
@@ -147,10 +142,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash__torch,
-  .splash__lids {
+  .doorway__eye,
+  .doorway__gaze,
+  .doorway__glint {
     animation: none;
   }
+}
+
+.splash__menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .splash__more {

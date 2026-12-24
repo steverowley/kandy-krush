@@ -38,7 +38,7 @@ import { keepPending, postRun, toPosted, whoAmI } from "../online/online";
 import { sound } from "../audio/sound";
 import { monsterArt } from "../art/Monster";
 import { darkness, depthFor } from "../art/depths";
-import merchant from "../art/img/merchant.webp";
+import { MerchantIcon } from "../art/MerchantIcon";
 import { Scene } from "../components/Scene";
 import { Divider } from "../components/Ornaments";
 import { TileIcon } from "../game/view/TileIcon";
@@ -410,7 +410,7 @@ export function Descent({
     return (
       <main class="descent">
         {scene}
-        <img class="merchant" src={merchant} alt="The merchant" />
+        <MerchantIcon />
         <p class="descent__eyebrow">Floor {run.floor}</p>
         <h1 class="descent__title">The merchant</h1>
         <Divider />
