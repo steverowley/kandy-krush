@@ -7,6 +7,8 @@ import {
   type ClassId,
   type Progress,
 } from "../game/fight";
+import { depthFor } from "../art/depths";
+import { Scene } from "../components/Scene";
 import { Divider } from "../components/Ornaments";
 import { TileIcon } from "../game/view/TileIcon";
 import "./Descent.css";
@@ -28,6 +30,7 @@ type Props = {
 export function ClassSelect({ progress, onPick, onLeave }: Props) {
   return (
     <main class="descent">
+      <Scene depth={depthFor()} dark={0.5} />
       <p class="descent__eyebrow">The Descent</p>
       <h1 class="descent__title">Choose your hero</h1>
       <Divider />

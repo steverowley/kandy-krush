@@ -7,10 +7,10 @@ import {
   swapTiles,
   type Deck,
 } from "./board";
-import { resolveCascades } from "./cascade";
+import { resolveCascades, strike } from "./cascade";
 import { findMatches, findValidMoves } from "./match";
-import { createRng } from "./rng";
-import type { Board, CascadeStep, Cell } from "./types";
+import { createRng, nextFloat, nextInt } from "./rng";
+import type { Board, CascadeStep, Cell, Tile, TileKind } from "./types";
 
 /** Everything needed to save and resume a game. Plain JSON-safe data. */
 export type GameState = {
@@ -101,4 +101,95 @@ export function trySwap(state: GameState, a: Cell, b: Cell): MoveResult {
     scoreGained,
     reshuffled,
   };
+}
+
+/** What a relic's effect did to the board: the new state and its waves. */
+export type Aftermath = { state: GameState; steps: CascadeStep[] };
+
+/** Reshuffle a settled board that has no moves left. */
+function unstick(board: Board, deck: Deck): Board {
+  return findValidMoves(board).length === 0 ? reshuffle(board, deck) : board;
+}
+
+/**
+ * Clear `cells` (a relic's lightning, fire…) and let the board cascade
+ * from there, waves numbered from `depth`. Pure.
+ */
+export function strikeTiles(
+  state: GameState,
+  cells: Cell[],
+  depth: number,
+  proc: string,
+): Aftermath {
+  const deck = cloneDeck(state.deck);
+  const { board, steps } = strike(state.board, deck, cells, depth, proc);
+  if (steps.length === 0) return { state, steps };
+  const score = steps.reduce((sum, s) => sum + s.score, state.score);
+  return {
+    state: { ...state, board: unstick(board, deck), deck, score },
+    steps,
+  };
+}
+
+/**
+ * Turn tiles into specials (a relic's doing), then resolve any matches
+ * that makes. Pure.
+ */
+export function convertTiles(
+  state: GameState,
+  cells: Cell[],
+  kind: TileKind,
+  depth: number,
+): Aftermath {
+  const tiles = state.board.tiles.slice();
+  for (const c of cells) {
+    const i = c.row * state.board.cols + c.col;
+    const t = tiles[i];
+    if (t) tiles[i] = { ...t, kind };
+  }
+  const deck = cloneDeck(state.deck);
+  const { board, steps } = resolveCascades(
+    { ...state.board, tiles },
+    deck,
+    [],
+    depth,
+  );
+  const score = steps.reduce((sum, s) => sum + s.score, state.score);
+  return {
+    state: { ...state, board: unstick(board, deck), deck, score },
+    steps,
+  };
+}
+
+/**
+ * `n` different random cells whose tiles pass `keep`, using the game's
+ * own random stream (so a saved game replays the same). Pure.
+ */
+export function randomCells(
+  state: GameState,
+  n: number,
+  keep: (tile: Tile) => boolean = () => true,
+): { state: GameState; cells: Cell[] } {
+  const deck = cloneDeck(state.deck);
+  const pool: Cell[] = [];
+  state.board.tiles.forEach((t, i) => {
+    if (t && keep(t))
+      pool.push({
+        row: Math.floor(i / state.board.cols),
+        col: i % state.board.cols,
+      });
+  });
+  const cells: Cell[] = [];
+  while (cells.length < n && pool.length > 0)
+    cells.push(pool.splice(nextInt(deck.rng, pool.length), 1)[0]!);
+  return { state: { ...state, deck }, cells };
+}
+
+/** A roll that comes up `chance` of the time, from the game's stream. */
+export function roll(
+  state: GameState,
+  chance: number,
+): { state: GameState; hit: boolean } {
+  const deck = cloneDeck(state.deck);
+  return { state: { ...state, deck }, hit: nextFloat(deck.rng) < chance };
 }

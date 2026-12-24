@@ -1,62 +1,264 @@
+/* One fight, one screen: the monster's room fills whatever the board and
+   the hero's strip leave, so nothing scrolls on a phone. 100svh is the
+   height with Safari's bars showing. */
 .fight {
+  --board: max(
+    min(100vw - 16px, 470px, 100svh - 308px),
+    min(100vw - 16px, 292px)
+  );
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  min-height: 100dvh;
-  padding: 14px 10px 28px;
+  gap: 6px;
+  height: 100svh;
+  min-height: 520px;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom));
+  overflow: clip;
+  position: relative;
 }
 
-/* The monster's card: dark panel, thin inner frame, red edge. */
+/* Room to spare sideways: give more of the height to the monster. */
+@media (min-width: 700px) {
+  .fight {
+    --board: clamp(292px, 100svh - 370px, 520px);
+  }
+}
+
+/* --- The room and what lives in it --- */
+
 .foe {
   position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(100%, 560px);
+  min-height: 0;
+  padding: calc(8px + env(safe-area-inset-top)) 0 0;
+}
+
+.monster {
+  position: absolute;
+  inset: 62px 0 18px; /* under the name, standing on the health bar */
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  pointer-events: none;
+  transform-origin: 50% 30%;
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Small things stand smaller than bosses. */
+.monster--rat:not(.monster--boss) {
+  top: 84px;
+}
+
+/* Short screens (Safari with its bars out): words down the left, the
+   monster on the right with its whole face clear. */
+@media (max-height: 740px) {
+  .monster,
+  .monster--rat:not(.monster--boss) {
+    inset: 4px 6px 12px 42%;
+  }
+  /* The sheet leaves headroom for raised arms, so fill the space. */
+  .monster__stage {
+    scale: 1.22;
+    transform-origin: 50% 100%;
+  }
+  .foe .foe__intent {
+    max-width: 10.4rem;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+  .foe .ability {
+    min-height: 24px;
+  }
+}
+
+/* Its attack is next: it leans in. */
+.monster.is-looming {
+  transform: scale(1.1);
+}
+
+.monster.is-slain {
+  opacity: 0;
+  transform: translateY(10%) scale(0.9);
+  transition:
+    transform 700ms ease-out,
+    opacity 700ms ease-out;
+}
+
+.foe__head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
-  width: min(94vw, 470px);
-  padding: 10px 14px 10px 8px;
-  border: 2px solid var(--red);
-  outline: 1px solid var(--line);
-  outline-offset: -7px;
-  background: var(--panel);
+  text-shadow:
+    0 0 6px #000,
+    0 1px 3px #000,
+    0 0 14px #000;
 }
 
-.monster-icon {
-  width: 88px;
-  height: 88px;
-}
-
-.foe__info {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
+.foe__where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0;
+  font: 600 0.8rem/1.3 var(--font-body);
 }
 
 .foe__floor {
-  margin: 0;
   color: var(--red);
-  font: 600 0.72rem/1 var(--font-body);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+}
+
+.foe__depth {
+  color: var(--cream-dim);
 }
 
 .foe__name {
   margin: 0;
-  font: 800 1.5rem/1.1 var(--font-display);
+  font: 800 1.55rem/1.05 var(--font-display);
+}
+
+.foe__abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ability {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--red);
+  background: rgb(26 26 26 / 0.82);
+  color: var(--cream);
+  font: 600 0.75rem/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.foe__tools {
+  display: flex;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.tool svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 5px #000);
+}
+
+.tool:focus-visible,
+.ability:focus-visible,
+.relic:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: -2px;
+}
+
+/* Shade under the bars, so words never fight the drawing behind them. */
+.foe__foot::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px -42px;
+  z-index: -1;
+  background: linear-gradient(transparent, rgb(26 26 26 / 0.84) 62%);
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 14%,
+    #000 86%,
+    transparent
+  );
+}
+
+.foe__foot {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  gap: 3px;
 }
 
 .foe__intent {
+  justify-self: start;
   margin: 0;
-  color: var(--cream-dim);
+  padding: 2px 10px;
+  background: rgb(26 26 26 / 0.82);
+  color: var(--cream);
   font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 .foe__intent strong {
   color: var(--red);
 }
 
-/* Health bars */
+.foe__intent.is-close {
+  background: #7a1f19;
+}
+.foe__intent.is-close strong {
+  color: var(--cream);
+}
+
+.meter__ward {
+  display: inline;
+  color: #9be8e8;
+}
+
+/* The smallest phones (iPhone SE): tighten the words, keep the board. */
+@media (max-height: 610px) {
+  .fight {
+    --board: min(100vw - 16px, 286px);
+    gap: 4px;
+  }
+  .foe {
+    padding-top: 2px;
+  }
+  .foe__name {
+    font-size: 1.2rem;
+  }
+  .foe__abilities {
+    margin-top: 1px;
+  }
+  .ability {
+    min-height: 22px;
+    padding: 0 6px;
+  }
+  .foe__intent {
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+  .foe .foe__intent {
+    max-width: none;
+    line-height: 1.2;
+  }
+  .monster,
+  .monster--rat:not(.monster--boss) {
+    inset: 2px 40px 10px 44%;
+  }
+  .monster__stage {
+    scale: 1.3;
+  }
+}
+
+/* --- Bars --- */
+
 .meter {
   position: relative;
   height: 20px;
@@ -70,18 +272,20 @@
 }
 
 .meter--monster .meter__fill {
-  background: var(--red);
+  background: #b5302a;
 }
 
 .meter--hero .meter__fill {
-  background: var(--potion);
+  background: #37702c;
 }
 
 .meter__text {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  grid-auto-flow: column;
+  white-space: pre;
   color: var(--cream);
   font: 700 0.8rem/1 var(--font-body);
   font-variant-numeric: tabular-nums;
@@ -89,31 +293,56 @@
 }
 
 .fight__line {
-  min-height: 2.6em;
-  max-width: 34ch;
-  margin: 0;
-  color: var(--cream-dim);
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* The hero's bar under the board. */
-.hero {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 10px;
-  width: min(94vw, 470px);
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  outline: 1px solid var(--line);
-  outline-offset: -5px;
-  background: var(--panel);
+  flex: none;
+  place-items: center;
+  width: min(100%, 470px);
+  height: 2.5em;
+  margin: 0;
+  overflow: hidden;
+  color: var(--cream);
+  font-size: 0.84rem;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0 4px #000,
+    0 0 10px #000,
+    0 0 16px #000;
 }
 
-.hero--levelled {
-  grid-template-columns: auto 1fr auto auto;
+/* --- The hero's strip --- */
+
+/* Shade behind the strip, so it reads even with the room ablaze. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -4px -100vw -100px;
+  z-index: -1;
+  background: rgb(26 26 26 / 0.72);
+}
+
+.hero {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  flex: none;
+  gap: 5px;
+  width: var(--board);
+  min-width: min(100%, 340px);
+}
+
+.hero__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 6px;
+}
+
+.hero__row .meter {
+  flex: 1;
 }
 
 .hero__level {
@@ -122,77 +351,156 @@
   font-variant-numeric: lining-nums;
 }
 
-/* Active skills: a row of small cards that light up when charged. */
-.skills {
+.hero__stat {
   display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 800 1.15rem/1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.hero__stat .tile-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.hero__xp {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #2a2330;
+}
+
+.hero__xp-fill,
+.hero__od-fill,
+.skill__fill {
+  height: 100%;
+  transform-origin: 0 50%;
+  transition: transform 260ms ease-out;
+}
+
+.hero__xp-fill {
+  background: var(--wild);
+}
+
+.hero__power {
+  display: flex;
+  align-items: center;
   gap: 6px;
-  width: min(94vw, 470px);
+}
+
+.hero__od {
+  position: relative;
+  flex: 1;
+  height: 15px;
+  overflow: hidden;
+  background: var(--deep);
+}
+
+.hero__od-fill {
+  background: #a02a22;
+}
+
+.hero__od-text {
+  position: absolute;
+  inset: 0;
+  color: var(--cream);
+  font: 600 0.7rem/15px var(--font-body);
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+
+.hero__od.is-frenzy .hero__od-fill {
+  background: #c24a12;
+}
+
+/* Relics sit beside the Overdrive they feed; tap one to read it. */
+.hero__relics {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relic {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--coin);
+  background: rgb(26 26 26 / 0.82);
+  color: var(--coin);
+  cursor: pointer;
+}
+
+/* --- Skills: each button fills with its own colour as it charges --- */
+
+.skills {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  gap: 6px;
+  width: var(--board);
+  min-width: min(100%, 340px);
 }
 
 .skill {
+  position: relative;
+  display: flex;
   flex: 1 1 0;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   min-width: 0;
-  padding: 6px 4px 7px;
+  height: 44px;
+  padding: 2px 6px;
+  overflow: hidden;
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--cream-dim);
   font: inherit;
   cursor: pointer;
-}
-
-.skill .tile-icon {
-  width: 30px;
-  height: 30px;
-  opacity: 0.55;
-}
-
-.skill__name {
-  max-width: 100%;
-  overflow: hidden;
-  font: 800 0.8rem/1.1 var(--font-display);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.skill__charge {
-  width: 80%;
-  height: 4px;
-  background: var(--deep);
+  touch-action: manipulation;
 }
 
 .skill__fill {
-  display: block;
-  height: 100%;
-  transition: width 200ms ease-out;
+  position: absolute;
+  inset: 0;
+}
+.skill--sword .skill__fill {
+  background: #4d1a16;
+}
+.skill--shield .skill__fill {
+  background: #123c3f;
+}
+.skill--potion .skill__fill {
+  background: #23401d;
+}
+.skill--coin .skill__fill {
+  background: #4b370c;
 }
 
-.skill__fill--sword {
-  background: var(--sword);
+.skill .tile-icon {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
 }
 
-.skill__fill--shield {
-  background: var(--shield);
-}
-
-.skill__fill--potion {
-  background: var(--potion);
-}
-
-.skill__fill--coin {
-  background: var(--coin);
+.skill__name {
+  position: relative;
+  min-width: 0;
+  font: 800 0.86rem/1 var(--font-display);
 }
 
 .skill.is-ready {
   border-color: var(--red);
   color: var(--cream);
-  animation: skill-ready 1.6s ease-in-out infinite;
-}
-
-.skill.is-ready .tile-icon {
-  opacity: 1;
+  box-shadow: inset 0 0 0 1px var(--red);
 }
 
 .skill:disabled {
@@ -202,8 +510,7 @@
 /* Aiming a skill at a tile: the skill stays lit, the board takes aim. */
 .skill.is-aiming {
   border-color: var(--potion);
-  background: #26331f;
-  animation: none;
+  box-shadow: inset 0 0 0 2px var(--potion);
 }
 
 .fight.is-aiming .board {
@@ -217,39 +524,35 @@
   outline-offset: 2px;
 }
 
-@keyframes skill-ready {
-  50% {
-    box-shadow: 0 0 0 2px rgb(224 58 58 / 0.35);
-  }
+/* --- Blows and numbers --- */
+
+/* You're hit: the edges of the room flare red. */
+.fight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    transparent 48%,
+    rgb(224 58 58 / 0.75)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease-out;
+}
+.fight.is-struck::after {
+  opacity: 1;
+  transition-duration: 40ms;
 }
 
-.hero__stat {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  font: 800 1.2rem/1 var(--font-display);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.hero__stat .tile-icon {
-  width: 30px;
-  height: 30px;
-}
-
-.fight__actions {
-  display: flex;
-  gap: 12px;
-}
-
-/* Being hit: a shake and a red flash. */
-.is-hit {
+.hero.is-hit {
   animation: shake 300ms ease;
 }
-.hero.is-hit {
+.hero.is-hit .meter {
   box-shadow: 0 0 0 2px var(--red);
 }
 
-/* Floating numbers */
 .pops {
   position: absolute;
   inset: 0;
@@ -258,28 +561,37 @@
 
 .pop {
   position: absolute;
-  top: 30%;
-  right: 16px;
-  font: 800 1.6rem/1 var(--font-display);
+  top: 34%;
+  left: 50%;
+  font: 800 2.3rem/1 var(--font-display);
   font-variant-numeric: lining-nums;
-  text-shadow: 0 2px 3px #000;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 10px #000;
   animation: rise 900ms ease-out forwards;
 }
 
+.pops--foe .pop:nth-child(even) {
+  left: 26%;
+}
+.pops--foe .pop:nth-child(3n) {
+  left: 66%;
+}
+
 .pops--hero .pop {
-  top: -10px;
+  top: -14px;
   left: 30%;
-  right: auto;
+  font-size: 1.6rem;
 }
 
 .pop--hurt {
-  color: var(--red);
+  color: #ff6a5e;
 }
 .pop--heal {
-  color: var(--potion);
+  color: #8ede75;
 }
 .pop--guard {
-  color: var(--shield);
+  color: #5fd6d6;
 }
 
 /* Victory / defeat card */
@@ -290,7 +602,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgb(0 0 0 / 0.65);
+  background: rgb(0 0 0 / 0.72);
 }
 
 .verdict {
@@ -299,9 +611,8 @@
   gap: 10px;
   width: min(88vw, 340px);
   padding: 26px 20px 22px;
-  border: 2px solid var(--red);
-  outline: 1px solid var(--line);
-  outline-offset: -9px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red);
   background: var(--panel);
   text-align: center;
   animation: rise-in 260ms ease-out;
@@ -331,6 +642,111 @@
   white-space: nowrap;
 }
 
+.board-wrap {
+  position: relative;
+  flex: none;
+}
+
+/* "×7 chain", punched over the board while a cascade runs. */
+.chain {
+  position: absolute;
+  z-index: 5;
+  top: 38%;
+  left: 50%;
+  margin: 0;
+  color: var(--coin);
+  font: 800 clamp(2.4rem, 13vw, 4rem) / 1 var(--font-display);
+  text-shadow:
+    0 0 18px rgb(232 137 47 / 0.8),
+    0 3px 0 #000;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: chain-pop 320ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.chain span {
+  font-size: 0.45em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chain--huge {
+  color: var(--red);
+  font-size: clamp(3rem, 17vw, 5.4rem);
+  text-shadow:
+    0 0 26px rgb(232 72 63 / 0.9),
+    0 3px 0 #000;
+}
+
+@keyframes chain-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2) rotate(-6deg);
+  }
+}
+
+.fight.is-shaking .board-wrap {
+  animation: shake 260ms ease;
+}
+
+.fight.is-quaking .board-wrap {
+  animation: quake 380ms ease;
+}
+
+@keyframes quake {
+  20% {
+    transform: translate(-9px, 4px) rotate(-1deg);
+  }
+  40% {
+    transform: translate(8px, -5px) rotate(1deg);
+  }
+  60% {
+    transform: translate(-6px, 3px);
+  }
+  80% {
+    transform: translate(4px, -2px);
+  }
+}
+
+/* Overdrive: the board's frame catches fire. */
+.fight.is-frenzy .board {
+  border-color: var(--red);
+  box-shadow:
+    0 0 0 3px #4a1212,
+    0 0 0 4px var(--red),
+    0 0 34px rgb(224 58 58 / 0.7);
+}
+
+/* The level-up pick: the cards fit the panel, never the other way round.
+   It scrolls up and down only when the screen is too short for all three. */
+.verdict.levelup {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px);
+  padding: 22px 16px 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.levelup .loot {
+  width: 100%;
+  margin: 4px 0 0;
+}
+
+@media (max-height: 610px) {
+  .verdict.levelup {
+    gap: 6px;
+    padding-top: 14px;
+  }
+  .levelup .verdict__text {
+    margin: 0;
+  }
+  .levelup .loot {
+    gap: 6px;
+  }
+}
+
 @keyframes shake {
   20% {
     transform: translateX(-6px);
@@ -357,6 +773,18 @@
   }
 }
 
+@keyframes breathe {
+  50% {
+    transform: scale(1.02, 0.975);
+  }
+}
+
+@keyframes hover {
+  50% {
+    transform: translateY(-7%);
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -365,39 +793,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-hit,
-  .pop,
-  .skill.is-ready,
-  .verdict {
+  .hero.is-hit,
+  .verdict,
+  .chain,
+  .fight.is-shaking .board-wrap,
+  .fight.is-quaking .board-wrap {
     animation: none;
+  }
+  .monster {
+    transition: none;
   }
   .pop {
     display: none;
   }
-  .meter__fill {
+  .meter__fill,
+  .hero__xp-fill,
+  .hero__od-fill,
+  .skill__fill {
     transition: none;
   }
-}
-
-/* Boss and elite abilities, as small red tags under the name. */
-.foe__abilities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 2px 0 4px;
-  padding: 0;
-  list-style: none;
-}
-
-.foe__abilities li {
-  padding: 1px 6px;
-  border: 1px solid var(--red);
-  color: var(--cream);
-  font: 600 0.68rem/1.4 var(--font-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.foe__ward {
-  color: var(--shield);
 }

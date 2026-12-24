@@ -49,8 +49,8 @@ describe("upgrades", () => {
       gold: 40,
       bonus: { sword: 1 },
     });
-    // Floor 1 is worth 12 XP; Scholar III makes it 19.
-    expect(endFight(run, run.hero, true).xp).toBe(19);
+    // Scholar III: every tile is worth 1.6 XP.
+    expect(run.hero.xpRate).toBe(1.6);
   });
 
   it("change nothing for a player who has none", () => {

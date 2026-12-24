@@ -87,7 +87,10 @@
   height: 52px;
 }
 
-.loot__card:hover,
+.ornament--divider {
+  width: min(70vw, 260px);
+}
+
 .loot__card:focus-visible {
   background: #2a2a2a;
 }
@@ -238,4 +241,14 @@
   .loot__card {
     animation: none;
   }
+}
+
+/* Relics: gold-edged, a cut above the rewards. */
+.relic-card {
+  border-color: var(--coin);
+  box-shadow: 0 0 18px rgb(232 137 47 / 0.25);
+}
+.relic-card .relic-icon {
+  grid-row: span 2;
+  color: var(--coin);
 }

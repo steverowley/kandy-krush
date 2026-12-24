@@ -52,4 +52,11 @@ export type CascadeStep = {
   score: number;
   /** The settled board after this wave's clear, fall and refill. */
   board: Board;
+  /**
+   * Set when a relic, not a match, cleared this wave (lightning, fire…):
+   * which one, and the tiles it struck. Those tiles are in `matches`,
+   * grouped by suit, so they act as if matched.
+   */
+  proc?: string;
+  procCells?: Cell[];
 };

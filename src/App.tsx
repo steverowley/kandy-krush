@@ -1,4 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
+import { depthFor } from "./art/depths";
+import { Scene } from "./components/Scene";
 import { online, returningFromSignIn } from "./online/online";
 import { Account } from "./screens/Account";
 import { Descent } from "./screens/Descent";
@@ -44,6 +46,9 @@ export function App() {
     setHash(to);
   };
 
+  // The quieter screens share the cellars, with the torches low.
+  const room = <Scene depth={depthFor()} dark={0.6} />;
+
   if (hash === DESCENT)
     return (
       <Descent
@@ -54,13 +59,34 @@ export function App() {
       />
     );
   if (hash === UPGRADES)
-    return <Upgrades onDescend={() => go(DESCENT)} onBack={() => go("")} />;
+    return (
+      <>
+        {room}
+        <Upgrades onDescend={() => go(DESCENT)} onBack={() => go("")} />
+      </>
+    );
   if (hash === ACCOUNT)
-    return <Account onBoards={() => go(BOARDS)} onBack={() => go("")} />;
+    return (
+      <>
+        {room}
+        <Account onBoards={() => go(BOARDS)} onBack={() => go("")} />
+      </>
+    );
   if (hash === BOARDS)
-    return <Leaderboard onAccount={() => go(ACCOUNT)} onBack={() => go("")} />;
+    return (
+      <>
+        {room}
+        <Leaderboard onAccount={() => go(ACCOUNT)} onBack={() => go("")} />
+      </>
+    );
   if (hash === FIGHT) return <Fight onLeave={() => go("")} />;
-  if (hash === PRACTICE) return <Practice />;
+  if (hash === PRACTICE)
+    return (
+      <>
+        {room}
+        <Practice onLeave={() => go("")} />
+      </>
+    );
   return (
     <Splash
       onDescend={() => go(DESCENT)}

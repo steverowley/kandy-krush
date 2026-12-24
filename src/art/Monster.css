@@ -1,0 +1,357 @@
+/* The monster on its stage. Poses swap like stop-motion; each one lands
+   with a squash, so a handful of drawings feels alive. */
+.monster__stage {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+
+.monster__pose,
+.monster__art,
+.monster__bloom {
+  position: absolute;
+  inset: 0;
+}
+
+.monster__pose {
+  transform-origin: 50% 92%;
+}
+
+.monster__art,
+.monster__bloom {
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+}
+
+/* Real bloom: a blurred copy of only the parts that glow. */
+.monster__bloom {
+  mix-blend-mode: screen;
+  animation: bloom 2.4s ease-in-out infinite;
+}
+
+.monster__pose {
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.monster--bat .monster__pose {
+  animation: hover 2.2s ease-in-out infinite;
+}
+.monster.is-acting .monster__pose {
+  animation: land 190ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.monster.is-looming .monster__pose {
+  animation: tremble 420ms steps(2) infinite;
+}
+.monster.is-looming.is-acting .monster__pose {
+  animation: land 190ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+/* Elites and bosses stand in a pool of red light. */
+.monster__aura {
+  position: absolute;
+  inset: -6%;
+  background: radial-gradient(circle, rgb(224 58 58 / 0.5), transparent 64%);
+  opacity: 0;
+}
+.monster--boss .monster__aura {
+  opacity: 0.55;
+}
+.monster--elite .monster__aura {
+  opacity: 0.9;
+}
+
+@keyframes land {
+  0% {
+    transform: scale(1.14, 0.84);
+  }
+  45% {
+    transform: scale(0.95, 1.07);
+  }
+}
+
+@keyframes tremble {
+  50% {
+    transform: translateX(2px) rotate(0.6deg);
+  }
+}
+
+@keyframes bloom {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* --- Marks --- */
+
+.vfx {
+  position: absolute;
+  inset: 4% -4% -4%;
+  pointer-events: none;
+}
+
+.vfx svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.vfx__bloom {
+  position: absolute;
+  inset: -22%;
+  background: radial-gradient(
+    circle,
+    rgb(255 214 170 / 0.6),
+    rgb(224 58 58 / 0.3) 30%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: flash 300ms ease-out var(--beat);
+}
+.vfx--heal .vfx__bloom {
+  background: radial-gradient(circle, rgb(95 174 74 / 0.6), transparent 66%);
+}
+.vfx--ward .vfx__bloom {
+  background: radial-gradient(circle, rgb(47 166 166 / 0.7), transparent 66%);
+}
+
+.vfx path,
+.vfx__ring {
+  stroke: #1a1a1a;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.vfx__pale {
+  fill: var(--cream);
+}
+.vfx__hot {
+  fill: var(--red);
+}
+
+.vfx g,
+.vfx__vein,
+.vfx__plus,
+.vfx__ring,
+.vfx__crack {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Unseen until their beat. */
+.vfx__pop,
+.vfx__vein,
+.vfx__crack,
+.vfx__cut,
+.vfx__jaw {
+  opacity: 0;
+}
+
+.vfx__pop,
+.vfx__vein,
+.vfx__crack {
+  animation: mark-pop 300ms ease-out var(--beat) forwards;
+}
+.vfx__cut {
+  animation: mark-cut 260ms ease-out var(--beat) forwards;
+}
+.vfx--smash svg,
+.vfx--rage svg {
+  inset: 34% 16% -14%;
+  width: 68%;
+  height: 80%;
+}
+
+.vfx__jaw--top {
+  animation: jaw-top 300ms ease-out var(--beat) forwards;
+}
+.vfx__jaw--bottom {
+  animation: jaw-bottom 300ms ease-out var(--beat) forwards;
+}
+
+.vfx .vfx__ring {
+  stroke: var(--cream);
+  stroke-width: 3;
+  animation: ring 460ms ease-out both;
+}
+
+.vfx .vfx__hex * {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.2;
+}
+.vfx__hex {
+  animation: hex 640ms ease-out both;
+}
+.vfx--hex .vfx__bloom {
+  animation-duration: 640ms;
+}
+
+.vfx .vfx__plus {
+  fill: #8ede75;
+  animation: plus 560ms ease-out both;
+}
+
+.vfx .vfx__ward path {
+  fill: none;
+  stroke: #5fd6d6;
+  stroke-width: 3;
+}
+.vfx__ward {
+  animation: ward 780ms ease-out both;
+}
+
+/* A swarm's second bite comes from the other side. */
+.vfx--second svg {
+  transform: scaleX(-1) rotate(14deg);
+}
+
+@keyframes flash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mark-pop {
+  0% {
+    opacity: 1;
+    transform: scale(0.3) rotate(-14deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes mark-cut {
+  0% {
+    opacity: 1;
+    transform: translate(-34%, 24%) scale(0.2);
+  }
+  40%,
+  65% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14%, -10%) scale(1, 0.6);
+  }
+}
+
+@keyframes jaw-top {
+  0% {
+    opacity: 1;
+    transform: translateY(-60%);
+  }
+  40%,
+  70% {
+    opacity: 1;
+    transform: translateY(70%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
+@keyframes jaw-bottom {
+  0% {
+    opacity: 1;
+    transform: translateY(60%);
+  }
+  40%,
+  70% {
+    opacity: 1;
+    transform: translateY(-70%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes hex {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-60deg);
+  }
+  35%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2) rotate(20deg);
+  }
+}
+
+@keyframes plus {
+  0% {
+    opacity: 0;
+    transform: translateY(60%) scale(0.5);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-220%);
+  }
+}
+
+@keyframes ward {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  35%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vfx {
+    display: none;
+  }
+  .monster .monster__pose,
+  .monster__bloom {
+    animation: none;
+  }
+}

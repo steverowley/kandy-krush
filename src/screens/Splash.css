@@ -4,18 +4,81 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 100dvh;
-  padding: 24px 16px 40px;
-  overflow-x: clip;
+  min-height: 100svh;
+  padding: calc(20px + env(safe-area-inset-top)) 16px
+    calc(20px + env(safe-area-inset-bottom));
+  overflow: clip;
+  background: #151515; /* the picture's own ground, so it has no edges */
 }
 
-.emblem {
-  width: min(78vw, 320px);
-  height: auto;
+.doorway {
+  position: relative;
+  width: min(100vw, 470px, (100svh - 372px) * 0.808);
+  min-width: 210px;
+  aspect-ratio: 1080 / 1337;
+  margin: -4px 0;
 }
 
-.emblem__eyes {
-  animation: blink 5s infinite;
+.doorway__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.doorway__eyes {
+  position: absolute;
+  top: 34.5%;
+  left: 36%;
+  width: 28%;
+  overflow: visible;
+}
+
+/* A quick shut and a softer open. Now and then, twice. */
+.doorway__eye {
+  animation: eye-blink 6.4s infinite;
+}
+
+.doorway__gaze,
+.doorway__glint {
+  animation: eye-glance 12.8s infinite;
+}
+
+@keyframes eye-blink {
+  0%,
+  46%,
+  48.6%,
+  91%,
+  93.4%,
+  95%,
+  97.6%,
+  100% {
+    transform: scaleY(1);
+  }
+  47%,
+  47.4%,
+  92%,
+  92.3%,
+  96%,
+  96.3% {
+    transform: scaleY(0.07);
+  }
+}
+
+@keyframes eye-glance {
+  0%,
+  28%,
+  56%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  46% {
+    transform: translateX(-4px);
+  }
+  48%,
+  54% {
+    transform: translateX(4px);
+  }
 }
 
 .ornament--divider {
@@ -24,14 +87,13 @@
 
 .splash__title {
   margin: 4px 0 0;
-  font: 800 clamp(2.4rem, 12vw, 3.4rem) / 1 var(--font-display);
+  font: 800 clamp(2.4rem, 11.5vw, 3.4rem) / 1 var(--font-display);
   text-align: center;
 }
 
 .splash__tagline {
-  margin: 0 0 14px;
+  margin: 0;
   color: var(--cream-dim);
-  letter-spacing: 0.04em;
 }
 
 /* Under "Continue": which hero, which floor. */
@@ -79,25 +141,19 @@
   font-variant-numeric: lining-nums;
 }
 
-@keyframes blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
-}
-
-.emblem__eyes {
-  transform-origin: 120px 122px;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .emblem__eyes {
+  .doorway__eye,
+  .doorway__gaze,
+  .doorway__glint {
     animation: none;
   }
+}
+
+.splash__menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 .splash__more {

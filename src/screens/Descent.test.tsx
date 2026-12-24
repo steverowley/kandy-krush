@@ -141,8 +141,8 @@ describe("Descent", () => {
 describe("Descent level-ups", () => {
   it("offers three skills after a level-up, then the rewards", () => {
     const run = endFight(
-      { ...newRun(7), floor: 2, xp: 12 },
-      { ...newHero(), hp: 20 },
+      { ...newRun(7), floor: 2 },
+      { ...newHero(), hp: 20, xp: 30, level: 1 },
       true,
     );
     render(<Descent start={run} stepMs={0} />);
@@ -162,7 +162,13 @@ describe("Descent level-ups", () => {
   });
 
   it("shows the hero's level in the fight", () => {
-    render(<Descent start={{ ...newRun(7), level: 3 }} stepMs={0} />);
+    const r = newRun(7);
+    render(
+      <Descent
+        start={{ ...r, level: 3, hero: { ...r.hero, level: 3 } }}
+        stepMs={0}
+      />,
+    );
     expect(screen.getByText("Lv 3")).toBeDefined();
   });
 });

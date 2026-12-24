@@ -36,6 +36,8 @@ export type HeroClass = {
   armour: number;
   /** Damage each matched tile of the class's own type also deals. */
   strike?: number;
+  /** Bulwark: extra strike per tile for each point of armour carried. */
+  strikeArmour?: number;
   /** Purchases per merchant visit (everyone else gets one). */
   buys?: number;
   /** The skill it starts every run with, at rank I. */
@@ -50,10 +52,13 @@ export const CLASSES: Record<ClassId, HeroClass> = {
   knight: {
     id: "knight",
     name: "Knight",
-    blurb: "Stands behind a shield, hits back and recovers.",
+    blurb:
+      "Bulwark: every shield he matches strikes, harder the more armour he carries.",
     suit: "shield",
     maxHp: 44,
     armour: 5,
+    strike: 1,
+    strikeArmour: 0.6,
     skill: "bash",
     unlock: { kind: "open" },
   },

@@ -2,16 +2,19 @@ import { createRng, nextInt, pick } from "../engine/rng";
 import {
   CLASSES,
   ELITE_ABILITIES,
+  LEVEL_HP,
+  RELIC_IDS,
+  levelFor,
+  pickOffers,
+  xpForLevel,
+  type RelicId,
+  type SkillOffer,
   ELITE_PREFIX,
   MONSTERS,
-  SKILLS,
-  canLearn,
   floorHeal,
-  rankOf,
   type ClassId,
   type Hero,
   type MonsterKind,
-  type Rank,
   type SkillId,
 } from "../fight";
 import { emptyMeta, gemsFor, perksOf, type Meta } from "../meta";
@@ -38,14 +41,20 @@ export const BOSS_FLOORS = [10, 20, 30] as const;
 /** Elites: a tougher monster with one ability, halfway to each boss. */
 export const ELITE_FLOORS = [5, 15, 25] as const;
 
-export type Stage = "fight" | "level" | "loot" | "shop" | "won" | "lost";
+export type Stage =
+  | "fight"
+  | "level"
+  | "relic"
+  | "loot"
+  | "shop"
+  | "won"
+  | "lost";
 
 export type LootId = "draught" | "heart" | "whetstone" | "bulwark" | "herbs";
 
 export type Loot = { id: LootId; name: string; text: string };
 
-/** A level-up choice: learn a skill (rank 1) or raise it to `rank`. */
-export type SkillOffer = { id: SkillId; rank: Rank };
+export { LEVEL_HP, levelFor, xpForLevel, type SkillOffer };
 
 export type RunState = {
   seed: number;
@@ -70,28 +79,11 @@ export type RunState = {
   damage: number;
   /** Moves made this run: the leaderboard tie-break (fewer is better). */
   moves?: number;
+  /** An elite or boss fell: a relic pick comes before the rewards. */
+  relicDue?: boolean;
+  /** The relics on offer while `stage` is "relic". */
+  relicOffers?: RelicId[];
 };
-
-/** Max health gained on each level-up. */
-export const LEVEL_HP = 4;
-
-/** XP for clearing a floor; elites give double, bosses triple. */
-export function xpFor(floor: number): number {
-  const base = 10 + 2 * floor;
-  return base * (isBossFloor(floor) ? 3 : isEliteFloor(floor) ? 2 : 1);
-}
-
-/** Total XP needed to reach `level`: 20 for level 2, then 10 more each. */
-export function xpForLevel(level: number): number {
-  const n = level - 1;
-  return 20 * n + 5 * n * (n - 1);
-}
-
-export function levelFor(xp: number): number {
-  let level = 1;
-  while (xpForLevel(level + 1) <= xp) level++;
-  return level;
-}
 
 const LOOT: Record<LootId, Loot> = {
   draught: {
@@ -118,11 +110,27 @@ export const GROWTH = {
 const grow = ([steady, curve]: readonly [number, number], floor: number) =>
   1 + steady * (floor - 1) + curve * (floor - 1) ** 2;
 
+/**
+ * Past floor 10 the dungeon snowballs like the hero does: health and
+ * damage multiply every floor, so only a build whose relics and skills
+ * have started chaining keeps up.
+ */
+export const SURGE = { from: 10, hp: 1.45, damage: 1.28 } as const;
+
+const surge = (rate: number, floor: number) =>
+  rate ** Math.max(0, floor - SURGE.from);
+
 export function scale(kind: MonsterKind, floor: number): MonsterKind {
+  const baseHp = Math.round(kind.maxHp * grow(GROWTH.hp, floor));
   return {
     ...kind,
-    maxHp: Math.round(kind.maxHp * grow(GROWTH.hp, floor)),
-    damage: Math.round(kind.damage * grow(GROWTH.damage, floor)),
+    maxHp: Math.round(baseHp * surge(SURGE.hp, floor)),
+    // Skills that hit for a share of health use this, so the surge has
+    // to be beaten with real damage.
+    baseHp,
+    damage: Math.round(
+      kind.damage * grow(GROWTH.damage, floor) * surge(SURGE.damage, floor),
+    ),
   };
 }
 
@@ -220,6 +228,9 @@ export function newRun(
     maxHp: base.maxHp + perks.maxHp,
     hp: base.hp + perks.maxHp,
     gold: perks.gold,
+    xp: 0,
+    level: 1,
+    ...(perks.xpRate !== 1 ? { xpRate: perks.xpRate } : {}),
     ...(perks.swordBonus ? { bonus: { sword: perks.swordBonus } } : {}),
   };
   return {
@@ -249,17 +260,31 @@ export function drawOffers(
   level: number,
   hero: Hero,
 ): SkillOffer[] {
-  const rng = createRng(
-    floorSeed({ seed, floor }) ^ Math.imul(level, 0x85ebca6b),
+  return pickOffers(
+    (floorSeed({ seed, floor }) ^ Math.imul(level, 0x85ebca6b)) >>> 0,
+    hero,
   );
-  const pool: SkillOffer[] = Object.values(SKILLS)
-    .filter((s) => canLearn(hero, s) && rankOf(hero, s.id) < 3)
-    .map((s) => ({ id: s.id, rank: (rankOf(hero, s.id) + 1) as Rank }));
-  const out: SkillOffer[] = [];
-  while (out.length < 3 && pool.length > 0) {
+}
+
+/** Three relics the hero doesn't have yet, fixed by the run's seed and floor. */
+export function drawRelics(seed: number, floor: number, hero: Hero): RelicId[] {
+  const rng = createRng(floorSeed({ seed, floor }) ^ 0x68e31da4);
+  const pool = RELIC_IDS.filter((id) => !hero.relics?.includes(id));
+  const out: RelicId[] = [];
+  while (out.length < 3 && pool.length > 0)
     out.push(pool.splice(nextInt(rng, pool.length), 1)[0]!);
-  }
   return out;
+}
+
+/** Take one of the offered relics, then the rewards. */
+export function chooseRelic(run: RunState, id: RelicId): RunState {
+  if (run.stage !== "relic" || !run.relicOffers?.includes(id)) return run;
+  return nextChoice({
+    ...run,
+    relicDue: false,
+    relicOffers: [],
+    hero: { ...run.hero, relics: [...(run.hero.relics ?? []), id] },
+  });
 }
 
 /** After any level-ups are chosen: the rewards, or on to the next one. */
@@ -268,6 +293,11 @@ function nextChoice(run: RunState): RunState {
     const level = run.level - run.pending + 1;
     const offers = drawOffers(run.seed, run.floor, level, run.hero);
     if (offers.length > 0) return { ...run, stage: "level", offers };
+  }
+  if (run.relicDue) {
+    const relicOffers = drawRelics(run.seed, run.floor, run.hero);
+    if (relicOffers.length > 0)
+      return { ...run, stage: "relic", pending: 0, offers: [], relicOffers };
   }
   return {
     ...run,
@@ -307,9 +337,11 @@ export function endFight(
   if (!won) return { ...ended, stage: "lost" };
   if (run.floor === FLOORS) return { ...ended, stage: "won" };
 
-  const xp = run.xp + Math.round(xpFor(run.floor) * run.xpRate);
+  // XP comes from tiles, mid-fight. Levels earned on the final move
+  // (with no fight left to pause) are picked here instead.
+  const xp = carried.xp ?? run.xp;
   const level = levelFor(xp);
-  const gained = level - run.level;
+  const gained = Math.max(0, level - (carried.level ?? run.level));
   const healed = Math.min(carried.maxHp, carried.hp + floorHeal(carried));
   return nextChoice({
     ...run,
@@ -318,8 +350,10 @@ export function endFight(
     xp,
     level,
     pending: gained,
+    relicDue: isBossFloor(run.floor) || isEliteFloor(run.floor),
     hero: {
       ...carried,
+      level,
       maxHp: carried.maxHp + gained * LEVEL_HP,
       hp: healed + gained * LEVEL_HP,
     },

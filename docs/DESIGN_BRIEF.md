@@ -166,38 +166,45 @@ Everything costs 510 gems — roughly 20–25 average runs.
 
 ## Look & feel
 
-**Chalk and silhouette** — flat cream icons inside thin diamond frames,
-on charcoal, ringed with hand-chalked ornaments. Dark and a little
-occult, but crisp, readable and charming rather than grim.
+**Cute first, sinister second.** Inspired by the feel of Cult of the Lamb:
+adorable, chunky creatures doing something occult, with a straight face.
+Original characters and marks only; never copy its designs. The style grew
+from the chalk-and-silhouette icons, which are still the tiles.
 
-- **Colour:** charcoal page (`#1a1a1a`), darker panels (`#222222`),
-  cream for icons and text (`#f0e6d2`), grey frames (`#555555`) and red
-  (`#e03a3a`) for danger, accents and card edges. Each tile type owns
-  **one chalk colour**: swords red (`#e2483d`), shields teal (`#2fa6a6`),
-  potions green (`#5fae4a`), coins orange (`#e8892f`), the wild purple
-  (`#8a5cd6`).
-- **Icons:** solid cream silhouettes — chunky, simple, no outlines or
-  shading — with details cut out in the background colour. Each type
-  differs in shape as well as colour, so the board reads for colour-blind
-  players too.
-- **Frames:** every icon sits in a thin diamond frame. Ornaments round
-  it — rays, tick marks, small crosses, curls — are drawn in a rough,
-  chalky line in the icon's colour.
-- **Cards and panels:** dark panel with a thin inset frame line; red edge
-  for important ones (loot, bosses). Divider rules are thin red lines
-  with ticks and rings round a small diamond.
-- **Type:** Alegreya (bold, bookish serif) for titles, numbers and
-  buttons; Fira Sans for body text and small capital labels.
-- **Buttons:** rough brush-stroke shapes — red for the main action, black
-  for the rest — with serif labels.
-- **Board:** charcoal tiles on a darker well inside a thin double frame;
-  the selected tile gets a red edge.
-- **Motion:** tiles pop and spin away when cleared, bombs pulse, the
-  eyes in the dark blink.
+- **Characters:** flat paper cut-outs. Oversized head, tiny body, big round
+  red eyes, thick wobbly near-black outline, flat bone cream with one red
+  accent. Each has a joke (the Skeleton fights in a cooking pot, with a spoon).
+- **Never:** engraving, hatching, texture, gradients or realistic detail. A
+  gritty linocut version was tried and dropped: it lost the charm.
+- **Colour:** charcoal page (`#1a1a1a`), panels (`#222222`), cream
+  (`#f0e6d2`), grey frames (`#555555`), red (`#e03a3a`) for danger, accents
+  and the main button. Tiles: swords red, shields teal, potions green, coins
+  orange, wild purple.
+- **Tiles and ornaments:** cream silhouettes in thin diamond frames with
+  chalked ticks and crosses, drawn in code.
+- **The room:** quiet, flat charcoal shapes, always darker than the
+  characters. The fire changes with depth: red in the Cellars, teal in the
+  Flooded Crypts, amber in the Bone Halls. It dims as you go deeper or get
+  hurt, flares on long chains and blazes in Overdrive.
+- **Monsters act:** 16 poses each, swapped like stop-motion. Three attacks and
+  three flinches picked at random (never the same twice running), a dazed pose
+  after heavy hits, and their own moves for Swarm, Curse, Divide, Regenerate,
+  Bone Ward and Enrage. When an attack is one move away they hold its wind-up,
+  and damage shows on the strike pose. Every boss has its own figure. Never
+  cover a face with text. Order and timing: `src/art/clips.ts`.
+- **Effects:** flat, chunky marks in ink, cream and red (slashes, teeth, claws,
+  bursts, chalk hexes). Bloom only on things that glow: eyes, fire, bombs,
+  wilds, clearing tiles. It never hides a face or a tile.
+- **Title:** the doorway's eyes are drawn in code (`Doorway.tsx`), so they
+  blink like eyelids, not like a light switching off.
+- **Type:** Alegreya for titles, numbers and buttons; Fira Sans for the rest.
+- **Buttons:** rough brush strokes, red for the main action, black for the rest.
+- **One screen:** a fight never scrolls, down to an iPhone SE.
 
-Reference: owner-supplied icon and card sheets in a chalk-and-silhouette
-style. All game art is original — inspired by the style, never copying
-specific icons, characters or layouts from other games.
+Characters, the room and the arch were made with Higgsfield (GPT Image 2.5).
+For new ones, pass the original icons and the Rat King as style references. For
+pose sheets, pass only that creature's own picture (another creature's sheet
+leaks its body in), then run `scripts/slice_sheet.py`.
 
 **Must NOT look like:** candy or pastel match-three, glossy 3D, gore or
 realistic horror, neon arcade, or a direct copy of the reference game.
@@ -230,28 +237,41 @@ into one-shots. With bosses, elites and the one-purchase merchant, the
 balance bot clears the Descent 35% to 45% of the time with every class
 (it was 71% to 76%): meant to feel hard, as the genre should.
 
-## The endgame: Overdrive _(proposal)_
+## The endgame: Overdrive (part 1 built)
 
 The late game should feel like Vampire Survivors: by floor 25 the board
 is a storm of procs, chains and explosions the player set in motion and
 can barely follow. The match-three board stays the input; what changes
 is how much each move sets off.
 
-**1. Relics with procs.** Relics (from loot, bosses and the merchant) are
-passive items that trigger on board events, not just stat bumps:
+**Levelling, mid-fight.** Every tile matched (or struck by a relic) is a
+point of XP, so levels come often: 25 XP for level 2, then 16 more each
+level. Each level pauses the fight for a pick of three skills or class
+upgrades and adds 4 max health. Levels earned on a fight's last move are
+picked between floors.
 
-| Relic        | Trigger            | Effect                                                 |
-| ------------ | ------------------ | ------------------------------------------------------ |
-| Storm Rod    | Match of 4+        | Lightning jumps between 3 random tiles, clearing them  |
-| Ember Ring   | Every cascade wave | 15% chance a random tile bursts into flame (clears it) |
-| Echo Stone   | Chain of 4+ waves  | Replays the first wave's damage                        |
-| Gilded Fang  | Coin match         | 10% chance each coin turns into a wild                 |
-| Grave Bell   | Monster below 25%  | Every sword tile on the board strikes once             |
-| Mirror Shard | Bomb goes off      | Fires a second, smaller bomb on a random tile          |
+**1. Relics with procs (built).** Every elite and boss offers a pick of
+three relics, before the usual rewards. They're meant to feel broken:
 
-Procs clear tiles, so they **start new cascades**, which **trigger more
-procs**. That feedback loop is the Vampire Survivors feeling. A per-move
-safety cap stops infinite loops.
+| Relic        | Trigger            | Effect                                             |
+| ------------ | ------------------ | -------------------------------------------------- |
+| Storm Rod    | Match of 4+        | Lightning strikes 5 random tiles, every time       |
+| Ember Ring   | Every cascade wave | 40% chance 2 tiles burst into flame                |
+| Echo Stone   | Chain of 3+ waves  | The whole move's damage strikes again              |
+| Gilded Fang  | Coin match         | 50% chance 2 tiles turn wild                       |
+| Grave Bell   | Monster below 25%  | Every sword on the board strikes, after every move |
+| Mirror Shard | Bomb goes off      | 60% chance another bomb goes off somewhere         |
+
+Struck tiles act as if matched (they heal, armour, pay and charge
+skills), then the board cascades, which can set off more relics: that
+feedback loop is the Vampire Survivors feeling. Up to 20 relic effects
+per move (40 in a frenzy). A wave's chain bonus stops growing at ×3, so
+long chains add hits rather than multiplying them.
+
+**The dungeon snowballs too.** Past floor 10, monster health and damage
+multiply every floor, so only a build that has started chaining keeps
+up. Skills that hit for a share of a monster's health (Fireball, Shield
+Bash, Firebomb, Poison) use its health before that surge.
 
 **2. Evolutions.** A rank III skill plus the matching relic evolves into
 something much bigger, shown with a full-screen moment:
@@ -267,21 +287,20 @@ something much bigger, shown with a full-screen moment:
 - Rage III + Grave Bell → **Bloodstorm**: below half health, every
   sword match echoes twice.
 
-**3. Overdrive.** Big chains fill an Overdrive meter. When it's full,
-the next three moves are frenzied: every proc chance doubles, tiles are
-worth double, and the board shakes and glows.
+**3. Overdrive (built).** Chains (6 a wave) and relic effects (5 each)
+fill the Overdrive meter. When it's full, the next three moves are a
+frenzy: relic chances double, tiles hit twice as hard, the board burns.
 
 **4. The Abyss.** After floor 30, an endless descent with no cap.
 Monsters scale forever and relic slots keep opening. It gets its own
 leaderboard: deepest Abyss floor.
 
-**5. Making it read.** A particle layer over the board (lightning arcs,
-embers, meteor trails), a big combo counter ("×14 CHAIN"), damage
-numbers that stack, screen shake that scales with the chain. Particles
-are capped so iPhones stay smooth, and "reduce motion" calms it all.
+**5. Making it read (built).** Lightning bolts, fire bursts, bomb
+crosses and tolling swords drawn over the board as each relic goes off;
+a big "×7 chain" counter; screen shake that grows with the chain; the
+fight log names each relic. "Reduce motion" calms it all.
 
-**Build order:** relics and procs (with the safety cap) → particles and
-combo counter → evolutions → Overdrive → the Abyss.
+**Still to build:** evolutions (2), the Abyss (4).
 
 ## What changes from the earlier rebuild
 

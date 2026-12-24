@@ -20,8 +20,12 @@ import {
   activeSkills,
   effectsOfWave,
   fireSkill,
+  fightOffers,
   isReady,
+  levelUp,
   newFight,
+  unspent,
+  type RelicId,
   newHero,
   playTurn,
   type ClassId,
@@ -33,6 +37,7 @@ import {
   WARES,
   buy,
   chooseLoot,
+  chooseRelic,
   chooseSkill,
   endFight,
   floorSeed,
@@ -44,7 +49,25 @@ import {
 
 const RUNS = Number(process.argv[2]) || 200;
 /** Totals across every fight, for working out where a class is weak. */
-const STATS = { attacks: 0, blocked: 0, taken: 0, riposte: 0, dealt: 0 };
+const STATS = {
+  attacks: 0,
+  blocked: 0,
+  taken: 0,
+  riposte: 0,
+  dealt: 0,
+  procs: 0,
+};
+const MOVES = { total: 0, late: 0, lateFights: 0, maxHit: 0 };
+/** Where the damage came from (STATS=1). */
+const SRC = {
+  tiles: 0,
+  echo: 0,
+  skills: 0,
+  riposte: 0,
+  poison: 0,
+  frenzyMoves: 0,
+  moves: 0,
+};
 /** How many runs ended on each floor. */
 const FELL: Record<number, number> = {};
 /** Start further along the seed list, to split a batch across processes. */
@@ -92,8 +115,12 @@ function fireSkills(f: FightState, next: [Cell, Cell] | null): FightState {
       firebomb: next !== null,
     } as Record<SkillId, boolean>;
     if (!want[s.id]) continue;
+    const before = f.monster.hp;
     const r = fireSkill(f, s.id, SKILLS[s.id].target ? next![0] : undefined);
-    if (r.ok) f = r.state;
+    if (r.ok) {
+      SRC.skills += before - r.state.monster.hp;
+      f = r.state;
+    }
   }
   return f;
 }
@@ -119,8 +146,24 @@ function playFight(run: RunState): { f: FightState; dealt: number } {
       STATS.riposte += r.attack.riposte;
     }
     STATS.dealt += r.total.damage;
+    SRC.echo += r.echo;
+    SRC.tiles += r.total.damage - r.echo;
+    SRC.riposte += r.attack?.riposte ?? 0;
+    SRC.poison += r.poison;
+    SRC.frenzyMoves += (f.hero.frenzy ?? 0) > 0 ? 1 : 0;
+    SRC.moves++;
+    MOVES.maxHit = Math.max(MOVES.maxHit, r.total.damage);
+    if (run.floor >= 20) MOVES.late++;
+    STATS.procs += r.procs;
     f = r.state;
+    // Mid-fight level-ups: take the first skill in the bot's order.
+    while (f.status === "fighting" && unspent(f.hero) > 0) {
+      const offers = fightOffers(f);
+      const pick = SKILL_ORDER.find((id) => offers.some((o) => o.id === id));
+      f = levelUp(f, pick ?? null);
+    }
   }
+  if (run.floor >= 20) MOVES.lateFights++;
   return { f, dealt: f.monster.maxHp - f.monster.hp };
 }
 
@@ -151,6 +194,17 @@ function playRun(seed: number, cls: ClassId | "none"): RunState {
       case "fight": {
         const { f, dealt } = playFight(run);
         run = endFight(run, f.hero, f.status === "won", dealt);
+        break;
+      }
+      case "relic": {
+        const order = ["storm", "echo", "ember", "mirror", "bell", "fang"];
+        const pick = order.find((id) =>
+          run.relicOffers?.includes(id as RelicId),
+        ) as RelicId;
+        run = chooseRelic(run, pick);
+        // NORELIC=1: measure the game without relics.
+        if (process.env.NORELIC)
+          run = { ...run, hero: { ...run.hero, relics: [] } };
         break;
       }
       case "level": {
@@ -201,6 +255,7 @@ for (const cls of ["none", ...CLASS_IDS] as const) {
     const run = playRun(((i + OFFSET) * 2654435761) >>> 0, cls);
     const floor = run.stage === "won" ? FLOORS : run.floor;
     if (run.stage !== "won") FELL[floor] = (FELL[floor] ?? 0) + 1;
+    MOVES.total += run.moves ?? 0;
     floors += floor;
     if (run.stage === "won") wins++;
     damage += run.damage;
@@ -217,4 +272,21 @@ for (const cls of ["none", ...CLASS_IDS] as const) {
   );
   if (process.env.STATS) console.log(cls, JSON.stringify(STATS));
   if (process.env.STATS) console.log(cls, "fell on", JSON.stringify(FELL));
+  if (process.env.STATS) {
+    const sum = SRC.tiles + SRC.echo + SRC.skills + SRC.riposte + SRC.poison;
+    const pc = (n: number) => `${Math.round((100 * n) / Math.max(1, sum))}%`;
+    console.log(
+      cls,
+      `SOURCES tiles ${pc(SRC.tiles)} echo ${pc(SRC.echo)} skills ${pc(SRC.skills)}`,
+      `riposte ${pc(SRC.riposte)} poison ${pc(SRC.poison)}`,
+      `frenzy ${pc((SRC.frenzyMoves * sum) / Math.max(1, SRC.moves))} of moves`,
+    );
+  }
+  if (process.env.STATS)
+    console.log(
+      cls,
+      `moves/run ${Math.round(MOVES.total / RUNS)}`,
+      `moves/fight on floors 20+ ${(MOVES.late / Math.max(1, MOVES.lateFights)).toFixed(1)}`,
+      `biggest move ${MOVES.maxHit}`,
+    );
 }

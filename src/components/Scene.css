@@ -1,0 +1,158 @@
+/* The room behind a screen. Only opacity and transform ever animate here,
+   so it stays smooth on a phone while the board is busy. */
+.scene {
+  --torch: 224 58 58;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--night);
+  pointer-events: none;
+}
+
+.scene--crypt {
+  --torch: 47 190 190;
+}
+
+.scene--bones {
+  --torch: 232 137 47;
+}
+
+.scene__art,
+.scene__glow,
+.scene__flare {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(100%, 56.25svh);
+  max-width: 860px;
+  transform: translateX(-50%);
+}
+
+.scene__art {
+  height: auto;
+  mask-image: linear-gradient(#000 55%, transparent 96%);
+}
+
+/* Same dungeon, different fire: teal in the crypts, amber in the halls. */
+.scene--crypt .scene__art {
+  filter: hue-rotate(178deg);
+}
+.scene--bones .scene__art {
+  filter: hue-rotate(32deg) brightness(1.15);
+}
+
+/* Wide screens: the painting melts into the dark at its sides. */
+@media (min-width: 700px) {
+  .scene__art {
+    mask-image:
+      linear-gradient(#000 55%, transparent 96%),
+      linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+.scene__dark {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transition: opacity 900ms ease-out;
+}
+
+/* Torchlight: two pools at the painted torches, breathing. */
+.scene__glow,
+.scene__flare {
+  aspect-ratio: 9 / 16;
+  background:
+    radial-gradient(
+      circle at 17% 13%,
+      rgb(var(--torch) / 0.2),
+      transparent 34%
+    ),
+    radial-gradient(circle at 83% 13%, rgb(var(--torch) / 0.2), transparent 34%);
+}
+
+.scene__glow {
+  animation: flicker 3.7s ease-in-out infinite;
+}
+
+.scene__flare {
+  background: radial-gradient(
+    ellipse at 50% 16%,
+    rgb(var(--torch) / 0.4),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.scene.is-flaring .scene__flare {
+  opacity: 0.75;
+}
+
+.scene.is-ablaze {
+  --torch: 240 60 40;
+}
+
+.scene.is-ablaze .scene__flare {
+  opacity: 1;
+}
+
+.scene__embers i {
+  position: absolute;
+  bottom: -8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffb45e;
+  animation: ember-rise 3s linear infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  18% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.72;
+  }
+  47% {
+    opacity: 0.95;
+  }
+  66% {
+    opacity: 0.78;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes ember-rise {
+  from {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(14px, -50svh);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-10px, -100svh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__glow {
+    animation: none;
+  }
+  .scene__embers {
+    display: none;
+  }
+  .scene__dark,
+  .scene__flare {
+    transition: none;
+  }
+}

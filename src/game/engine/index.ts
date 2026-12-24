@@ -5,6 +5,11 @@ export {
   dealBoard,
   reshuffle,
   plantBomb,
+  strikeTiles,
+  convertTiles,
+  randomCells,
+  roll,
+  type Aftermath,
   type GameState,
   type MoveResult,
 } from "./engine";

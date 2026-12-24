@@ -8,7 +8,6 @@ import {
   type GameState,
 } from "../game/engine";
 import { isMuted, setMuted, sound } from "../audio/sound";
-import { Divider } from "../components/Ornaments";
 import { Board } from "../game/view/Board";
 import { useCascadePlayer } from "../game/view/useCascadePlayer";
 import "./Practice.css";
@@ -24,12 +23,15 @@ type Props = {
   seed?: number;
   /** Pause between cascade frames. 0 = apply moves instantly. */
   stepMs?: number;
+  /** Back to the title screen. */
+  onLeave?: () => void;
 };
 
 /** Practice — a calm board with no monster, target or move budget. */
 export function Practice({
   seed,
   stepMs = prefersReducedMotion() ? 0 : 240,
+  onLeave,
 }: Props) {
   const [game, setGame] = useState<GameState>(() =>
     newGame(seed ?? randomSeed()),
@@ -49,7 +51,7 @@ export function Practice({
       sound.refuse();
       setLine(
         result.reason === "no-match"
-          ? "No match — the tiles slide back."
+          ? "No match. The tiles slide back."
           : "Only neighbouring tiles can swap.",
       );
       return;
@@ -105,7 +107,6 @@ export function Practice({
   return (
     <main class="practice">
       <header class="practice__header">
-        <Divider />
         <p class="practice__eyebrow">Practice</p>
         <h1 class="practice__title">Dungeon Cascade</h1>
       </header>
@@ -134,8 +135,6 @@ export function Practice({
         onSwap={(a, b) => void swap(a, b)}
       />
 
-      <Divider />
-
       <div class="practice__actions">
         <button type="button" class="btn btn--primary" onClick={restart}>
           New board
@@ -151,6 +150,11 @@ export function Practice({
         >
           {muted ? "Sound off" : "Sound on"}
         </button>
+        {onLeave && (
+          <button type="button" class="btn" onClick={onLeave}>
+            Back
+          </button>
+        )}
       </div>
     </main>
   );
