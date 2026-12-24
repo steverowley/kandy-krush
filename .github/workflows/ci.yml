@@ -32,3 +32,28 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Packs the game into the Android app. No signing key here: that stays on
+  # the owner's machine.
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Build and lint the app
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug lintDebug

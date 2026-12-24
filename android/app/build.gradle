@@ -1,0 +1,67 @@
+import groovy.json.JsonSlurper
+
+plugins { id "com.android.application" }
+
+/* The signing key lives outside the repo (~/.dungeon-cascade). Android only
+   installs an update signed with the same key, so losing it means players
+   would have to uninstall and start again. */
+def keyProps = new Properties()
+def keyFile = new File(System.getProperty("user.home"), ".dungeon-cascade/keystore.properties")
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+/* One version for the web game and the app: package.json's. */
+def version = new JsonSlurper().parse(file("../../package.json")).version
+def (major, minor, patch) = version.tokenize(".")*.toInteger()
+
+/* The built game (npm run build) is packed inside, so it plays offline. */
+def gameDir = layout.buildDirectory.dir("game-assets")
+def packGame = tasks.register("packGame", Sync) {
+    from("../../dist") { exclude "**/*.map" }
+    into gameDir.map { it.dir("game") }
+    doFirst {
+        if (!file("../../dist/index.html").exists())
+            throw new GradleException("Run `npm run build` first: dist/ is missing.")
+    }
+}
+
+android {
+    namespace "com.steverowley.dungeoncascade"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.steverowley.dungeoncascade"
+        minSdk 26
+        targetSdk 36
+        versionCode major * 10000 + minor * 100 + patch
+        versionName version
+    }
+    sourceSets { main { assets.srcDir gameDir } }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile file(keyProps["storeFile"])
+                storePassword keyProps["storePassword"]
+                keyAlias keyProps["keyAlias"]
+                keyPassword keyProps["keyPassword"]
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keyFile.exists() ? signingConfigs.release : null
+        }
+    }
+    buildFeatures { buildConfig true }
+    androidResources { noCompress "webp", "woff2" }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.named("preBuild") { dependsOn packGame }
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+    implementation "androidx.core:core:1.15.0"
+}

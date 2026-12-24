@@ -1,0 +1,16 @@
+.app-notice {
+  margin: 0;
+  color: #b8ad9c;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.app-notice p {
+  margin: 6px 0 0;
+}
+
+.app-notice a {
+  display: inline-block;
+  padding: 6px 10px;
+  color: var(--cream);
+}

@@ -4,19 +4,31 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 100svh;
+  height: 100svh;
+  min-height: min-content;
   padding: calc(20px + env(safe-area-inset-top)) 16px
     calc(20px + env(safe-area-inset-bottom));
   overflow: clip;
   background: #151515; /* the picture's own ground, so it has no edges */
 }
 
+/* The doorway takes whatever height the words and buttons leave, so the
+   title screen fits however many of them there are. */
+.splash__door {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  align-self: stretch;
+  min-height: 112px;
+  max-height: 582px;
+  margin: -4px -16px;
+  container-type: size;
+}
+
 .doorway {
   position: relative;
-  width: min(100vw, 470px, (100svh - 372px) * 0.808);
-  min-width: 210px;
+  width: min(100cqw, 470px, 100cqh * 0.808);
   aspect-ratio: 1080 / 1337;
-  margin: -4px 0;
 }
 
 .doorway__art {

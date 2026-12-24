@@ -1,6 +1,11 @@
 # Dungeon Cascade _(working title)_
 
-**Play it: https://steverowley.github.io/kandy-krush/** (any phone or computer, nothing to install)
+**Play it: https://steverowley.github.io/kandy-krush/** (any phone or computer)
+
+**Install it**
+
+- **Android:** [download the app](https://github.com/steverowley/kandy-krush/releases/latest/download/dungeon-cascade.apk). New releases show an Update button on the title screen.
+- **iPhone:** open the link above in Safari, tap Share, then Add to Home Screen. It updates itself.
 
 Fresh foundations for the next version of the game: a match-three
 dungeon crawl. The previous game
@@ -27,9 +32,17 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [ ] Phase 7 — launch polish
 - [ ] Phase 8 — Overdrive: the Vampire Survivors-style endgame
   - [x] Relics and procs, mid-fight levels, Overdrive (v0.8.0)
-- [x] Class ability animations, six new monsters, shuffled monster deck (v0.9.0)
   - [ ] Evolutions, the Abyss
+- [x] Class ability animations, six new monsters, shuffled monster deck (v0.9.0)
+- [x] Android app that updates itself, iPhone Home Screen app (v0.10.0)
 - [x] The cute-but-sinister redesign: animated monsters, three depths, effects (v0.8.0)
+
+## Releasing
+
+1. Raise `version` in `package.json` (the Android app takes its version from it) and merge.
+2. `npm run build`, then `./gradlew assembleRelease` in `android/`. The signing key is in `~/.dungeon-cascade`, never in the repo: without it, installed apps can't be updated.
+3. `gh release create vX.Y.Z` with the APK attached as `dungeon-cascade.apk`. Installed apps offer the update from then on.
+4. Run the Deploy workflow for the website and iPhone.
 
 ## Commands
 
