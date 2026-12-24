@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { findValidMoves, type CascadeStep, type Suit } from "../engine";
 import {
   BOMB_DAMAGE,
+  WORST_BLOW,
   effectsOfWave,
+  limits,
   newFight,
   newHero,
   playTurn,
@@ -112,7 +114,13 @@ describe("playTurn", () => {
 
     const armour = 2 + r.total.armour;
     const blocked = Math.min(armour, 7);
-    expect(r.attack).toEqual({ damage: 7, blocked, riposte: 0, mended: 0 });
+    expect(r.attack).toEqual({
+      damage: 7,
+      blocked,
+      taken: 7 - blocked,
+      riposte: 0,
+      mended: 0,
+    });
     expect(r.state.hero.armour).toBe(0); // armour breaks once struck
     expect(r.state.hero.hp).toBe(
       Math.min(40, 30 + r.total.heal) - (7 - blocked),
@@ -154,8 +162,35 @@ describe("playTurn", () => {
     });
   });
 
+  it("never kills a healthy hero in one blow", () => {
+    const f = newFight(1, { ...TEST_MONSTER, damage: 99999 });
+    const [a, b] = firstMove(f);
+    const r = playTurn(f, a, b);
+    if (!r.ok) throw new Error("expected a valid move");
+    expect(r.attack!.taken).toBe(40 * WORST_BLOW);
+    expect(r.state.status).toBe("fighting");
+  });
+
+  it("limits what one move can heal and block, but not its damage", () => {
+    const f = newFight(1, { ...TEST_MONSTER, every: 9 });
+    f.hero = { ...f.hero, hp: 1, bonus: { potion: 50, shield: 50, sword: 50 } };
+    const most = limits(f.hero);
+    let healed = 0;
+    let gained = 0;
+    for (const [a, b] of findValidMoves(f.game.board)) {
+      const r = playTurn(f, a, b);
+      if (!r.ok) throw new Error("expected a valid move");
+      healed = Math.max(healed, r.total.heal);
+      gained = Math.max(gained, r.total.armour);
+      expect(r.state.hero.armour).toBeLessThanOrEqual(most.armour);
+    }
+    expect(healed).toBe(most.heal);
+    expect(gained).toBe(most.gain);
+  });
+
   it("loses when the hero's health hits zero", () => {
     const f = newFight(1, { ...TEST_MONSTER, damage: 999 });
+    f.hero.hp = 10;
     const [a, b] = firstMove(f);
     const r = playTurn(f, a, b);
     if (!r.ok) throw new Error("expected a valid move");

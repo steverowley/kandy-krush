@@ -13,6 +13,7 @@ import {
   unspent,
   fireSkill,
   isReady,
+  limits,
   newFight,
   playTurn,
   quartersMissing,
@@ -296,20 +297,26 @@ export function Fight({
       const next = result.state;
       setFight(next);
       let shown = view;
+      // One move only restores so much, however long its chain.
+      let { heal: healLeft, armour: armourLeft } = result.total;
       const done = await player.play(
         swapTiles(fight.game.board, a, b),
         result.steps,
         next.game.board,
         (step, i) => {
           const fx = result.waves[i]!;
+          const heal = Math.min(fx.heal, healLeft);
+          const armour = Math.min(fx.armour, armourLeft);
+          healLeft -= heal;
+          armourLeft -= armour;
           shown = {
             monsterHp: Math.max(0, shown.monsterHp - fx.damage),
-            heroHp: Math.min(hero.maxHp, shown.heroHp + fx.heal),
-            armour: shown.armour + fx.armour,
+            heroHp: Math.min(hero.maxHp, shown.heroHp + heal),
+            armour: shown.armour + armour,
             gold: shown.gold + fx.gold,
           };
           setView(shown);
-          setLine(`Wave ${step.depth}: ${describe(fx)}`);
+          setLine(`Wave ${step.depth}: ${describe({ ...fx, heal, armour })}`);
           if (fx.damage) {
             pop(`−${fx.damage}`, "hurt", "foe");
             // Whose blow is it? Class abilities strike in their own way.
@@ -328,8 +335,14 @@ export function Fight({
             flinch(fx.damage, !own);
             if (rankOf(hero, "bloodlust") > 0 && fx.heal > 0) drain();
           }
-          if (fx.heal) pop(`+${fx.heal}`, "heal", "hero");
-          if (fx.armour) pop(`+${fx.armour}`, "guard", "hero");
+          if (heal)
+            pop(`+${heal}${heal < fx.heal ? " max" : ""}`, "heal", "hero");
+          if (armour)
+            pop(
+              `+${armour}${armour < fx.armour ? " max" : ""}`,
+              "guard",
+              "hero",
+            );
           if (step.proc && step.procCells) {
             const id = ++fxId.current;
             setEffects((e) => [
@@ -337,7 +350,7 @@ export function Fight({
               { id, kind: step.proc!, cells: step.procCells! },
             ]);
             setLine(
-              `${RELIC_LINE[step.proc] ?? "A relic flares!"} ${describe(fx)}`,
+              `${RELIC_LINE[step.proc] ?? "A relic flares!"} ${describe({ ...fx, heal, armour })}`,
             );
           }
           if (step.depth >= 3) setChain(step.depth);
@@ -413,7 +426,7 @@ export function Fight({
         if (stepMs > 0) await wait(clip.impact);
         if (turn.current !== token) return;
         setNextAttack(another(ATTACKS, nextAttack));
-        const hurt = attack.damage - attack.blocked;
+        const hurt = attack.taken;
         setView(viewOf(next));
         if (attack.blocked) sound.block();
         if (hurt) {
@@ -438,8 +451,11 @@ export function Fight({
             (attack.blocked === attack.damage
               ? ", but your armour blocks it all."
               : attack.blocked
-                ? `. Your armour blocks ${attack.blocked}.`
+                ? `. Your armour blocks ${attack.blocked.toLocaleString("en-GB")}.`
                 : ".") +
+            (hurt && hurt < attack.damage - attack.blocked
+              ? ` You hold on, losing ${hurt.toLocaleString("en-GB")}.`
+              : "") +
             (attack.riposte ? ` You strike back for ${attack.riposte}` : "") +
             (attack.mended
               ? ` and recover ${attack.mended}.`
@@ -825,9 +841,13 @@ export function Fight({
             max={hero.maxHp}
             tone="hero"
           />
-          <span class="hero__stat" title="Armour: blocks the next attack">
+          <span
+            class="hero__stat"
+            title={`Armour: blocks the next attack. You can carry ${limits(hero).armour}.`}
+          >
             <TileIcon suit="shield" />
             <span data-testid="armour">{view.armour}</span>
+            <span class="hero__most">/{limits(hero).armour}</span>
             <span class="visually-hidden"> armour</span>
           </span>
           <span class="hero__stat" title="Gold">
@@ -868,6 +888,7 @@ export function Fight({
           {activeSkills(hero).map((skill) => {
             const charge = hero.charge?.[skill.id] ?? 0;
             const ready = isReady(hero, skill.id);
+            const spent = skill.id === "smoke" && hero.smoked;
             const aimed = aiming === skill.id;
             return (
               <button
@@ -880,7 +901,9 @@ export function Fight({
                 aria-label={
                   ready
                     ? `${skill.name}, ready`
-                    : `${skill.name}, ${charge} of ${skill.cost} charged`
+                    : spent
+                      ? `${skill.name}, used until the next attack`
+                      : `${skill.name}, ${charge} of ${skill.cost} charged`
                 }
               >
                 <span

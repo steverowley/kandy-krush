@@ -15,6 +15,7 @@ import {
   type Cell,
 } from "../src/game/engine";
 import {
+  CLASSES,
   CLASS_IDS,
   SKILLS,
   activeSkills,
@@ -29,11 +30,14 @@ import {
   newHero,
   playTurn,
   type ClassId,
+  type HeroClass,
   type FightState,
   type SkillId,
 } from "../src/game/fight";
 import {
   FLOORS,
+  GROWTH,
+  TIERS,
   WARES,
   buy,
   chooseLoot,
@@ -46,8 +50,43 @@ import {
   newRun,
   type RunState,
 } from "../src/game/run";
+import { UPGRADES, type Meta } from "../src/game/meta";
 
 const RUNS = Number(process.argv[2]) || 200;
+/**
+ * Try numbers without editing the game:
+ *   TUNE='{"tiers":{"hp":[1,5,30,90,110,130]},"classes":{"rogue":{"maxHp":34}}}'
+ */
+const TUNE = JSON.parse(process.env.TUNE ?? "{}") as {
+  hp?: [number, number];
+  damage?: [number, number];
+  tiers?: Partial<typeof TIERS>;
+  classes?: Partial<Record<ClassId, Partial<HeroClass>>>;
+};
+if (TUNE.hp) Object.assign(GROWTH, { hp: TUNE.hp });
+if (TUNE.damage) Object.assign(GROWTH, { damage: TUNE.damage });
+Object.assign(TIERS, TUNE.tiers);
+for (const [id, c] of Object.entries(TUNE.classes ?? {}))
+  Object.assign(CLASSES[id as ClassId], c);
+/** META=max: play with every permanent upgrade bought. */
+const META: Meta | undefined =
+  process.env.META === "max"
+    ? {
+        gems: 0,
+        upgrades: Object.fromEntries(
+          Object.values(UPGRADES).map((u) => [u.id, u.costs.length]),
+        ),
+      }
+    : undefined;
+/** Per floor: fights, moves, and the lowest health reached (0 to 1). */
+let FLOOR: {
+  n: number;
+  moves: number;
+  low: number;
+  lost: number;
+  hit: number;
+  maxHp: number;
+}[] = [];
 /** Totals across every fight, for working out where a class is weak. */
 const STATS = {
   attacks: 0,
@@ -105,6 +144,8 @@ function bestMove(f: FightState): [Cell, Cell] | null {
 function fireSkills(f: FightState, next: [Cell, Cell] | null): FightState {
   for (const s of activeSkills(f.hero)) {
     if (!isReady(f.hero, s.id)) continue;
+    // SKIP=smoke,mend: play without some skills, to see what they carry.
+    if (process.env.SKIP?.split(",").includes(s.id)) continue;
     const { hero, monster } = f;
     const want: Record<SkillId, boolean> = {
       fireball: true,
@@ -131,7 +172,19 @@ function playFight(run: RunState): { f: FightState; dealt: number } {
     monsterForFloor(run.seed, run.floor),
     run.hero,
   );
+  const at = (FLOOR[run.floor] ??= {
+    n: 0,
+    moves: 0,
+    low: 0,
+    lost: 0,
+    hit: 0,
+    maxHp: 0,
+  });
+  let low = 1;
+  at.n++;
+  at.maxHp += run.hero.maxHp;
   for (let moves = 0; f.status === "fighting" && moves < 400; moves++) {
+    at.moves++;
     let move = bestMove(f);
     f = fireSkills(f, move);
     if (f.status !== "fighting") break;
@@ -142,7 +195,7 @@ function playFight(run: RunState): { f: FightState; dealt: number } {
     if (r.attack) {
       STATS.attacks++;
       STATS.blocked += r.attack.blocked;
-      STATS.taken += r.attack.damage - r.attack.blocked;
+      STATS.taken += r.attack.taken;
       STATS.riposte += r.attack.riposte;
     }
     STATS.dealt += r.total.damage;
@@ -156,6 +209,8 @@ function playFight(run: RunState): { f: FightState; dealt: number } {
     if (run.floor >= 20) MOVES.late++;
     STATS.procs += r.procs;
     f = r.state;
+    at.hit += Math.log(1 + r.total.damage);
+    low = Math.min(low, f.hero.hp / f.hero.maxHp);
     // Mid-fight level-ups: take the first skill in the bot's order.
     while (f.status === "fighting" && unspent(f.hero) > 0) {
       const offers = fightOffers(f);
@@ -163,6 +218,8 @@ function playFight(run: RunState): { f: FightState; dealt: number } {
       f = levelUp(f, pick ?? null);
     }
   }
+  at.low += low;
+  if (f.status !== "won") at.lost++;
   if (run.floor >= 20) MOVES.lateFights++;
   return { f, dealt: f.monster.maxHp - f.monster.hp };
 }
@@ -186,7 +243,7 @@ const SKILL_ORDER: SkillId[] = [
 ];
 
 function playRun(seed: number, cls: ClassId | "none"): RunState {
-  let run = newRun(seed, undefined, cls === "none" ? "knight" : cls);
+  let run = newRun(seed, META, cls === "none" ? "knight" : cls);
   // The phase 4 hero, for comparison: no class, no class skills.
   if (cls === "none") run = { ...run, hero: { ...newHero(), skills: {} } };
   for (let guard = 0; guard < 500; guard++) {
@@ -247,6 +304,7 @@ function playRun(seed: number, cls: ClassId | "none"): RunState {
 const only = process.argv[3]?.split(",");
 for (const cls of ["none", ...CLASS_IDS] as const) {
   if (only && !only.includes(cls)) continue;
+  FLOOR = [];
   let floors = 0;
   let wins = 0;
   let damage = 0;
@@ -270,6 +328,15 @@ for (const cls of ["none", ...CLASS_IDS] as const) {
       `  floor 11+ ${pct(reached[11]).padStart(4)}` +
       `  damage/run ${Math.round(damage / RUNS)}`,
   );
+  if (process.env.FLOORS)
+    console.log(
+      FLOOR.map(
+        (f, i) =>
+          `${i}: ${(f.moves / f.n).toFixed(1)} moves, low ${Math.round((100 * f.low) / f.n)}%, lost ${f.lost}/${f.n}, typical hit ${Math.round(Math.exp(f.hit / Math.max(1, f.moves)))}, maxHp ${Math.round(f.maxHp / f.n)}`,
+      )
+        .filter(Boolean)
+        .join("\n"),
+    );
   if (process.env.STATS) console.log(cls, JSON.stringify(STATS));
   if (process.env.STATS) console.log(cls, "fell on", JSON.stringify(FELL));
   if (process.env.STATS) {

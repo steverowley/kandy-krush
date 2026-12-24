@@ -818,3 +818,9 @@
     transition: none;
   }
 }
+
+/* The most armour the hero can carry, quieter than what he has. */
+.hero__most {
+  color: var(--cream-dim);
+  font-size: 0.72em;
+}

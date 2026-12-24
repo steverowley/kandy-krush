@@ -22,15 +22,20 @@ const OGRE: MonsterKind = {
 
 const charged = (skills: Hero["skills"], extra: Partial<Hero> = {}): Hero => {
   const hero: Hero = { ...newHero(), skills, ...extra };
-  return chargeSkills(hero, { sword: 99, shield: 99, potion: 99, coin: 99 });
+  // One move half-fills a skill at most, so this takes two.
+  const all = { sword: 99, shield: 99, potion: 99, coin: 99 };
+  return chargeSkills(chargeSkills(hero, all), all);
 };
 
 describe("charging", () => {
-  it("fills each active skill from its own tile, up to its cost", () => {
-    const hero = chargeSkills(
+  it("fills each active skill from its own tile, half at most per move", () => {
+    const once = chargeSkills(
       { ...newHero(), skills: { fireball: 1, mend: 1, thickskin: 1 } },
       { sword: 4, potion: 30 },
     );
+    expect(once.charge).toEqual({ fireball: 4, mend: SKILLS.mend.cost / 2 });
+    expect(isReady(once, "mend")).toBe(false);
+    const hero = chargeSkills(once, { potion: 30 });
     expect(hero.charge).toEqual({ fireball: 4, mend: SKILLS.mend.cost });
     expect(isReady(hero, "fireball")).toBe(false);
     expect(isReady(hero, "mend")).toBe(true);
@@ -55,7 +60,7 @@ describe("charging", () => {
       tiles[g.suit] = (tiles[g.suit] ?? 0) + g.cells.length;
     for (const skill of activeSkills(hero)) {
       expect(r.state.hero.charge?.[skill.id] ?? 0).toBe(
-        Math.min(skill.cost, tiles[skill.suit] ?? 0),
+        Math.min(Math.ceil(skill.cost / 2), tiles[skill.suit] ?? 0),
       );
     }
   });
@@ -97,6 +102,25 @@ describe("fireSkill", () => {
     expect(r.delay).toBe(1);
     expect(r.state.monster.countdown).toBe(OGRE.every + 1);
     expect(r.state.game).toBe(f.game);
+  });
+
+  it("Smoke Bomb only works once on each attack", () => {
+    const f = newFight(1, { ...OGRE, every: 1 }, charged({ smoke: 1 }));
+    const r = fireSkill(f, "smoke");
+    if (!r.ok) throw new Error("expected the skill to fire");
+    let state = {
+      ...r.state,
+      hero: { ...r.state.hero, charge: { smoke: SKILLS.smoke.cost } },
+    };
+    expect(isReady(state.hero, "smoke")).toBe(false);
+    for (let i = 0; i < 2; i++) {
+      const [a, b] = findValidMoves(state.game.board)[0]!;
+      const t = playTurn(state, a, b);
+      if (!t.ok) throw new Error("expected a valid move");
+      state = t.state as typeof state;
+    }
+    // It has attacked since, so the smoke works again.
+    expect(isReady(state.hero, "smoke")).toBe(true);
   });
 
   it("wins the fight when it finishes the monster", () => {
