@@ -718,9 +718,33 @@
     0 0 34px rgb(224 58 58 / 0.7);
 }
 
-.levelup {
-  max-height: 90dvh;
-  overflow-y: auto;
+/* The level-up pick: the cards fit the panel, never the other way round.
+   It scrolls up and down only when the screen is too short for all three. */
+.verdict.levelup {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px);
+  padding: 22px 16px 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.levelup .loot {
+  width: 100%;
+  margin: 4px 0 0;
+}
+
+@media (max-height: 610px) {
+  .verdict.levelup {
+    gap: 6px;
+    padding-top: 14px;
+  }
+  .levelup .verdict__text {
+    margin: 0;
+  }
+  .levelup .loot {
+    gap: 6px;
+  }
 }
 
 @keyframes shake {

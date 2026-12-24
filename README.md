@@ -1,4 +1,6 @@
-# Dungeon Cascade _(working title)_ — rebuild
+# Dungeon Cascade _(working title)_
+
+**Play it: https://steverowley.github.io/kandy-krush/** (any phone or computer, nothing to install)
 
 Fresh foundations for the next version of the game: a match-three
 dungeon crawl. The previous game
@@ -23,7 +25,10 @@ recoverable — see [Where v1 went](#where-v1-went).
   - [x] Sign-in (Google or email link) and leaderboards (overall, per class; daily to come)
 - [x] Rebuild deployed to the live site (v0.5.0), replacing v1 early
 - [ ] Phase 7 — launch polish
-- [ ] Phase 8 — Overdrive: the Vampire Survivors-style endgame (relics and procs, evolutions, the Abyss)
+- [ ] Phase 8 — Overdrive: the Vampire Survivors-style endgame
+  - [x] Relics and procs, mid-fight levels, Overdrive (v0.8.0)
+  - [ ] Evolutions, the Abyss
+- [x] The cute-but-sinister redesign: animated monsters, three depths, effects (v0.8.0)
 
 ## Commands
 
