@@ -43,9 +43,21 @@ export const WARD = 0.2;
 export const ENRAGE_BELOW = 0.3;
 export const ENRAGE = 1.5;
 
+export type MonsterId =
+  | "rat"
+  | "bat"
+  | "slime"
+  | "skeleton"
+  | "mimic"
+  | "wick"
+  | "angler"
+  | "toad"
+  | "hound"
+  | "crow";
+
 /** A kind of monster: its stats, before any damage is taken. */
 export type MonsterKind = {
-  id: "rat" | "bat" | "slime" | "skeleton";
+  id: MonsterId;
   name: string;
   maxHp: number;
   /** Damage per attack, before armour. */
@@ -65,14 +77,27 @@ export type MonsterKind = {
 };
 
 /**
- * The first floors' monsters. Each asks something different: rats nibble
- * every move, skeletons hit hard but slowly.
+ * The dungeon's residents. Each asks something different: rats nibble
+ * every move, skeletons hit hard but slowly, the toad is a wall.
  */
 export const MONSTERS: readonly MonsterKind[] = [
   { id: "rat", name: "Cellar Rat", maxHp: 80, damage: 6, every: 1 },
   { id: "bat", name: "Cave Bat", maxHp: 70, damage: 11, every: 2 },
   { id: "slime", name: "Grave Slime", maxHp: 120, damage: 15, every: 3 },
   { id: "skeleton", name: "Skeleton", maxHp: 100, damage: 20, every: 4 },
+  { id: "mimic", name: "Barrel Mimic", maxHp: 110, damage: 16, every: 3 },
+  { id: "wick", name: "Candle Acolyte", maxHp: 75, damage: 10, every: 2 },
+  { id: "angler", name: "Drowned Angler", maxHp: 90, damage: 21, every: 4 },
+  { id: "toad", name: "Crypt Toad", maxHp: 135, damage: 13, every: 3 },
+  { id: "hound", name: "Bone Hound", maxHp: 75, damage: 6, every: 1 },
+  { id: "crow", name: "Plague Crow", maxHp: 80, damage: 11, every: 2 },
+];
+
+/** Who lives where: one list for each ten floors. */
+export const RESIDENTS: readonly (readonly MonsterId[])[] = [
+  ["rat", "bat", "slime", "skeleton", "mimic", "wick"],
+  ["angler", "toad", "slime", "bat", "skeleton"],
+  ["hound", "crow", "skeleton", "mimic", "wick"],
 ];
 
 /** What an elite's ability makes it, for its name: "Swarming Cave Bat". */

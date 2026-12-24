@@ -16,9 +16,33 @@ import {
   heroFor,
   isBossFloor,
   monsterForFloor,
+  residentOf,
   newRun,
   type RunState,
 } from "./run";
+
+describe("residentOf", () => {
+  it("deals everyone at a depth before anyone comes back", () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const first = [1, 2, 3, 4, 5, 6].map((f) => residentOf(seed, f).id);
+      expect(new Set(first).size).toBe(6);
+      const crypt = [11, 12, 13, 14, 15].map((f) => residentOf(seed, f).id);
+      expect(new Set(crypt).size).toBe(5);
+    }
+  });
+
+  it("never sends the same monster twice running", () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      let last = "";
+      for (let f = 1; f <= 29; f++) {
+        if (isBossFloor(f)) continue;
+        const { id } = residentOf(seed, f);
+        expect(id).not.toBe(last);
+        last = id;
+      }
+    }
+  });
+});
 
 describe("monsterForFloor", () => {
   it("is fixed by the seed and floor", () => {

@@ -13,6 +13,7 @@ export type Frame = readonly [pose: number, ms: number];
 /** What is drawn over the monster while a clip plays (see Vfx.tsx). */
 export type VfxKind =
   | "slash"
+  | "burn"
   | "smash"
   | "bite"
   | "sweep"
@@ -55,6 +56,12 @@ const SWINGS: Record<MonsterKind["id"], readonly Swing[]> = {
   bat: swings("bite", "smash", "screech"),
   slime: swings("bite", "smash", "smash"),
   skeleton: swings("smash", "smash", "sweep"),
+  mimic: swings("bite", "sweep", "smash"),
+  wick: swings("smash", "burn", "smash"),
+  angler: swings("bite", "sweep", "screech"),
+  toad: swings("smash", "smash", "screech"),
+  hound: swings("bite", "sweep", "smash"),
+  crow: swings("smash", "sweep", "smash"),
 };
 
 const BOSS_SWINGS: Partial<Record<MonsterKind["id"], readonly Swing[]>> = {
@@ -153,7 +160,12 @@ export function attackClip(
 }
 
 /** Taking a hit. A heavy one leaves it dazed for a moment. */
-export function flinchClip(which: number, heavy: boolean): Clip {
+export function flinchClip(
+  which: number,
+  heavy: boolean,
+  /** The mark it leaves; null when an ability draws its own. */
+  vfx: VfxKind | null = "slash",
+): Clip {
   const pose = FLINCHES[which]!;
   return {
     frames: heavy
@@ -163,7 +175,7 @@ export function flinchClip(which: number, heavy: boolean): Clip {
         ]
       : [[pose, 240]],
     impact: 0,
-    vfx: "slash",
+    vfx: vfx ?? undefined,
   };
 }
 

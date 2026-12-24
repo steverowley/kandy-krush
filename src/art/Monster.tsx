@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { MonsterKind } from "../game/fight";
 import { Vfx } from "./Vfx";
@@ -23,12 +24,15 @@ export function Monster({
   mood,
   rest = 0,
   act,
+  children,
 }: {
   kind: MonsterKind;
   mood: Mood;
   /** The pose it holds between clips. */
   rest?: number;
   act: Act | null;
+  /** The hero's abilities, drawn over it. */
+  children?: ComponentChildren;
 }) {
   const [step, setStep] = useState(-1);
 
@@ -86,6 +90,7 @@ export function Monster({
         {act?.clip.vfx && step >= 0 && (
           <Vfx key={act.id} kind={act.clip.vfx} clip={act.clip} />
         )}
+        {children}
       </div>
     </div>
   );

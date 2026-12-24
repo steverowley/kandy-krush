@@ -27,6 +27,7 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [ ] Phase 7 — launch polish
 - [ ] Phase 8 — Overdrive: the Vampire Survivors-style endgame
   - [x] Relics and procs, mid-fight levels, Overdrive (v0.8.0)
+- [x] Class ability animations, six new monsters, shuffled monster deck (v0.9.0)
   - [ ] Evolutions, the Abyss
 - [x] The cute-but-sinister redesign: animated monsters, three depths, effects (v0.8.0)
 

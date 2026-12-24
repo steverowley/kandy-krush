@@ -192,6 +192,13 @@ from the chalk-and-silhouette icons, which are still the tiles.
   Bone Ward and Enrage. When an attack is one move away they hold its wind-up,
   and damage shows on the strike pose. Every boss has its own figure. Never
   cover a face with text. Order and timing: `src/art/clips.ts`.
+- **Class abilities:** each has its own prop and motion, and its damage shows
+  when it lands (`src/art/HeroFx.tsx`). Shield Bash slams a giant shield up
+  into the monster; Riposte answers with a sword; Backstab puts the lights out
+  and gilds every sword tile, then three daggers strike; Poison is a skull of
+  bubbles and a steady drip; Firebomb is a lobbed flask; Volatile Mix sets
+  bombs off again in three colours; Rage swings an axe and sets the hero's bar
+  alight, higher as health falls; Bloodlust flies back as red drops.
 - **Effects:** flat, chunky marks in ink, cream and red (slashes, teeth, claws,
   bursts, chalk hexes). Bloom only on things that glow: eyes, fire, bombs,
   wilds, clearing tiles. It never hides a face or a tile.
@@ -218,6 +225,17 @@ realistic horror, neon arcade, or a direct copy of the reference game.
 - **Leaderboards** _(built)_ — sign in (Google or an email link) only to
   post runs; playing never needs an account. Boards: overall, one per
   class, and daily. Ranked by deepest floor, then fewest moves.
+
+## Who lives where (built)
+
+Ordinary floors are dealt like a shuffled deck: everyone at a depth turns up
+once before anyone comes back, and never twice running (`residentOf`).
+
+| Depth              | Residents                                                                 |
+| ------------------ | ------------------------------------------------------------------------- |
+| The Cellars        | Cellar Rat, Cave Bat, Grave Slime, Skeleton, Barrel Mimic, Candle Acolyte |
+| The Flooded Crypts | Drowned Angler, Crypt Toad, Grave Slime, Cave Bat, Skeleton               |
+| The Bone Halls     | Bone Hound, Plague Crow, Skeleton, Barrel Mimic, Candle Acolyte           |
 
 ## Bosses and elites (built)
 
