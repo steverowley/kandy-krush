@@ -10,7 +10,7 @@ recoverable — see [Where v1 went](#where-v1-went).
 - [x] Best-practice scaffold: app skeleton, tests, lint, format, CI
 - [x] Design brief — [`docs/DESIGN_BRIEF.md`](docs/DESIGN_BRIEF.md) (includes the build roadmap)
 - [x] Phase 1 — engine + playable board
-- [x] Phase 2 — look & feel (chalk-and-silhouette style, tile art, motion, sound; Practice mode)
+- [x] Phase 2 — look & feel (tile art, motion, sound; Practice mode), redrawn as torchlit linocut with three depths
 - [x] Phase 3 — fights (hero and monster health, armour, attacks)
 - [x] Phase 4 — The Descent
   - [x] 4a — the run: 30 floors, tougher monsters, bosses on 10/20/30, a reward pick after each win
@@ -56,13 +56,13 @@ src/
   game/meta/     between runs: gems, permanent upgrades, lifetime damage
   game/run/      pure Descent rules: floors, scaling, bosses, rewards — fully tested
   game/view/     the board and tile art (tap, swipe or keyboard to swap)
-  art/           illustrations (inline SVG)
+  art/           scenery, monsters and heroes (WebP), relic icons (SVG), the three depths
   audio/         synthesised sound effects (Web Audio, no files)
-  components/    shared UI: ornaments
+  components/    shared UI: the lit room behind each screen, ornaments
   screens/       one file per screen: title (Splash), hero select, Descent, Fight, Practice, Upgrades
 scripts/
   balance.ts     balance bot: plays many Descents per class (npx vite-node scripts/balance.ts 50)
-  styles.css     colour and type tokens for the chalk-and-silhouette style
+  styles.css     colour and type tokens for the torchlit linocut style
 ```
 
 ## Continuous integration

@@ -21,7 +21,9 @@ import {
   type MonsterKind,
   type SkillId,
 } from "../game/fight";
-import { MonsterIcon } from "../art/MonsterIcon";
+import { Monster, type Mood } from "../art/Monster";
+import { darkness, depthFor } from "../art/depths";
+import { Scene } from "../components/Scene";
 import { isMuted, setMuted, sound } from "../audio/sound";
 import { Board, type BoardFx } from "../game/view/Board";
 import { RelicIcon } from "../art/RelicIcon";
@@ -130,7 +132,7 @@ function Meter({
     >
       <div class="meter__fill" style={{ width: `${(value / max) * 100}%` }} />
       <span class="meter__text">
-        {value} / {max}
+        {value.toLocaleString("en-GB")} / {max.toLocaleString("en-GB")}
       </span>
     </div>
   );
@@ -162,6 +164,8 @@ export function Fight({
   );
   const [pops, setPops] = useState<Pop[]>([]);
   const [hit, setHit] = useState<"monster" | "hero" | null>(null);
+  // The monster throwing itself at you, for the length of its attack.
+  const [striking, setStriking] = useState(false);
   const [over, setOver] = useState(() => fight.status !== "fighting");
   // True from a valid swap until its cascade and the monster's reply finish.
   const [resolving, setResolving] = useState(false);
@@ -204,7 +208,7 @@ export function Fight({
       sound.refuse();
       setLine(
         result.reason === "no-match"
-          ? "No match — the tiles slide back."
+          ? "No match. The tiles slide back."
           : "Only neighbouring tiles can swap.",
       );
       return;
@@ -295,6 +299,8 @@ export function Fight({
         if (turn.current !== token) return;
         const hurt = attack.damage - attack.blocked;
         setView(viewOf(next));
+        setStriking(true);
+        setTimeout(() => setStriking(false), 420);
         if (attack.blocked) sound.block();
         if (hurt) {
           sound.monsterAttack();
@@ -309,9 +315,9 @@ export function Fight({
         setLine(
           `${the(monster)} ${attack.bites ? "bites twice" : "strikes"} for ${attack.damage}` +
             (attack.blocked === attack.damage
-              ? " — your armour blocks it all."
+              ? ", but your armour blocks it all."
               : attack.blocked
-                ? ` — your armour blocks ${attack.blocked}.`
+                ? `. Your armour blocks ${attack.blocked}.`
                 : ".") +
             (attack.riposte ? ` You strike back for ${attack.riposte}` : "") +
             (attack.mended
@@ -384,7 +390,7 @@ export function Fight({
               ? `${skill.name} heals ${result.heal}.`
               : result.delay
                 ? `${skill.name}! ${the(monster)} attacks ${result.delay} ${result.delay === 1 ? "move" : "moves"} later.`
-                : `${skill.name} fizzles — nothing to use.`,
+                : `${skill.name} fizzles: nothing to use.`,
     );
     if (next.status === "won") {
       setLine(`${the(monster)} falls!`);
@@ -440,54 +446,124 @@ export function Fight({
       ? "Attacks next move"
       : `Attacks in ${monster.countdown} moves`;
 
+  const depth = depthFor(floor);
+  const frenzy = hero.frenzy ?? 0;
+  const mood: Mood =
+    over && fight.status === "won"
+      ? "slain"
+      : striking
+        ? "striking"
+        : hit === "monster"
+          ? "hurt"
+          : monster.countdown === 1
+            ? "looming"
+            : "idle";
+
   return (
     <main
       class={[
         "fight",
         aiming && "is-aiming",
-        (hero.frenzy ?? 0) > 0 && "is-frenzy",
+        frenzy > 0 && "is-frenzy",
         shake === 1 && "is-shaking",
         shake === 2 && "is-quaking",
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <section
-        class={`foe${hit === "monster" ? " is-hit" : ""}`}
-        aria-label="Monster"
-      >
-        <MonsterIcon kind={monster} />
-        <div class="foe__info">
-          {floor !== undefined && (
-            <p class="foe__floor">
-              Floor {floor}
-              {monster.boss && " · Boss"}
-              {monster.elite && " · Elite"}
-            </p>
-          )}
-          <h1 class="foe__name">{monster.name}</h1>
-          {monster.abilities && (
-            <ul class="foe__abilities" aria-label="Abilities">
-              {monster.abilities.map((id) => (
-                <li key={id} title={ABILITIES[id].text}>
-                  {ABILITIES[id].name}
-                </li>
-              ))}
-            </ul>
-          )}
+      <Scene
+        depth={depth}
+        dark={darkness(floor, view.heroHp / hero.maxHp)}
+        flare={chain >= 3}
+        blaze={frenzy > 0}
+      />
+
+      <section class="foe" aria-label="Monster">
+        <Monster kind={monster} mood={mood} />
+
+        <header class="foe__head">
+          <div class="foe__title">
+            {floor !== undefined && (
+              <p class="foe__where">
+                <span class="foe__floor">
+                  Floor {floor}
+                  {monster.boss && " · Boss"}
+                  {monster.elite && " · Elite"}
+                </span>
+                <span class="foe__depth">{depth.name}</span>
+              </p>
+            )}
+            <h1 class="foe__name">{monster.name}</h1>
+            {monster.abilities && (
+              <ul class="foe__abilities" aria-label="Abilities">
+                {monster.abilities.map((id) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      class="ability"
+                      onClick={() =>
+                        setLine(`${ABILITIES[id].name}: ${ABILITIES[id].text}.`)
+                      }
+                    >
+                      {ABILITIES[id].name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div class="foe__tools">
+            <button
+              type="button"
+              class="tool"
+              aria-label={muted ? "Sound off" : "Sound on"}
+              aria-pressed={!muted}
+              onClick={() => {
+                setMuted(!muted);
+                setMutedState(!muted);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" />
+                {muted ? (
+                  <path d="m16 9.5 5 5m0-5-5 5" />
+                ) : (
+                  <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+                )}
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="tool"
+              aria-label="Flee"
+              onClick={onLeave}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13 4H5v16h8M10 12h10m-4-4 4 4-4 4" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="foe__foot">
+          <p
+            class={`foe__intent${monster.countdown === 1 ? " is-close" : ""}`}
+            data-testid="intent"
+          >
+            {countdown} ·{" "}
+            <strong>{attackDamage(monster).toLocaleString("en-GB")}</strong>{" "}
+            damage
+            {monster.abilities?.includes("swarm") && " in two bites"}
+            {(monster.ward ?? 0) > 0 && (
+              <span class="foe__ward"> · Ward {monster.ward}</span>
+            )}
+          </p>
           <Meter
             label={`${monster.name} health`}
             value={view.monsterHp}
             max={monster.maxHp}
             tone="monster"
           />
-          <p class="foe__intent" data-testid="intent">
-            {countdown} · <strong>{attackDamage(monster)}</strong> damage
-            {monster.abilities?.includes("swarm") && " in two bites"}
-            {(monster.ward ?? 0) > 0 && (
-              <span class="foe__ward"> · Ward {monster.ward}</span>
-            )}
-          </p>
         </div>
         <div class="pops pops--foe" aria-hidden="true">
           {pops
@@ -525,111 +601,87 @@ export function Fight({
         />
       </div>
 
-      {activeSkills(hero).length > 0 && (
-        <section class="skills" aria-label="Skills">
-          {activeSkills(hero).map((skill) => {
-            const charge = hero.charge?.[skill.id] ?? 0;
-            const ready = isReady(hero, skill.id);
-            const aimed = aiming === skill.id;
-            return (
-              <button
-                key={skill.id}
-                type="button"
-                class={`skill${ready ? " is-ready" : ""}${aimed ? " is-aiming" : ""}`}
-                disabled={!ready || resolving || over}
-                aria-pressed={skill.target ? aimed : undefined}
-                onClick={() => cast(skill.id)}
-                aria-label={
-                  ready
-                    ? `${skill.name}, ready`
-                    : `${skill.name}, ${charge} of ${skill.cost} charged`
-                }
-              >
-                <TileIcon suit={skill.suit} />
-                <span class="skill__name">{skill.name}</span>
-                <span class="skill__charge" aria-hidden="true">
-                  <span
-                    class={`skill__fill skill__fill--${skill.suit}`}
-                    style={{ width: `${(charge / skill.cost) * 100}%` }}
-                  />
-                </span>
-              </button>
-            );
-          })}
-        </section>
-      )}
-
       <section
-        class={`hero${level !== undefined ? " hero--levelled" : ""}${hit === "hero" ? " is-hit" : ""}`}
+        class={`hero${hit === "hero" ? " is-hit" : ""}`}
         aria-label="You"
       >
-        {shownLevel !== undefined && (
-          <span class="hero__level">Lv {shownLevel}</span>
-        )}
-        <Meter
-          label="Your health"
-          value={view.heroHp}
-          max={hero.maxHp}
-          tone="hero"
-        />
-        <span class="hero__stat" title="Armour — blocks the next attack">
-          <TileIcon suit="shield" />
-          <span data-testid="armour">{view.armour}</span>
-          <span class="visually-hidden"> armour</span>
-        </span>
-        <span class="hero__stat" title="Gold">
-          <TileIcon suit="coin" />
-          <span data-testid="gold">{view.gold}</span>
-          <span class="visually-hidden"> gold</span>
-        </span>
-        {hero.xp !== undefined && (
+        <div class="hero__power">
           <div
-            class="hero__xp"
+            class={`hero__od${frenzy > 0 ? " is-frenzy" : ""}`}
             role="meter"
-            aria-label="Experience"
+            aria-label="Overdrive"
             aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(levelProgress(hero.xp) * 100)}
+            aria-valuemax={OVERDRIVE_FULL}
+            aria-valuenow={frenzy > 0 ? OVERDRIVE_FULL : (hero.overdrive ?? 0)}
+            title="Overdrive: big chains fill it; when full, 3 moves of frenzy"
           >
             <div
-              class="hero__xp-fill"
-              style={{ width: `${levelProgress(hero.xp) * 100}%` }}
+              class="hero__od-fill"
+              style={{
+                transform: `scaleX(${frenzy > 0 ? frenzy / 3 : Math.min(1, (hero.overdrive ?? 0) / OVERDRIVE_FULL)})`,
+              }}
             />
+            <span class="hero__od-text">
+              {frenzy > 0 ? `Overdrive · ${frenzy}` : "Overdrive"}
+            </span>
           </div>
-        )}
-        <div
-          class={`hero__od${(hero.frenzy ?? 0) > 0 ? " is-frenzy" : ""}`}
-          role="meter"
-          aria-label="Overdrive"
-          aria-valuemin={0}
-          aria-valuemax={OVERDRIVE_FULL}
-          aria-valuenow={
-            (hero.frenzy ?? 0) > 0 ? OVERDRIVE_FULL : (hero.overdrive ?? 0)
-          }
-          title="Overdrive: big chains fill it; when full, 3 moves of frenzy"
-        >
-          <div
-            class="hero__od-fill"
-            style={{
-              width: `${(hero.frenzy ?? 0) > 0 ? ((hero.frenzy ?? 0) / 3) * 100 : ((hero.overdrive ?? 0) / OVERDRIVE_FULL) * 100}%`,
-            }}
-          />
-          <span class="hero__od-text">
-            {(hero.frenzy ?? 0) > 0
-              ? `Overdrive · ${hero.frenzy}`
-              : "Overdrive"}
-          </span>
+          {(hero.relics?.length ?? 0) > 0 && (
+            <ul class="hero__relics" aria-label="Relics">
+              {hero.relics!.map((id) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    class="relic"
+                    aria-label={RELICS[id].name}
+                    onClick={() =>
+                      setLine(`${RELICS[id].name}: ${RELICS[id].text}`)
+                    }
+                  >
+                    <RelicIcon id={id} size={20} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {(hero.relics?.length ?? 0) > 0 && (
-          <ul class="hero__relics" aria-label="Relics">
-            {hero.relics!.map((id) => (
-              <li key={id} title={`${RELICS[id].name}: ${RELICS[id].text}`}>
-                <RelicIcon id={id} />
-                <span class="visually-hidden">{RELICS[id].name}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+
+        <div class="hero__row">
+          {shownLevel !== undefined && (
+            <span class="hero__level">Lv {shownLevel}</span>
+          )}
+          <Meter
+            label="Your health"
+            value={view.heroHp}
+            max={hero.maxHp}
+            tone="hero"
+          />
+          <span class="hero__stat" title="Armour: blocks the next attack">
+            <TileIcon suit="shield" />
+            <span data-testid="armour">{view.armour}</span>
+            <span class="visually-hidden"> armour</span>
+          </span>
+          <span class="hero__stat" title="Gold">
+            <TileIcon suit="coin" />
+            <span data-testid="gold">{view.gold}</span>
+            <span class="visually-hidden"> gold</span>
+          </span>
+          {hero.xp !== undefined && (
+            <div
+              class="hero__xp"
+              role="meter"
+              aria-label="Experience"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(levelProgress(hero.xp) * 100)}
+            >
+              <div
+                class="hero__xp-fill"
+                style={{ transform: `scaleX(${levelProgress(hero.xp)})` }}
+              />
+            </div>
+          )}
+        </div>
+
         <div class="pops pops--hero" aria-hidden="true">
           {pops
             .filter((p) => p.on === "hero")
@@ -641,22 +693,40 @@ export function Fight({
         </div>
       </section>
 
-      <div class="fight__actions">
-        <button type="button" class="btn" onClick={onLeave}>
-          Flee
-        </button>
-        <button
-          type="button"
-          class="btn"
-          aria-pressed={!muted}
-          onClick={() => {
-            setMuted(!muted);
-            setMutedState(!muted);
-          }}
-        >
-          {muted ? "Sound off" : "Sound on"}
-        </button>
-      </div>
+      {activeSkills(hero).length > 0 && (
+        <section class="skills" aria-label="Skills">
+          {activeSkills(hero).map((skill) => {
+            const charge = hero.charge?.[skill.id] ?? 0;
+            const ready = isReady(hero, skill.id);
+            const aimed = aiming === skill.id;
+            return (
+              <button
+                key={skill.id}
+                type="button"
+                class={`skill skill--${skill.suit}${ready ? " is-ready" : ""}${aimed ? " is-aiming" : ""}`}
+                disabled={!ready || resolving || over}
+                aria-pressed={skill.target ? aimed : undefined}
+                onClick={() => cast(skill.id)}
+                aria-label={
+                  ready
+                    ? `${skill.name}, ready`
+                    : `${skill.name}, ${charge} of ${skill.cost} charged`
+                }
+              >
+                <span
+                  class="skill__fill"
+                  aria-hidden="true"
+                  style={{
+                    transform: `scaleX(${Math.min(1, charge / skill.cost)})`,
+                  }}
+                />
+                <TileIcon suit={skill.suit} />
+                <span class="skill__name">{skill.name}</span>
+              </button>
+            );
+          })}
+        </section>
+      )}
 
       {levelling && (
         <div class="fight__over">

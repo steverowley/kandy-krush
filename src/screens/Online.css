@@ -70,7 +70,7 @@
 }
 
 .tab.is-active {
-  border-color: var(--red);
+  border-color: var(--ember);
   background: var(--panel);
   color: var(--cream);
 }
@@ -152,7 +152,7 @@
 }
 
 .rank-row.is-me {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--ember);
   outline-offset: -2px;
 }
 
@@ -167,8 +167,8 @@
 .rank-row__you {
   margin-left: 6px;
   padding: 1px 5px;
-  background: var(--red);
-  color: var(--deep);
+  background: var(--ember);
+  color: #1a0f06;
   font: 700 0.62rem/1.3 var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;

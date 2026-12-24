@@ -11,11 +11,9 @@
 
 .descent__eyebrow {
   margin: 0;
-  color: var(--red);
+  color: var(--ember);
   font-weight: 600;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
 }
 
 .descent__title {
@@ -44,7 +42,11 @@
   margin-top: 10px;
 }
 
-/* Rewards: three cards with a red edge and an inner chalk line. */
+.ornament--divider {
+  width: min(70vw, 260px);
+}
+
+/* Rewards: stone cards that take the torchlight when touched. */
 .loot {
   display: grid;
   gap: 10px;
@@ -62,13 +64,13 @@
   column-gap: 14px;
   width: 100%;
   padding: 12px 16px 12px 10px;
-  border: 2px solid var(--red);
-  outline: 1px solid var(--line);
-  outline-offset: -7px;
-  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ember);
+  background: rgb(26 22 19 / 0.94);
   color: var(--cream);
   font: inherit;
   text-align: left;
+  touch-action: manipulation;
   cursor: pointer;
   animation: rise-in 260ms ease-out backwards;
 }
@@ -87,9 +89,14 @@
   height: 52px;
 }
 
-.loot__card:hover,
 .loot__card:focus-visible {
-  background: #2a2a2a;
+  background: #30271f;
+}
+
+@media (hover: hover) {
+  .loot__card:hover {
+    background: #30271f;
+  }
 }
 
 .loot__card:focus-visible {
@@ -106,16 +113,19 @@
 
 .loot__tag {
   margin-left: 8px;
-  color: var(--red);
-  font: 600 0.68rem/1 var(--font-body);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: var(--ember);
+  font: 600 0.78rem/1 var(--font-body);
   vertical-align: middle;
 }
 
+/* Out of reach: the words dim, the card stays solid over the scenery. */
 .loot__card:disabled {
-  opacity: 0.45;
+  border-left-color: var(--line);
+  color: var(--cream-dim);
   cursor: default;
+}
+.loot__card:disabled .tile-icon {
+  opacity: 0.45;
 }
 
 .loot__card:disabled:hover {
@@ -181,9 +191,11 @@
   outline: 2px solid var(--cream);
 }
 
-.merchant-icon {
-  width: 112px;
-  height: 112px;
+.merchant {
+  width: min(56vw, 230px, 28svh);
+  height: auto;
+  margin-bottom: -6px;
+  filter: drop-shadow(0 0 16px #000);
 }
 
 .loot__text {
@@ -200,14 +212,36 @@
   font-variant-numeric: lining-nums;
 }
 
-.loot__card.is-locked:disabled {
-  border-color: var(--line);
-  opacity: 0.7;
+.loot__card.hero-card {
+  grid-template-columns: 104px 1fr;
+  min-height: 116px;
+  padding: 6px 14px 6px 6px;
 }
 
-.is-locked .tile-icon {
-  filter: grayscale(1);
-  opacity: 0.5;
+.hero-card .loot__name {
+  align-self: end;
+}
+.hero-card .loot__text {
+  align-self: start;
+}
+
+.hero-card__art {
+  grid-row: span 2;
+  align-self: end;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+}
+
+.loot__card.is-locked:disabled {
+  border-color: var(--line);
+  opacity: 1;
+}
+
+/* A locked hero is only a shape in the dark. */
+.is-locked .hero-card__art {
+  filter: brightness(0) drop-shadow(0 0 1px var(--cream-dim));
+  opacity: 0.75;
 }
 
 .is-locked .loot__tag {
@@ -243,7 +277,6 @@
 /* Relics: gold-edged, a cut above the rewards. */
 .relic-card {
   border-color: var(--coin);
-  box-shadow: 0 0 18px rgb(232 137 47 / 0.25);
 }
 .relic-card .relic-icon {
   grid-row: span 2;

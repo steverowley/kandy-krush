@@ -1,5 +1,4 @@
-import { DungeonEmblem } from "../art/DungeonEmblem";
-import { Divider } from "../components/Ornaments";
+import title from "../art/img/title.webp";
 import { CLASSES } from "../game/fight";
 import { loadMeta } from "../game/meta";
 import { loadRun } from "../game/run";
@@ -39,42 +38,53 @@ export function Splash({
 
   return (
     <main class="splash">
-      <DungeonEmblem />
-      <h1 class="splash__title">Dungeon Cascade</h1>
-      <Divider />
-      <p class="splash__tagline">A match-three dungeon crawl</p>
-      {saved ? (
-        <button type="button" class="splash__begin" onClick={onDescend}>
-          Continue
-          <span class="splash__sub">
-            {hero} · floor {saved.run.floor}
-          </span>
-        </button>
-      ) : (
-        <button type="button" class="splash__begin" onClick={onDescend}>
-          Begin the Descent
-        </button>
-      )}
-      <div class="splash__more">
-        {saved && (
-          <button type="button" class="btn" onClick={fresh}>
-            New Descent
+      <div class="splash__scene">
+        <img
+          class="splash__art"
+          src={title}
+          alt="An adventurer with a torch at the top of a stair. Beyond a dark doorway, two red eyes watch."
+        />
+        <span class="splash__torch" aria-hidden="true" />
+        <span class="splash__lids" aria-hidden="true" />
+      </div>
+      <header class="splash__head">
+        <h1 class="splash__title">Dungeon Cascade</h1>
+        <p class="splash__tagline">A match-three dungeon crawl</p>
+      </header>
+      <div class="splash__menu">
+        {saved ? (
+          <button type="button" class="splash__begin" onClick={onDescend}>
+            Continue
+            <span class="splash__sub">
+              {hero} · floor {saved.run.floor}
+            </span>
+          </button>
+        ) : (
+          <button type="button" class="splash__begin" onClick={onDescend}>
+            Begin the Descent
           </button>
         )}
-        <button type="button" class="btn" onClick={onFight}>
-          Quick fight
-        </button>
-        <button type="button" class="btn" onClick={onPractice}>
-          Practise
-        </button>
-        <button type="button" class="btn" onClick={onUpgrades}>
-          Upgrades{gems > 0 && ` · ${gems}`}
-        </button>
-        <button type="button" class="btn" onClick={onBoards}>
-          Leaderboards
-        </button>
+        <div class="splash__more">
+          {saved && (
+            <button type="button" class="btn" onClick={fresh}>
+              New Descent
+            </button>
+          )}
+          <button type="button" class="btn" onClick={onFight}>
+            Quick fight
+          </button>
+          <button type="button" class="btn" onClick={onPractice}>
+            Practise
+          </button>
+          <button type="button" class="btn" onClick={onUpgrades}>
+            Upgrades{gems > 0 && ` · ${gems}`}
+          </button>
+          <button type="button" class="btn" onClick={onBoards}>
+            Leaderboards
+          </button>
+        </div>
+        {best > 0 && <p class="splash__best">Deepest floor reached: {best}</p>}
       </div>
-      {best > 0 && <p class="splash__best">Deepest floor reached: {best}</p>}
     </main>
   );
 }

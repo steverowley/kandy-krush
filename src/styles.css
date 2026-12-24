@@ -1,21 +1,22 @@
-/* Chalk-and-silhouette dungeon — cream icons in diamond frames on
-   charcoal, chalky ornaments in one colour per tile type, red for danger.
+/* Torchlit linocut: bone-cream prints on near-black stone, lit by fire.
+   Ember is the torch and every main action; red is only ever danger.
    See docs/DESIGN_BRIEF.md "Look & feel". */
 :root {
-  --night: #1a1a1a; /* page */
-  --panel: #222222; /* cards, HUD */
-  --deep: #111111; /* buttons, wells */
-  --line: #555555; /* frames and rules */
+  --night: #0e0c0b; /* page */
+  --panel: #1a1613; /* cards, HUD */
+  --deep: #0b0a09; /* wells */
+  --line: #5c5148; /* frames and rules */
   --cream: #f0e6d2; /* icons and text */
-  --cream-dim: #a39b8b;
-  --red: #e03a3a; /* danger, card edges, the main accent */
+  --cream-dim: #b8ad9a;
+  --red: #e8483f; /* danger only */
+  --ember: #f08a35; /* the torch: main actions, accents */
 
-  /* One chalk colour per tile type. */
+  /* One colour per tile type. */
   --sword: #e2483d;
-  --shield: #2fa6a6;
-  --potion: #5fae4a;
-  --coin: #e8892f;
-  --wild: #8a5cd6;
+  --shield: #3bb3b3;
+  --potion: #6bbd55;
+  --coin: #e2b340;
+  --wild: #a37cec;
 
   --font-display: "Alegreya", Georgia, serif;
   --font-body: "Fira Sans", system-ui, sans-serif;
@@ -31,22 +32,19 @@
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse at 50% 40%, transparent 55%, #000 140%),
-    var(--night);
-  background-attachment: fixed;
+  background: var(--night);
   color: var(--cream);
   font: 400 16px/1.5 var(--font-body);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Buttons as rough brush strokes with serif labels: red for the main
-   action, black for the rest. */
+/* Buttons as rough brush strokes with serif labels: ember for the main
+   action, stone for the rest. */
 .btn {
   min-height: 46px;
   padding: 10px 26px;
   border: 0;
-  background: var(--deep);
+  background: #2b2420;
   color: var(--cream);
   font: 700 1.05rem var(--font-display);
   clip-path: polygon(
@@ -60,11 +58,12 @@ body {
     0 50%
   );
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .btn--primary {
-  background: var(--red);
-  color: var(--deep);
+  background: var(--ember);
+  color: #1a0f06;
 }
 
 .btn:active {
@@ -72,6 +71,6 @@ body {
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: 3px;
+  outline: 3px solid var(--cream);
+  outline-offset: -6px; /* inside: the brush-stroke clip would cut it off */
 }

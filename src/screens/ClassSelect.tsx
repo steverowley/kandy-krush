@@ -7,8 +7,10 @@ import {
   type ClassId,
   type Progress,
 } from "../game/fight";
+import { depthFor } from "../art/depths";
+import { HERO_ART } from "../art/heroes";
 import { Divider } from "../components/Ornaments";
-import { TileIcon } from "../game/view/TileIcon";
+import { Scene } from "../components/Scene";
 import "./Descent.css";
 
 const TILE_NAME = {
@@ -28,6 +30,7 @@ type Props = {
 export function ClassSelect({ progress, onPick, onLeave }: Props) {
   return (
     <main class="descent">
+      <Scene depth={depthFor()} dark={0.5} />
       <p class="descent__eyebrow">The Descent</p>
       <h1 class="descent__title">Choose your hero</h1>
       <Divider />
@@ -44,7 +47,7 @@ export function ClassSelect({ progress, onPick, onLeave }: Props) {
                 disabled={!open}
                 onClick={() => onPick(id)}
               >
-                <TileIcon suit={c.suit} />
+                <img class="hero-card__art" src={HERO_ART[id]} alt="" />
                 <span class="loot__name">
                   {c.name}
                   <span class="loot__tag">

@@ -36,7 +36,10 @@ import {
 import { loadMeta, saveMeta } from "../game/meta";
 import { keepPending, postRun, toPosted, whoAmI } from "../online/online";
 import { sound } from "../audio/sound";
-import { MerchantIcon } from "../art/MerchantIcon";
+import { monsterArt } from "../art/Monster";
+import { darkness, depthFor } from "../art/depths";
+import merchant from "../art/img/merchant.webp";
+import { Scene } from "../components/Scene";
 import { Divider } from "../components/Ornaments";
 import { TileIcon } from "../game/view/TileIcon";
 import { ClassSelect } from "./ClassSelect";
@@ -208,6 +211,14 @@ export function Descent({
   // What this run banked, once it has ended.
   const [banked, setBanked] = useState<Banked | null>(null);
 
+  // While choosing, fetch the next floor's art, so it's there on arrival.
+  useEffect(() => {
+    if (!run || run.stage === "fight" || run.floor >= FLOORS) return;
+    const next = run.floor + 1;
+    new Image().src = depthFor(next).art;
+    new Image().src = monsterArt(monsterForFloor(run.seed, next));
+  }, [run]);
+
   // Save between fights. During a fight, the fight saves itself after
   // every move (see onSave below).
   useEffect(() => {
@@ -228,6 +239,9 @@ export function Descent({
     );
 
   const { hero } = run;
+  const scene = (
+    <Scene depth={depthFor(run.floor)} dark={0.5 + darkness(run.floor) / 2} />
+  );
 
   const again = () => {
     setRun(null);
@@ -269,6 +283,7 @@ export function Descent({
     const reached = run.level - run.pending + 1;
     return (
       <main class="descent">
+        {scene}
         <p class="descent__eyebrow">Level {reached}</p>
         <h1 class="descent__title">Choose a skill</h1>
         <Divider />
@@ -310,6 +325,7 @@ export function Descent({
   if (run.stage === "relic") {
     return (
       <main class="descent">
+        {scene}
         <p class="descent__eyebrow">
           {isBossFloor(run.floor) ? "The boss is slain" : "The elite falls"}
         </p>
@@ -351,6 +367,7 @@ export function Descent({
     const next = run.floor + 1;
     return (
       <main class="descent">
+        {scene}
         <p class="descent__eyebrow">Floor {run.floor} cleared</p>
         <h1 class="descent__title">Choose a reward</h1>
         <Divider />
@@ -378,9 +395,11 @@ export function Descent({
         <p class="descent__next">
           {isShopFloor(run.floor)
             ? "A merchant waits by the stairs."
-            : isBossFloor(next)
-              ? `A boss waits on floor ${next}.`
-              : `Floor ${next} of ${FLOORS} lies below.`}
+            : isBossFloor(run.floor)
+              ? `${depthFor(next).name} open below you.`
+              : isBossFloor(next)
+                ? `A boss waits on floor ${next}.`
+                : `Floor ${next} of ${FLOORS} lies below.`}
         </p>
       </main>
     );
@@ -390,7 +409,8 @@ export function Descent({
     const next = run.floor + 1;
     return (
       <main class="descent">
-        <MerchantIcon />
+        {scene}
+        <img class="merchant" src={merchant} alt="The merchant" />
         <p class="descent__eyebrow">Floor {run.floor}</p>
         <h1 class="descent__title">The merchant</h1>
         <Divider />
@@ -452,6 +472,7 @@ export function Descent({
   const reached = won ? FLOORS : run.floor;
   return (
     <main class="descent">
+      {scene}
       <p class="descent__eyebrow">{won ? "The Descent" : "Run over"}</p>
       <h1 class="descent__title">{won ? "Conquered" : "You fell"}</h1>
       <Divider />

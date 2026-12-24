@@ -166,38 +166,36 @@ Everything costs 510 gems — roughly 20–25 average runs.
 
 ## Look & feel
 
-**Chalk and silhouette** — flat cream icons inside thin diamond frames,
-on charcoal, ringed with hand-chalked ornaments. Dark and a little
-occult, but crisp, readable and charming rather than grim.
+**Torchlit linocut** (replaced the flat chalk-and-silhouette look): bone-cream
+prints carved out of near-black stone, lit by fire. You are somewhere, going
+down.
 
-- **Colour:** charcoal page (`#1a1a1a`), darker panels (`#222222`),
-  cream for icons and text (`#f0e6d2`), grey frames (`#555555`) and red
-  (`#e03a3a`) for danger, accents and card edges. Each tile type owns
-  **one chalk colour**: swords red (`#e2483d`), shields teal (`#2fa6a6`),
-  potions green (`#5fae4a`), coins orange (`#e8892f`), the wild purple
-  (`#8a5cd6`).
-- **Icons:** solid cream silhouettes — chunky, simple, no outlines or
-  shading — with details cut out in the background colour. Each type
-  differs in shape as well as colour, so the board reads for colour-blind
-  players too.
-- **Frames:** every icon sits in a thin diamond frame. Ornaments round
-  it — rays, tick marks, small crosses, curls — are drawn in a rough,
-  chalky line in the icon's colour.
-- **Cards and panels:** dark panel with a thin inset frame line; red edge
-  for important ones (loot, bosses). Divider rules are thin red lines
-  with ticks and rings round a small diamond.
-- **Type:** Alegreya (bold, bookish serif) for titles, numbers and
-  buttons; Fira Sans for body text and small capital labels.
-- **Buttons:** rough brush-stroke shapes — red for the main action, black
-  for the rest — with serif labels.
-- **Board:** charcoal tiles on a darker well inside a thin double frame;
-  the selected tile gets a red edge.
-- **Motion:** tiles pop and spin away when cleared, bombs pulse, the
-  eyes in the dark blink.
+- **Light tells the story.** Every fight happens in a painted room lit by two
+  torches. The room darkens on the way to each boss and as your health runs
+  out; long chains make the torches flare; Overdrive sets the room ablaze.
+  Only the scenery ever dims: the board and bars stay at full strength.
+- **Three depths:** the Cellars (floors 1 to 10, warm torches), the Flooded
+  Crypts (11 to 20, cold teal braziers), the Bone Halls (21 to 30, red ember).
+  The scenery changes after each boss.
+- **The monster owns the room.** It fills the space above the board, leans in
+  when its attack is next, flinches when hit and lunges when it strikes. Each
+  boss has its own figure; elites burn with a red outline.
+- **Colour:** page `#0e0c0b`, panels `#1a1613`, cream `#f0e6d2`. Ember
+  (`#f08a35`) is the torch and every main action. Red is only ever danger (and
+  swords). Swords red, shields teal, potions green, coins gold, wild purple.
+- **Tiles:** a cream silhouette on a solid plate. Each type owns a plate
+  colour and a plate shape (diamond, square, circle, hexagon, star), so the
+  board reads for colour-blind players too. Bombs and wilds sit on lit stone.
+  Drawn in code, because they must stay crisp at 40px.
+- **Chalk dust:** cleared tiles smudge into dust of their own colour.
+- **Type:** Alegreya for titles, numbers and buttons; Fira Sans for the rest.
+- **One screen:** a fight never scrolls, down to an iPhone SE with Safari's
+  bars showing.
+- **Motion:** only opacity and transforms animate; "Reduce motion" stills it.
 
-Reference: owner-supplied icon and card sheets in a chalk-and-silhouette
-style. All game art is original — inspired by the style, never copying
-specific icons, characters or layouts from other games.
+The scenery, monsters, heroes and merchant were generated for this game with
+Higgsfield (GPT Image 2.5) as one print series: new pieces should pass an
+existing one as the style reference. They live in `src/art/img` as WebP.
 
 **Must NOT look like:** candy or pastel match-three, glossy 3D, gore or
 realistic horror, neon arcade, or a direct copy of the reference game.

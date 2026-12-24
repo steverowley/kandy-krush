@@ -1,13 +1,12 @@
 import type { Suit, TileKind } from "../engine";
 
 /**
- * Tiles as flat cream silhouettes inside a thin diamond frame, on a
- * 48×48 grid. The frame, the tick marks and the corner crosses are
- * chalked in the tile type's own colour; the silhouettes differ in shape
- * too, so the board reads for colour-blind players.
+ * Tiles as bold cream silhouettes on a solid plate, on a 48×48 grid. Each
+ * type owns a plate colour and a plate shape, so the board reads at a
+ * glance, and still reads without colour.
  */
 const CREAM = "var(--cream)";
-const CUT = "var(--night)";
+const CUT = "var(--plate)";
 
 function Sword() {
   return (
@@ -103,33 +102,35 @@ const ICONS: Record<Suit, () => preact.JSX.Element> = {
   coin: Coin,
 };
 
+/** The plate behind each silhouette. */
+const PLATES: Record<Suit | "wild", string> = {
+  sword: "M24 1.5 46.5 24 24 46.5 1.5 24Z",
+  shield: "M9 4H39Q44 4 44 9V39Q44 44 39 44H9Q4 44 4 39V9Q4 4 9 4Z",
+  potion: "M24 2.5A21.5 21.5 0 1 1 24 45.5 21.5 21.5 0 1 1 24 2.5Z",
+  coin: "M13 4H35L45.5 24 35 44H13L2.5 24Z",
+  wild: "M24 1 30.5 10 41 7 38 17.5 47 24 38 30.5 41 41 30.5 38 24 47 17.5 38 7 41 10 30.5 1 24 10 17.5 7 7 17.5 10Z",
+};
+
 export function TileIcon({ suit, kind }: { suit: Suit; kind?: TileKind }) {
   const Icon = kind === "wild" ? Gem : ICONS[suit];
-  const colour = `var(--${kind === "wild" ? "wild" : suit})`;
+  const type = kind === "wild" ? "wild" : suit;
   return (
-    <svg class="tile-icon" viewBox="0 0 48 48" aria-hidden="true">
-      <g
-        class="tile-icon__chalk"
-        fill="none"
-        stroke={colour}
-        stroke-width="1.4"
-        stroke-linecap="round"
-      >
-        <path class="tile-icon__frame" d="M24 2.5L45.5 24 24 45.5 2.5 24Z" />
-        <path d="M24 5.5V8M24 40V42.5M5.5 24H8M40 24H42.5" />
-        <path d="M6 6L9 9M9 6L6 9M39 39L42 42M42 39L39 42M42 6L39 9M6 42L9 39" />
+    <svg
+      class={`tile-icon tile-icon--${type}`}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+    >
+      <path class="tile-icon__plate" d={PLATES[type]} />
+      <g transform="translate(24 24) scale(1.12) translate(-24 -24)">
+        <Icon />
       </g>
       {kind === "bomb" && (
-        <path
-          class="tile-icon__fuse"
-          d="M24 7L41 24 24 41 7 24Z"
-          fill="none"
-          stroke={colour}
-          stroke-width="2.4"
-          stroke-dasharray="3 3"
-        />
+        <g class="tile-icon__fuse">
+          <path d={PLATES[type]} />
+          <circle cx="39" cy="9" r="5.5" />
+          <path d="M39 1V4M47 9H44M44.7 3.3 42.6 5.4" />
+        </g>
       )}
-      <Icon />
     </svg>
   );
 }

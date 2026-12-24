@@ -1,9 +1,9 @@
 /**
- * Divider rule: a thin red line with bar ticks and rings, and a small
+ * Divider rule: a thin ember line with bar ticks and rings, and a small
  * diamond at its heart.
  */
 export function Divider() {
-  const c = "var(--red)";
+  const c = "var(--ember)";
   return (
     <svg
       class="ornament ornament--divider"
@@ -18,21 +18,5 @@ export function Divider() {
       </g>
       <circle cx="120" cy="12" r="2.6" fill={c} />
     </svg>
-  );
-}
-
-/** Rough chalk edges for ornaments: a slight wobble from fractal noise. */
-export function ChalkFilter({ id }: { id: string }) {
-  return (
-    <filter id={id}>
-      <feTurbulence
-        type="fractalNoise"
-        baseFrequency="0.8"
-        numOctaves="2"
-        seed="3"
-        result="noise"
-      />
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" />
-    </filter>
   );
 }
