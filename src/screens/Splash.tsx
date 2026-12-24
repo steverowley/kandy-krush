@@ -1,4 +1,5 @@
 import { Doorway } from "../art/Doorway";
+import { AppNotice } from "../components/AppNotice";
 import { Divider } from "../components/Ornaments";
 import { CLASSES } from "../game/fight";
 import { loadMeta } from "../game/meta";
@@ -42,7 +43,9 @@ export function Splash({
       <h1 class="splash__title">Dungeon Cascade</h1>
       <Divider />
       <p class="splash__tagline">A match-three dungeon crawl</p>
-      <Doorway />
+      <div class="splash__door">
+        <Doorway />
+      </div>
       <div class="splash__menu">
         {saved ? (
           <button type="button" class="splash__begin" onClick={onDescend}>
@@ -75,6 +78,7 @@ export function Splash({
             Leaderboards
           </button>
         </div>
+        <AppNotice />
         {best > 0 && <p class="splash__best">Deepest floor reached: {best}</p>}
       </div>
     </main>

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ClassId } from "../game/fight";
 import type { RunState } from "../game/run";
+import { inAndroidApp, onAndroid } from "./app";
 
 /**
  * Accounts and leaderboards, on Supabase. Playing never needs an
@@ -209,3 +210,16 @@ export async function googleEnabled(): Promise<boolean> {
 /** True if the page was opened from a sign-in link (?code=…). */
 export const returningFromSignIn = (): boolean =>
   new URLSearchParams(location.search).has("code");
+
+/**
+ * A sign-in begun in the Android app ends in the browser, which can't
+ * finish it: the other half of the key is in the app. This is the way back.
+ */
+export function wayBackToApp(): string | null {
+  const code = new URLSearchParams(location.search).get("code");
+  if (!code || inAndroidApp() || !onAndroid()) return null;
+  const project = new URL(SUPABASE_URL).hostname.split(".")[0];
+  if (localStorage.getItem(`sb-${project}-auth-token-code-verifier`))
+    return null;
+  return `dungeoncascade://auth?code=${encodeURIComponent(code)}`;
+}
