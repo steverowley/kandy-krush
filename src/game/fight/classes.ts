@@ -38,6 +38,8 @@ export type HeroClass = {
   strike?: number;
   /** Bulwark: extra strike per tile for each point of armour carried. */
   strikeArmour?: number;
+  /** How much more armour he can gain and carry than the others. */
+  guard?: number;
   /** Purchases per merchant visit (everyone else gets one). */
   buys?: number;
   /** The skill it starts every run with, at rank I. */
@@ -59,6 +61,7 @@ export const CLASSES: Record<ClassId, HeroClass> = {
     armour: 5,
     strike: 1,
     strikeArmour: 0.6,
+    guard: 1.5,
     skill: "bash",
     unlock: { kind: "open" },
   },

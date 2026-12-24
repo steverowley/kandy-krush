@@ -9,6 +9,8 @@ import {
   heroFor,
   monsterForFloor,
   newRun,
+  residentOf,
+  scale,
   shopClosed,
   type RunState,
 } from ".";
@@ -37,7 +39,9 @@ describe("bosses and elites", () => {
       const m = monsterForFloor(1, floor);
       expect(m.elite).toBe(true);
       expect(m.abilities).toHaveLength(1);
-      expect(m.maxHp).toBeGreaterThan(monsterForFloor(1, floor - 1).maxHp);
+      const plain = scale(residentOf(1, floor), floor);
+      expect(m.maxHp).toBeGreaterThan(plain.maxHp);
+      expect(m.damage).toBeGreaterThan(plain.damage);
     }
     expect(monsterForFloor(1, 7).abilities).toBeUndefined();
   });

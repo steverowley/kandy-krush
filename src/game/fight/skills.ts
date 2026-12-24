@@ -75,9 +75,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     suit: "coin",
     cost: 18,
     ranks: [
-      "Delay the next attack by 1 move",
-      "Delay the next attack by 2 moves",
-      "Delay the next attack by 3 moves",
+      "Delay the next attack by 1 move, once per attack",
+      "Delay the next attack by 2 moves, once per attack",
+      "Delay the next attack by 3 moves, once per attack",
     ],
   },
   thickskin: {
@@ -156,8 +156,8 @@ export const SKILLS: Record<SkillId, Skill> = {
     cls: "rogue",
     ranks: [
       "The monster loses 1% of its max health after each of your moves",
+      "The monster loses 1.5% of its max health after each of your moves",
       "The monster loses 2% of its max health after each of your moves",
-      "The monster loses 3% of its max health after each of your moves",
     ],
   },
 
@@ -171,9 +171,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     cls: "alchemist",
     target: true,
     ranks: [
-      "Turn a tile into a bomb and burn 5% of the monster's max health",
-      "Turn a tile into a bomb and burn 10% of the monster's max health",
-      "Turn a tile into a bomb and burn 15% of the monster's max health",
+      "Turn a tile into a bomb and burn 4% of the monster's max health",
+      "Turn a tile into a bomb and burn 8% of the monster's max health",
+      "Turn a tile into a bomb and burn 12% of the monster's max health",
     ],
   },
   volatile: {
@@ -199,9 +199,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     cost: 0,
     cls: "berserker",
     ranks: [
-      "Swords hit 15% harder for each quarter of health you're missing",
-      "Swords hit 25% harder for each quarter of health you're missing",
-      "Swords hit 35% harder for each quarter of health you're missing",
+      "Swords hit 10% harder for each quarter of health you're missing",
+      "Swords hit 20% harder for each quarter of health you're missing",
+      "Swords hit 30% harder for each quarter of health you're missing",
     ],
   },
   bloodlust: {
@@ -212,9 +212,9 @@ export const SKILLS: Record<SkillId, Skill> = {
     cost: 0,
     cls: "berserker",
     ranks: [
-      "Heal 10% of the damage you deal",
-      "Heal 15% of the damage you deal",
-      "Heal 20% of the damage you deal",
+      "Heal 8% of the damage you deal",
+      "Heal 12% of the damage you deal",
+      "Heal 16% of the damage you deal",
     ],
   },
 };
@@ -272,7 +272,11 @@ export function floorHeal(hero: Hero): number {
   return perRank(hero, "secondwind", SECOND_WIND);
 }
 
-/** Add a move's matched tiles to the charge of the hero's active skills. */
+/**
+ * Add a move's matched tiles to the charge of the hero's active skills.
+ * One move can only half-fill a skill, or late chains would fire every
+ * skill on every move.
+ */
 export function chargeSkills(
   hero: Hero,
   tiles: Partial<Record<Suit, number>>,
@@ -281,12 +285,17 @@ export function chargeSkills(
   if (actives.length === 0) return hero;
   const charge = { ...hero.charge };
   for (const s of actives) {
-    charge[s.id] = Math.min(s.cost, (charge[s.id] ?? 0) + (tiles[s.suit] ?? 0));
+    charge[s.id] = Math.min(
+      s.cost,
+      (charge[s.id] ?? 0) + Math.min(Math.ceil(s.cost / 2), tiles[s.suit] ?? 0),
+    );
   }
   return { ...hero, charge };
 }
 
+/** Charged and usable. Smoke Bomb only works once on each attack. */
 export const isReady = (hero: Hero, id: SkillId): boolean =>
+  !(id === "smoke" && hero.smoked) &&
   rankOf(hero, id) > 0 &&
   SKILLS[id].kind === "active" &&
   (hero.charge?.[id] ?? 0) >= SKILLS[id].cost;
@@ -348,6 +357,7 @@ export function fireSkill(
     case "smoke":
       delay = SMOKE[i];
       monster = { ...monster, countdown: monster.countdown + delay };
+      hero = { ...hero, smoked: true };
       break;
     case "backstab":
       primed = BACKSTAB[i];

@@ -22,6 +22,8 @@ const RAT: MonsterKind = {
   damage: 3,
   every: 2,
 };
+/** One blow takes three quarters of a hero's health at most. */
+const frail = { hp: 1, maxHp: 40, armour: 0, gold: 0 };
 
 const tile = ({ row, col }: Cell) =>
   document.querySelector(`[data-row="${row}"][data-col="${col}"]`)!;
@@ -86,8 +88,8 @@ describe("Fight", () => {
 
   it("shows defeat and lets you try again", async () => {
     const brute = { ...RAT, damage: 999, every: 1 };
-    render(<Fight seed={SEED} monster={brute} stepMs={0} />);
-    const shadow = newFight(SEED, brute);
+    render(<Fight seed={SEED} monster={brute} stepMs={0} hero={frail} />);
+    const shadow = newFight(SEED, brute, frail);
     const [a, b] = findValidMoves(shadow.game.board)[0]!;
     await swap(a, b);
 
@@ -156,11 +158,12 @@ describe("Fight", () => {
       <Fight
         seed={SEED}
         monster={brute}
+        hero={frail}
         stepMs={0}
         onDone={(f) => (done = f.status)}
       />,
     );
-    const [a, b] = findValidMoves(newFight(SEED, brute).game.board)[0]!;
+    const [a, b] = findValidMoves(newFight(SEED, brute, frail).game.board)[0]!;
     await swap(a, b);
     expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /continue/i }));

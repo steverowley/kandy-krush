@@ -104,33 +104,37 @@ const LOOT: Record<LootId, Loot> = {
  * so the deep floors keep up with a hero whose skills have stacked up.
  */
 export const GROWTH = {
-  hp: [0.3, 0.01],
-  damage: [0.14, 0.005],
+  hp: [0.45, 0.01],
+  damage: [0.2, 0.025],
 } as const;
 
 const grow = ([steady, curve]: readonly [number, number], floor: number) =>
   1 + steady * (floor - 1) + curve * (floor - 1) ** 2;
 
 /**
- * Past floor 10 the dungeon snowballs like the hero does: health and
- * damage multiply every floor, so only a build whose relics and skills
- * have started chaining keeps up.
+ * The dungeon keeps pace with the hero. A relic multiplies what a move can
+ * do, so monsters take a step up after each floor that gives one (5, 10,
+ * 15, 20, 25); otherwise every relic makes the next five floors a stroll.
+ * One number for each five floors, on top of GROWTH.
  */
-export const SURGE = { from: 10, hp: 1.45, damage: 1.28 } as const;
+export const TIERS = {
+  hp: [1, 5, 30, 90, 110, 130],
+  damage: [1, 1.1, 3, 3.2, 3, 2.4],
+};
 
-const surge = (rate: number, floor: number) =>
-  rate ** Math.max(0, floor - SURGE.from);
+const tier = (steps: readonly number[], floor: number) =>
+  steps[Math.min(steps.length - 1, Math.floor((floor - 1) / 5))]!;
 
 export function scale(kind: MonsterKind, floor: number): MonsterKind {
   const baseHp = Math.round(kind.maxHp * grow(GROWTH.hp, floor));
   return {
     ...kind,
-    maxHp: Math.round(baseHp * surge(SURGE.hp, floor)),
+    maxHp: Math.round(baseHp * tier(TIERS.hp, floor)),
     // Skills that hit for a share of health use this, so the surge has
     // to be beaten with real damage.
     baseHp,
     damage: Math.round(
-      kind.damage * grow(GROWTH.damage, floor) * surge(SURGE.damage, floor),
+      kind.damage * grow(GROWTH.damage, floor) * tier(TIERS.damage, floor),
     ),
   };
 }

@@ -78,6 +78,8 @@ export type Hero = {
   charge?: Partial<Record<SkillId, number>>;
   /** Backstab: the next move's swords hit this many times as hard. */
   primed?: number;
+  /** Smoke Bomb: already used against the coming attack. */
+  smoked?: boolean;
   /** XP earned this run: every matched tile is worth some. */
   xp?: number;
   /** The level reached (and paid out in skills) so far. */
@@ -187,6 +189,8 @@ export type MonsterAttack = {
   damage: number;
   /** How much of `damage` the hero's armour soaked. */
   blocked: number;
+  /** Health the hero lost: never more than WORST_BLOW of the maximum. */
+  taken: number;
   /** Riposte: damage struck back at the monster. */
   riposte: number;
   /** Riposte: health the hero got back. */
@@ -297,6 +301,37 @@ export function effectsOfWave(
   return fx;
 }
 
+/**
+ * The most one move can do for the hero, as a share of max health: heal
+ * this much, and add this much armour. Damage has no such limit. Without
+ * one, a long chain refills everything every move, and the only attack
+ * that matters is one that kills outright.
+ */
+export const RECOVERY = 0.15;
+/** The most armour a hero can carry, as a share of max health. */
+export const ARMOUR_CAP = 1;
+
+/**
+ * The most health one attack can take, as a share of max health. A full-
+ * health hero always survives the first blow, so a death is never a
+ * single surprise.
+ */
+export const WORST_BLOW = 0.75;
+
+/** What this hero can heal and block, at most. */
+export function limits(hero: Hero): {
+  heal: number;
+  gain: number;
+  armour: number;
+} {
+  const guard = (hero.cls && CLASSES[hero.cls].guard) || 1;
+  return {
+    heal: Math.ceil(hero.maxHp * RECOVERY),
+    gain: Math.ceil(hero.maxHp * RECOVERY * guard),
+    armour: Math.round(hero.maxHp * ARMOUR_CAP * guard),
+  };
+}
+
 export function newHero(): Hero {
   return { hp: HERO_MAX_HP, maxHp: HERO_MAX_HP, armour: 0, gold: 0 };
 }
@@ -312,9 +347,11 @@ export function newFight(
   hero: Hero = newHero(),
 ): FightState {
   const chosen = kind ?? pick(createRng(seed ^ 0x5bd1e995), MONSTERS);
+  const ready: Hero = { ...hero, armour: startingArmour(hero) };
+  delete ready.smoked;
   return {
     game: newGame(seed),
-    hero: { ...hero, armour: startingArmour(hero) },
+    hero: ready,
     monster: { ...chosen, hp: chosen.maxHp, countdown: chosen.every },
     status: "fighting",
   };
@@ -339,6 +376,14 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     none(),
   );
   total.damage += chain.echo;
+  // However long the chain, one move only restores so much.
+  const most = limits(state.hero);
+  total.heal = Math.min(total.heal, most.heal);
+  total.armour = Math.min(
+    total.armour,
+    most.gain,
+    Math.max(0, most.armour - state.hero.armour),
+  );
 
   const tiles: Partial<Record<Suit, number>> = {};
   let matched = 0;
@@ -401,8 +446,13 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     hero.armour = Math.floor(
       (hero.armour - blocked) * perRank(hero, "riposte", RIPOSTE_KEEP),
     );
-    hero.hp = Math.max(0, hero.hp - (damage - blocked));
+    const taken = Math.min(
+      damage - blocked,
+      Math.ceil(hero.maxHp * WORST_BLOW),
+    );
+    hero.hp = Math.max(0, hero.hp - taken);
     monster.countdown = monster.every;
+    delete hero.smoked;
     // Curse: the attack drains every skill's charge.
     let drained: number | undefined;
     if (has(monster, "curse") && hero.charge) {
@@ -431,7 +481,7 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
           )
         : 0;
     hero.hp += mended;
-    attack = { damage, blocked, riposte, mended };
+    attack = { damage, blocked, taken, riposte, mended };
     if (has(monster, "swarm")) attack.bites = 2;
     if (drained) attack.drained = drained;
     if (hero.hp === 0) status = "lost";

@@ -39,6 +39,54 @@ function runsInLine(board: Board, line: Cell[]): Run[] {
   return runs;
 }
 
+/** Does this line hold a run of 3? The quick check, with nothing built. */
+function hasRun(
+  board: Board,
+  start: number,
+  stride: number,
+  length: number,
+): boolean {
+  const { tiles } = board;
+  let suit: Suit | null = null;
+  let run = 0;
+  // Wilds at the end of the current run: they can start the next one.
+  let wilds = 0;
+  for (let n = 0, i = start; n < length; n++, i += stride) {
+    const t = tiles[i];
+    if (!t) {
+      suit = null;
+      run = wilds = 0;
+      continue;
+    }
+    if (t.kind === "wild") {
+      run++;
+      wilds++;
+    } else if (suit === null || t.suit === suit) {
+      suit = t.suit;
+      run++;
+      wilds = 0;
+    } else {
+      suit = t.suit;
+      run = wilds + 1;
+      wilds = 0;
+    }
+    if (run >= 3) return true;
+  }
+  return false;
+}
+
+const rowHasRun = (b: Board, row: number) => hasRun(b, row * b.cols, 1, b.cols);
+const colHasRun = (b: Board, col: number) => hasRun(b, col, b.cols, b.rows);
+
+/** Is there any match on the board? Much cheaper than finding them all. */
+export function hasMatch(board: Board): boolean {
+  for (let row = 0; row < board.rows; row++)
+    if (rowHasRun(board, row)) return true;
+  for (let col = 0; col < board.cols; col++)
+    if (colHasRun(board, col)) return true;
+  return false;
+}
+
 /**
  * All matches on the board. Runs of the same suit that share a cell are
  * merged into one group, so an L or T shape counts as one bigger match.
@@ -46,10 +94,12 @@ function runsInLine(board: Board, line: Cell[]): Run[] {
 export function findMatches(board: Board): MatchGroup[] {
   const runs: Run[] = [];
   for (let row = 0; row < board.rows; row++) {
+    if (!rowHasRun(board, row)) continue;
     const line = Array.from({ length: board.cols }, (_, col) => ({ row, col }));
     runs.push(...runsInLine(board, line));
   }
   for (let col = 0; col < board.cols; col++) {
+    if (!colHasRun(board, col)) continue;
     const line = Array.from({ length: board.rows }, (_, row) => ({ row, col }));
     runs.push(...runsInLine(board, line));
   }
@@ -82,12 +132,25 @@ export function findMatches(board: Board): MatchGroup[] {
 export function swapMakesMatch(board: Board, a: Cell, b: Cell): boolean {
   if (!inBounds(board, a) || !inBounds(board, b) || !isAdjacent(a, b))
     return false;
-  return findMatches(swapTiles(board, a, b)).length > 0;
+  return hasMatch(swapTiles(board, a, b));
 }
 
 /** Every swap that would make a match. Empty means the board is stuck. */
 export function findValidMoves(board: Board): [Cell, Cell][] {
   const moves: [Cell, Cell][] = [];
+  // At rest there are no matches, so a swap can only make one in the
+  // lines it touches.
+  const settled = !hasMatch(board);
+  const makesMatch = (a: Cell, b: Cell) => {
+    if (!settled) return swapMakesMatch(board, a, b);
+    if (!inBounds(board, b)) return false;
+    const next = swapTiles(board, a, b);
+    return (
+      rowHasRun(next, a.row) ||
+      colHasRun(next, a.col) ||
+      (a.row === b.row ? colHasRun(next, b.col) : rowHasRun(next, b.row))
+    );
+  };
   for (let row = 0; row < board.rows; row++) {
     for (let col = 0; col < board.cols; col++) {
       const a = { row, col };
@@ -95,7 +158,7 @@ export function findValidMoves(board: Board): [Cell, Cell][] {
         { row, col: col + 1 },
         { row: row + 1, col },
       ]) {
-        if (swapMakesMatch(board, a, b)) moves.push([a, b]);
+        if (makesMatch(a, b)) moves.push([a, b]);
       }
     }
   }

@@ -250,10 +250,29 @@ floors 5, 15 and 25. Abilities are listed under the monster's name.
 | Bone Lord  | Bone Ward (at half health: a ward soaking 20%), Enrage (×1.5 below 30%)           |
 | Elites     | One of Swarm, Curse (attacks drain 4 skill charge), Regenerate, Enrage, Bone Ward |
 
-Shield Bash now spends the armour it uses, so armour can't be stacked
-into one-shots. With bosses, elites and the one-purchase merchant, the
-balance bot clears the Descent 35% to 45% of the time with every class
-(it was 71% to 76%): meant to feel hard, as the genre should.
+Shield Bash spends the armour it uses, so armour can't be stacked into
+one-shots.
+
+## Difficulty (v0.11.0)
+
+Power is meant to feel broken; safety isn't. Damage has no ceiling, but
+staying alive does, so the deep floors are won by timing and not by chains
+alone:
+
+- **Recovery:** one move heals at most 15% of max health and adds at most
+  15% as armour, however long the chain. Armour stops at max health. The
+  Knight gains and carries half as much again.
+- **No single surprise:** one attack takes at most 75% of max health.
+- **Skills:** one move can only half-charge a skill. Smoke Bomb works once on
+  each attack (late chains used to recharge it every move, so monsters never
+  attacked at all: without it, every class's clear rate was 0%).
+- **Tiers:** each relic multiplies the hero's damage by 3 to 5, so monsters
+  step up after floors 5, 10, 15, 20 and 25 (`TIERS` in `run.ts`).
+
+Balance bot, 150 runs a class: Knight 42%, Rogue 40%, Alchemist 45%,
+Berserker 39%. With every gem upgrade bought (80 runs): 56% to 64%. Before,
+the same bot had the Rogue at 70% and the Knight at 13%. Ordinary fights
+last about 5 to 12 moves on average, and bosses up to about 30.
 
 ## The endgame: Overdrive (part 1 built)
 
@@ -286,10 +305,10 @@ feedback loop is the Vampire Survivors feeling. Up to 20 relic effects
 per move (40 in a frenzy). A wave's chain bonus stops growing at ×3, so
 long chains add hits rather than multiplying them.
 
-**The dungeon snowballs too.** Past floor 10, monster health and damage
-multiply every floor, so only a build that has started chaining keeps
+**The dungeon snowballs too.** After every relic, monster health and
+damage take a step up (see Difficulty), so only a build that has started chaining keeps
 up. Skills that hit for a share of a monster's health (Fireball, Shield
-Bash, Firebomb, Poison) use its health before that surge.
+Bash, Firebomb, Poison) use its health before that step.
 
 **2. Evolutions.** A rank III skill plus the matching relic evolves into
 something much bigger, shown with a full-screen moment:

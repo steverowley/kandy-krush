@@ -59,8 +59,11 @@ const wave = (suit: Suit, n: number, bombBlasts = 0) =>
     bombBlasts,
   }) as unknown as CascadeStep;
 
-const full = (hero: Hero): Hero =>
-  chargeSkills(hero, { sword: 99, shield: 99, potion: 99, coin: 99 });
+const full = (hero: Hero): Hero => {
+  // One move half-fills a skill at most.
+  const all = { sword: 99, shield: 99, potion: 99, coin: 99 };
+  return chargeSkills(chargeSkills(hero, all), all);
+};
 
 /** Play the fight's first valid move. */
 function firstMove(f: FightState) {
