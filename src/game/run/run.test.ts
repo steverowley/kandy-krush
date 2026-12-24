@@ -6,7 +6,7 @@ import {
   chooseSkill,
   drawOffers,
   levelFor,
-  xpFor,
+  chooseRelic,
   xpForLevel,
   applyLoot,
   chooseLoot,
@@ -76,6 +76,8 @@ describe("a run", () => {
       gold: 0,
       cls: "rogue",
       skills: { backstab: 1 },
+      xp: 0,
+      level: 1,
     });
   });
 
@@ -133,30 +135,23 @@ describe("applyLoot", () => {
 });
 
 describe("experience", () => {
-  it("grows with depth, and bosses give triple", () => {
-    expect(xpFor(1)).toBe(12);
-    expect(xpFor(9)).toBe(28);
-    expect(xpFor(10)).toBe(90);
-  });
-
-  it("needs 20 XP for level 2, then 10 more each level", () => {
-    expect([2, 3, 4].map(xpForLevel)).toEqual([20, 50, 90]);
+  it("needs 25 XP for level 2, then 16 more each level", () => {
+    expect([2, 3, 4].map(xpForLevel)).toEqual([25, 66, 123]);
     expect(levelFor(0)).toBe(1);
-    expect(levelFor(19)).toBe(1);
-    expect(levelFor(20)).toBe(2);
-    expect(levelFor(95)).toBe(4);
+    expect(levelFor(24)).toBe(1);
+    expect(levelFor(25)).toBe(2);
+    expect(levelFor(130)).toBe(4);
   });
 });
 
 describe("levelling up", () => {
-  /** A run on `floor` with `xp` already earned. */
-  const at = (floor: number, xp: number): RunState => {
-    const run = { ...newRun(3), floor, xp };
-    return { ...run, level: levelFor(xp) };
-  };
+  /** A run on `floor` at level 1. */
+  const at = (floor: number): RunState => newRun(3) && { ...newRun(3), floor };
+  /** A hero who has earned `xp` in the fight but not yet spent it. */
+  const earned = (xp: number, hp = 40) => ({ ...newHero(), hp, xp, level: 1 });
 
-  it("offers a skill, then the floor's rewards", () => {
-    const run = endFight(at(2, 12), { ...newHero(), hp: 20 }, true);
+  it("offers a skill for a level earned on the final move, then the rewards", () => {
+    const run = endFight(at(2), earned(30, 20), true);
     expect(run).toMatchObject({ stage: "level", level: 2, pending: 1 });
     expect(run.hero).toMatchObject({ maxHp: 40 + LEVEL_HP, hp: 20 + LEVEL_HP });
     expect(run.offers).toHaveLength(3);
@@ -170,13 +165,26 @@ describe("levelling up", () => {
   });
 
   it("asks once per level gained", () => {
-    // Beating the floor-10 boss (90 XP) from 45 XP: level 2 → 4.
-    const run = endFight(at(10, 45), newHero(), true);
-    expect(run).toMatchObject({ stage: "level", level: 4, pending: 2 });
+    const run = endFight(at(4), earned(70), true);
+    expect(run).toMatchObject({ stage: "level", level: 3, pending: 2 });
     const second = chooseSkill(run, run.offers[0]!.id);
     expect(second).toMatchObject({ stage: "level", pending: 1 });
     const done = chooseSkill(second, second.offers[0]!.id);
     expect(done.stage).toBe("loot");
+  });
+
+  it("offers a relic after an elite or boss, before the rewards", () => {
+    const run = endFight(at(5), newHero(), true);
+    expect(run.stage).toBe("relic");
+    expect(run.relicOffers).toHaveLength(3);
+    const id = run.relicOffers![0]!;
+    const next = chooseRelic(run, id);
+    expect(next.hero.relics).toEqual([id]);
+    expect(next.stage).toBe("loot");
+    expect(endFight(at(6), newHero(), true).stage).toBe("loot");
+    // Never a relic the hero already has.
+    const owned = endFight(at(10), { ...newHero(), relics: [id] }, true);
+    expect(owned.relicOffers).not.toContain(id);
   });
 
   it("offers upgrades for learned skills, never past rank III", () => {
@@ -216,12 +224,12 @@ describe("levelling up", () => {
       thickskin: 3,
       secondwind: 3,
     } as const;
-    const run = endFight(at(2, 12), { ...newHero(), skills }, true);
+    const run = endFight(at(2), { ...earned(30), skills }, true);
     expect(run.stage).toBe("loot");
   });
 
   it("ignores a skill that isn't on offer", () => {
-    const run = endFight(at(2, 12), newHero(), true);
+    const run = endFight(at(2), earned(30), true);
     const missing = (
       ["fireball", "bash", "mend", "smoke", "thickskin", "secondwind"] as const
     ).find((id) => !run.offers.some((o) => o.id === id))!;

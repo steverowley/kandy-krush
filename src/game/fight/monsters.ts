@@ -56,6 +56,11 @@ export type MonsterKind = {
   boss?: boolean;
   /** Elites guard floors 5, 15 and 25: tougher, with one ability. */
   elite?: boolean;
+  /**
+   * Health before the deep floors' surge. Skills that hit for a share of
+   * a monster's health use this, so they can't shrug the surge off.
+   */
+  baseHp?: number;
   abilities?: AbilityId[];
 };
 

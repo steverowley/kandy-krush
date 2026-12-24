@@ -36,11 +36,12 @@ export function resolveCascades(
   start: Board,
   deck: Deck,
   focus: Cell[] = [],
+  firstDepth = 1,
 ): { board: Board; steps: CascadeStep[] } {
   let board = start;
   const steps: CascadeStep[] = [];
 
-  for (let depth = 1; depth <= 100; depth++) {
+  for (let depth = firstDepth; depth <= firstDepth + 99; depth++) {
     const matches = findMatches(board);
     if (matches.length === 0) break;
 
@@ -59,7 +60,7 @@ export function resolveCascades(
       );
       if (free.length === 0) continue;
       const cell =
-        (depth === 1
+        (depth === firstDepth
           ? free.find((c) => focus.some((f) => sameCell(f, c)))
           : undefined) ?? free[Math.floor(free.length / 2)]!;
       planted.push({
@@ -121,4 +122,77 @@ export function resolveCascades(
   }
 
   return { board, steps };
+}
+
+/**
+ * Clear `cells` because something other than a match struck them (a
+ * relic's lightning, fire…), then let the board fall and cascade as
+ * usual. Struck bombs go off, and can set off others. The struck tiles
+ * are reported as `matches` (grouped by suit) so they act as if matched;
+ * tiles a bomb catches only count as blasts, as with a normal match.
+ */
+export function strike(
+  start: Board,
+  deck: Deck,
+  cells: Cell[],
+  depth: number,
+  proc: string,
+): { board: Board; steps: CascadeStep[] } {
+  const struck = cells.filter((c, i) => {
+    const t = start.tiles[index(start, c)];
+    return t && cells.findIndex((d) => sameCell(c, d)) === i;
+  });
+  if (struck.length === 0) return { board: start, steps: [] };
+
+  const clear = new Set(struck.map((c) => index(start, c)));
+  let bombBlasts = 0;
+  let frontier = [...clear];
+  while (frontier.length > 0) {
+    const next: number[] = [];
+    for (const i of frontier) {
+      if (start.tiles[i]?.kind !== "bomb") continue;
+      bombBlasts++;
+      const { row, col } = cellAt(start, i);
+      const line = [
+        ...Array.from({ length: start.cols }, (_, c) => row * start.cols + c),
+        ...Array.from({ length: start.rows }, (_, r) => r * start.cols + col),
+      ];
+      for (const j of line) {
+        if (clear.has(j)) continue;
+        clear.add(j);
+        next.push(j);
+      }
+    }
+    frontier = next;
+  }
+
+  const groups = new Map<string, Cell[]>();
+  for (const c of struck) {
+    const suit = start.tiles[index(start, c)]!.suit;
+    groups.set(suit, [...(groups.get(suit) ?? []), c]);
+  }
+  const matches = [...groups].map(([suit, cs]) => ({
+    suit: suit as Tile["suit"],
+    cells: cs,
+  }));
+
+  const tiles = start.tiles.slice();
+  for (const i of clear) tiles[i] = null;
+  const board = collapseAndRefill({ ...start, tiles }, deck);
+  const { chips, mult, score } = scoreWave(clear.size, bombBlasts, [], depth);
+  const first: CascadeStep = {
+    depth,
+    matches,
+    cleared: [...clear].sort((a, b) => a - b).map((i) => cellAt(start, i)),
+    planted: [],
+    bombBlasts,
+    chips,
+    mult,
+    score,
+    board,
+    proc,
+    procCells: struck,
+  };
+  const rest = resolveCascades(board, deck, [], depth + 1);
+  return { board: rest.board, steps: [first, ...rest.steps] };
 }

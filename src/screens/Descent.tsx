@@ -7,6 +7,7 @@ import {
   buy,
   buysPerVisit,
   chooseLoot,
+  chooseRelic,
   chooseSkill,
   clearRun,
   endFight,
@@ -25,6 +26,7 @@ import {
 } from "../game/run";
 import {
   CLASSES,
+  RELICS,
   SKILLS,
   newlyUnlocked,
   type ClassId,
@@ -39,6 +41,7 @@ import { Divider } from "../components/Ornaments";
 import { TileIcon } from "../game/view/TileIcon";
 import { ClassSelect } from "./ClassSelect";
 import { Fight } from "./Fight";
+import { RelicIcon } from "../art/RelicIcon";
 import "./Descent.css";
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
@@ -295,6 +298,46 @@ export function Descent({
                     </span>
                   </span>
                   <span class="loot__text">{skill.ranks[rank - 1]}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </main>
+    );
+  }
+
+  if (run.stage === "relic") {
+    return (
+      <main class="descent">
+        <p class="descent__eyebrow">
+          {isBossFloor(run.floor) ? "The boss is slain" : "The elite falls"}
+        </p>
+        <h1 class="descent__title">Claim a relic</h1>
+        <Divider />
+        <p class="descent__hero">
+          Relics react to the board. Their effects set off cascades, which set
+          off more relics.
+        </p>
+        <ul class="loot" role="list">
+          {(run.relicOffers ?? []).map((id) => {
+            const relic = RELICS[id];
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  class="loot__card relic-card"
+                  onClick={() => {
+                    sound.levelUp();
+                    setRun(chooseRelic(run, id));
+                  }}
+                >
+                  <RelicIcon id={id} size={40} />
+                  <span class="loot__name">
+                    {relic.name}
+                    <span class="loot__tag">Relic</span>
+                  </span>
+                  <span class="loot__text">{relic.text}</span>
                 </button>
               </li>
             );

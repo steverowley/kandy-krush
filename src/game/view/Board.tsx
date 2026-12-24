@@ -8,8 +8,13 @@ export function tileLabel(tile: Tile): string {
   return tile.kind === "bomb" ? `${tile.suit}, bomb` : tile.suit;
 }
 
+/** A relic's effect to draw over the board for a moment. */
+export type BoardFx = { id: number; kind: string; cells: Cell[] };
+
 type Props = {
   board: BoardData;
+  /** Relic effects playing right now (lightning, fire…). */
+  effects?: BoardFx[];
   selected: Cell | null;
   /** Cells flashing because they're about to clear. */
   clearing: Set<number>;
@@ -22,6 +27,7 @@ const SWIPE_PX = 18;
 
 export function Board({
   board,
+  effects = [],
   selected,
   clearing,
   busy,
@@ -169,6 +175,67 @@ export function Board({
           </button>
         );
       })}
+      {effects.length > 0 && (
+        <svg
+          class="board-fx"
+          viewBox={`0 0 ${board.cols} ${board.rows}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {effects.map((fx) => (
+            <Effect key={fx.id} fx={fx} />
+          ))}
+        </svg>
+      )}
     </div>
+  );
+}
+
+const centre = (c: Cell) => ({ x: c.col + 0.5, y: c.row + 0.5 });
+
+/** One relic effect, in board units (one cell = 1). */
+function Effect({ fx }: { fx: BoardFx }) {
+  const pts = fx.cells.map(centre);
+  if (fx.kind === "storm") {
+    // A jagged bolt from the top of the board through every struck tile.
+    const path: string[] = [];
+    let prev = { x: pts[0]?.x ?? 0, y: -0.5 };
+    for (const p of pts) {
+      const jag = (((p.x * 7 + p.y * 3) * 10) % 9) / 9 - 0.5;
+      const mx = (prev.x + p.x) / 2 + jag;
+      const my = (prev.y + p.y) / 2;
+      path.push(`L${mx.toFixed(2)},${my.toFixed(2)} L${p.x},${p.y}`);
+      prev = p;
+    }
+    return (
+      <g class="fx fx--storm">
+        <path d={`M${pts[0]?.x ?? 0},-0.5 ${path.join(" ")}`} />
+        {pts.map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r="0.45" />
+        ))}
+      </g>
+    );
+  }
+  if (fx.kind === "bell") {
+    return (
+      <g class="fx fx--bell">
+        {pts.map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r="0.42" />
+        ))}
+      </g>
+    );
+  }
+  // Fire, mirrored bombs and gilding: a burst on each tile.
+  return (
+    <g class={`fx fx--${fx.kind}`}>
+      {pts.map((p, i) => (
+        <g key={i}>
+          <circle cx={p.x} cy={p.y} r="0.5" />
+          {fx.kind === "mirror" && (
+            <path d={`M${p.x},0 V${100} M0,${p.y} H${100}`} class="fx__cross" />
+          )}
+        </g>
+      ))}
+    </g>
   );
 }

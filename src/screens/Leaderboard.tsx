@@ -1,7 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { Divider } from "../components/Ornaments";
 import { CLASSES, CLASS_IDS, type ClassId } from "../game/fight";
-import { FLOORS } from "../game/run";
 import { TileIcon } from "../game/view/TileIcon";
 import { fetchBoard, whoAmI, type BoardRow } from "../online/online";
 import "./Descent.css";
@@ -47,7 +46,7 @@ export function Leaderboard({ onAccount, onBack }: Props) {
   }, [tab]);
 
   return (
-    <main class="descent board-screen">
+    <main class="descent ranks-screen">
       <p class="descent__eyebrow">The Descent</p>
       <h1 class="descent__title">Leaderboards</h1>
       <Divider />
@@ -80,34 +79,43 @@ export function Leaderboard({ onAccount, onBack }: Props) {
       ) : rows.length === 0 ? (
         <p class="descent__hero">No runs posted yet. Yours could be first.</p>
       ) : (
-        <ol
-          class="board"
-          aria-label={`${TABS.find((t) => t.id === tab)!.label} leaderboard`}
-        >
-          {rows.map((r, i) => (
-            <li
-              key={r.user_id + r.cls}
-              class={`board__row${r.user_id === me ? " is-me" : ""}`}
-            >
-              <span class="board__rank">{i + 1}</span>
-              <TileIcon suit={CLASSES[r.cls]?.suit ?? "sword"} />
-              <span class="board__name">
-                {r.name}
-                {tab === "overall" && (
-                  <span class="board__cls">{CLASSES[r.cls]?.name}</span>
-                )}
-              </span>
-              <span class="board__floor">
-                {r.won ? "Cleared" : `Floor ${r.floor}`}
-                <span class="board__moves">
-                  {r.won || r.floor === FLOORS
-                    ? `${r.moves} moves`
-                    : `Lv ${r.level}`}
+        <div class="ranks-wrap">
+          <p class="ranks__head" aria-hidden="true">
+            <span>Hero</span>
+            <span>Deepest</span>
+          </p>
+          <ol
+            class="ranks"
+            aria-label={`${TABS.find((t) => t.id === tab)!.label} leaderboard`}
+          >
+            {rows.map((r, i) => (
+              <li
+                key={r.user_id + r.cls}
+                class={[
+                  "rank-row",
+                  i < 3 && `rank-row--top rank-row--${i + 1}`,
+                  r.user_id === me && "is-me",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <span class="rank-row__place">{i + 1}</span>
+                <TileIcon suit={CLASSES[r.cls]?.suit ?? "sword"} />
+                <span class="rank-row__name">
+                  {r.name}
+                  {r.user_id === me && <span class="rank-row__you">You</span>}
+                  <span class="rank-row__cls">
+                    {CLASSES[r.cls]?.name} · Lv {r.level}
+                  </span>
                 </span>
-              </span>
-            </li>
-          ))}
-        </ol>
+                <span class={`rank-row__depth${r.won ? " is-cleared" : ""}`}>
+                  {r.won ? "Cleared" : `Floor ${r.floor}`}
+                  <span class="rank-row__moves">{r.moves} moves</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
 
       <div class="descent__actions">

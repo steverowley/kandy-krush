@@ -1,6 +1,13 @@
 import {
+  convertTiles,
   newGame,
+  plantBomb,
+  randomCells,
+  roll,
+  strikeTiles,
   trySwap,
+  type Aftermath,
+  type Tile,
   type CascadeStep,
   type Cell,
   type GameState,
@@ -8,6 +15,17 @@ import {
 } from "../engine";
 import { createRng, pick } from "../engine/rng";
 import { CLASS_FOCUS, CLASSES, type ClassId } from "./classes";
+import { XP_PER_TILE } from "./levels";
+import {
+  ECHO_WAVES,
+  EMBER_TILES,
+  FANG_TILES,
+  FRENZY_PROC_CAP,
+  PROC_CAP,
+  PROC_CHANCE,
+  STORM_TILES,
+  type RelicId,
+} from "./relics";
 import {
   CURSE_DRAIN,
   DIVIDE_HEAL,
@@ -60,6 +78,18 @@ export type Hero = {
   charge?: Partial<Record<SkillId, number>>;
   /** Backstab: the next move's swords hit this many times as hard. */
   primed?: number;
+  /** XP earned this run: every matched tile is worth some. */
+  xp?: number;
+  /** The level reached (and paid out in skills) so far. */
+  level?: number;
+  /** XP multiplier from permanent upgrades. */
+  xpRate?: number;
+  /** Relics carried, won from elites and bosses. */
+  relics?: RelicId[];
+  /** The Overdrive meter, 0 to 100. Big chains and relics fill it. */
+  overdrive?: number;
+  /** Overdrive: moves of frenzy left (relics fire twice as often, tiles hit twice as hard). */
+  frenzy?: number;
 };
 
 export type Monster = MonsterKind & {
@@ -73,6 +103,9 @@ export type Monster = MonsterKind & {
 };
 
 const has = (m: Monster, id: AbilityId) => m.abilities?.includes(id) ?? false;
+
+/** What "a share of the monster's health" means: its health before the surge. */
+export const shareBase = (m: MonsterKind): number => m.baseHp ?? m.maxHp;
 
 /** Damage a monster, a ward soaking it first. Returns how much the ward took. */
 export function hurt(monster: Monster, damage: number): number {
@@ -138,6 +171,8 @@ export type FightState = {
   hero: Hero;
   monster: Monster;
   status: FightStatus;
+  /** The Grave Bell has rung this fight. */
+  rung?: boolean;
 };
 
 /** What a wave (or a whole move) did. */
@@ -177,6 +212,14 @@ export type TurnResult =
       warded: number;
       /** What the monster's abilities did, in words. */
       events: string[];
+      /** Relic effects that went off this move. */
+      procs: number;
+      /** Echo Stone: damage of the first wave, struck again. */
+      echo: number;
+      /** XP earned this move. */
+      xp: number;
+      /** The Overdrive meter filled this move: frenzy starts. */
+      surged: boolean;
       /** Set when the monster struck back after this move. */
       attack?: MonsterAttack;
       reshuffled: boolean;
@@ -204,9 +247,11 @@ const EFFECT_OF: Record<Suit, keyof Effects> = {
 
 const none = (): Effects => ({ damage: 0, armour: 0, heal: 0, gold: 0 });
 
-/** Deeper cascade waves hit harder: ×1, ×1.25, ×1.5, ×1.75… */
+/** Deeper cascade waves hit harder: ×1, ×1.25, ×1.5… up to ×3. */
+export const MAX_WAVE_FACTOR = 3;
+
 export function waveFactor(depth: number): number {
-  return 1 + 0.25 * (depth - 1);
+  return Math.min(MAX_WAVE_FACTOR, 1 + 0.25 * (depth - 1));
 }
 
 /** Rage: quarters of health missing, 0 to 3. */
@@ -229,16 +274,22 @@ export function effectsOfWave(
   const cls = hero.cls ? CLASSES[hero.cls] : null;
   const focus = cls?.suit ?? null;
   const swords = swordFactor(hero);
+  const frenzy = (hero.frenzy ?? 0) > 0 ? FRENZY_POWER : 1;
   for (const group of step.matches) {
-    let power = TILE_POWER[group.suit] + (hero.bonus?.[group.suit] ?? 0);
+    let power =
+      (TILE_POWER[group.suit] + (hero.bonus?.[group.suit] ?? 0)) * frenzy;
     if (group.suit === focus) power *= CLASS_FOCUS;
     if (group.suit === "sword") power *= swords;
     fx[EFFECT_OF[group.suit]] += Math.round(
       group.cells.length * power * factor,
     );
-    // The Rogue's coins strike as well as pay.
-    if (group.suit === focus && cls?.strike)
-      fx.damage += Math.round(group.cells.length * cls.strike * factor);
+    // The Rogue's coins and the Knight's shields strike as well. The
+    // Knight's hit harder the more armour he's carrying (Bulwark).
+    if (group.suit === focus && cls?.strike) {
+      const strike =
+        (cls.strike + hero.armour * (cls.strikeArmour ?? 0)) * frenzy;
+      fx.damage += Math.round(group.cells.length * strike * factor);
+    }
   }
   fx.damage +=
     step.bombBlasts * (BOMB_DAMAGE + perRank(hero, "volatile", VOLATILE));
@@ -275,7 +326,9 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
   const move = trySwap(state.game, a, b);
   if (!move.ok) return move;
 
-  const waves = move.steps.map((step) => effectsOfWave(step, state.hero));
+  const chain = runRelics(move.state, move.steps, state);
+  const steps = chain.steps;
+  const waves = steps.map((step) => effectsOfWave(step, state.hero));
   const total = waves.reduce(
     (sum, w) => ({
       damage: sum.damage + w.damage,
@@ -285,17 +338,41 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     }),
     none(),
   );
+  total.damage += chain.echo;
 
   const tiles: Partial<Record<Suit, number>> = {};
-  for (const step of move.steps)
-    for (const group of step.matches)
+  let matched = 0;
+  for (const step of steps)
+    for (const group of step.matches) {
       tiles[group.suit] = (tiles[group.suit] ?? 0) + group.cells.length;
+      matched += group.cells.length;
+    }
+  const xp = Math.round(matched * XP_PER_TILE * (state.hero.xpRate ?? 1));
+
+  // Overdrive: chains and relic effects fill the meter; when it's full,
+  // the next few moves are a frenzy.
+  let overdrive = state.hero.overdrive ?? 0;
+  let frenzy = state.hero.frenzy ?? 0;
+  let surged = false;
+  if (frenzy > 0) frenzy--;
+  else {
+    overdrive += OVERDRIVE_PER_WAVE * (steps.length - 1);
+    overdrive += OVERDRIVE_PER_PROC * chain.procs;
+    if (overdrive >= OVERDRIVE_FULL) {
+      overdrive = 0;
+      frenzy = FRENZY_MOVES;
+      surged = true;
+    }
+  }
 
   const hero: Hero = {
     ...chargeSkills(state.hero, tiles),
     hp: Math.min(state.hero.maxHp, state.hero.hp + total.heal),
     armour: state.hero.armour + total.armour,
     gold: state.hero.gold + total.gold,
+    xp: (state.hero.xp ?? 0) + xp,
+    overdrive,
+    frenzy,
   };
   // A Backstab is spent on the move after it, swords or not.
   delete hero.primed;
@@ -307,7 +384,7 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
     monster.hp > 0
       ? Math.min(
           monster.hp,
-          Math.round(monster.maxHp * perRank(hero, "poison", POISON)),
+          Math.round(shareBase(monster) * perRank(hero, "poison", POISON)),
         )
       : 0;
   warded += hurt(monster, poison);
@@ -363,14 +440,139 @@ export function playTurn(state: FightState, a: Cell, b: Cell): TurnResult {
 
   return {
     ok: true,
-    state: { game: move.state, hero, monster, status },
-    steps: move.steps,
+    state: { game: chain.game, hero, monster, status, rung: chain.rung },
+    steps,
     waves,
     total,
     poison,
     warded,
     events,
+    procs: chain.procs,
+    echo: chain.echo,
+    xp,
+    surged,
     attack,
     reshuffled: move.reshuffled,
   };
+}
+
+/** Overdrive: how the meter fills, and what a frenzy does. */
+export const OVERDRIVE_FULL = 100;
+export const OVERDRIVE_PER_WAVE = 6;
+export const OVERDRIVE_PER_PROC = 5;
+export const FRENZY_MOVES = 3;
+export const FRENZY_POWER = 2;
+/** The Grave Bell rings when the monster drops to this share of its health. */
+export const BELL_AT = 0.25;
+
+type Chain = {
+  game: GameState;
+  steps: CascadeStep[];
+  procs: number;
+  echo: number;
+  rung: boolean;
+};
+
+/**
+ * Let the hero's relics react to a move's cascade. Each wave can set
+ * relics off; their effects clear tiles, which cascade into new waves,
+ * which can set off more relics, up to a cap per move. New waves follow
+ * the ones already played, on the board as it now stands. Pure.
+ */
+function runRelics(
+  start: GameState,
+  first: CascadeStep[],
+  state: FightState,
+): Chain {
+  const { hero, monster } = state;
+  const relics = new Set(hero.relics ?? []);
+  // The bell rings at most once per move (every move, while it's low).
+  let rung = false;
+  if (relics.size === 0)
+    return { game: start, steps: first, procs: 0, echo: 0, rung };
+
+  const frenzied = (hero.frenzy ?? 0) > 0;
+  const boost = frenzied ? 2 : 1;
+  const cap = frenzied ? FRENZY_PROC_CAP : PROC_CAP;
+  let game = start;
+  const steps = [...first];
+  let procs = 0;
+  let dealt = 0;
+
+  const depth = () => steps[steps.length - 1]!.depth + 1;
+  const chance = (p: number) => {
+    const r = roll(game, Math.min(1, p * boost));
+    game = r.state;
+    return r.hit;
+  };
+  const pickCells = (n: number, keep?: (t: Tile) => boolean) => {
+    const r = randomCells(game, n, keep);
+    game = r.state;
+    return r.cells;
+  };
+  const apply = (after: Aftermath) => {
+    game = after.state;
+    steps.push(...after.steps);
+    procs++;
+  };
+
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i]!;
+    dealt += effectsOfWave(step, hero).damage;
+
+    if (
+      procs < cap &&
+      relics.has("storm") &&
+      !step.proc &&
+      step.matches.some((g) => g.cells.length >= 4) &&
+      chance(PROC_CHANCE.storm)
+    )
+      apply(strikeTiles(game, pickCells(STORM_TILES), depth(), "storm"));
+
+    if (procs < cap && relics.has("ember") && chance(PROC_CHANCE.ember))
+      apply(strikeTiles(game, pickCells(EMBER_TILES), depth(), "ember"));
+
+    if (relics.has("mirror"))
+      for (let b = 0; b < Math.min(2, step.bombBlasts); b++) {
+        if (procs >= cap || !chance(PROC_CHANCE.mirror)) continue;
+        const [cell] = pickCells(1, (t) => t.kind !== "bomb");
+        const armed = cell && plantBomb(game, cell);
+        if (armed) apply(strikeTiles(armed, [cell], depth(), "mirror"));
+      }
+
+    if (
+      procs < cap &&
+      relics.has("fang") &&
+      step.matches.some((g) => g.suit === "coin") &&
+      chance(PROC_CHANCE.fang)
+    )
+      apply(
+        convertTiles(
+          game,
+          pickCells(FANG_TILES, (t) => !t.kind),
+          "wild",
+          depth(),
+        ),
+      );
+
+    // Once the cascade has played out: the Grave Bell, once per move.
+    if (i === steps.length - 1 && relics.has("bell") && !rung && procs < cap) {
+      const left = monster.hp - dealt;
+      if (left > 0 && left <= monster.maxHp * BELL_AT) {
+        rung = true;
+        const swords: Cell[] = [];
+        game.board.tiles.forEach((t, j) => {
+          if (t?.suit === "sword")
+            swords.push({
+              row: Math.floor(j / game.board.cols),
+              col: j % game.board.cols,
+            });
+        });
+        apply(strikeTiles(game, swords, depth(), "bell"));
+      }
+    }
+  }
+
+  const echo = relics.has("echo") && steps.length >= ECHO_WAVES ? dealt : 0;
+  return { game, steps, procs, echo, rung };
 }

@@ -230,28 +230,41 @@ into one-shots. With bosses, elites and the one-purchase merchant, the
 balance bot clears the Descent 35% to 45% of the time with every class
 (it was 71% to 76%): meant to feel hard, as the genre should.
 
-## The endgame: Overdrive _(proposal)_
+## The endgame: Overdrive (part 1 built)
 
 The late game should feel like Vampire Survivors: by floor 25 the board
 is a storm of procs, chains and explosions the player set in motion and
 can barely follow. The match-three board stays the input; what changes
 is how much each move sets off.
 
-**1. Relics with procs.** Relics (from loot, bosses and the merchant) are
-passive items that trigger on board events, not just stat bumps:
+**Levelling, mid-fight.** Every tile matched (or struck by a relic) is a
+point of XP, so levels come often: 25 XP for level 2, then 16 more each
+level. Each level pauses the fight for a pick of three skills or class
+upgrades and adds 4 max health. Levels earned on a fight's last move are
+picked between floors.
 
-| Relic        | Trigger            | Effect                                                 |
-| ------------ | ------------------ | ------------------------------------------------------ |
-| Storm Rod    | Match of 4+        | Lightning jumps between 3 random tiles, clearing them  |
-| Ember Ring   | Every cascade wave | 15% chance a random tile bursts into flame (clears it) |
-| Echo Stone   | Chain of 4+ waves  | Replays the first wave's damage                        |
-| Gilded Fang  | Coin match         | 10% chance each coin turns into a wild                 |
-| Grave Bell   | Monster below 25%  | Every sword tile on the board strikes once             |
-| Mirror Shard | Bomb goes off      | Fires a second, smaller bomb on a random tile          |
+**1. Relics with procs (built).** Every elite and boss offers a pick of
+three relics, before the usual rewards. They're meant to feel broken:
 
-Procs clear tiles, so they **start new cascades**, which **trigger more
-procs**. That feedback loop is the Vampire Survivors feeling. A per-move
-safety cap stops infinite loops.
+| Relic        | Trigger            | Effect                                             |
+| ------------ | ------------------ | -------------------------------------------------- |
+| Storm Rod    | Match of 4+        | Lightning strikes 5 random tiles, every time       |
+| Ember Ring   | Every cascade wave | 40% chance 2 tiles burst into flame                |
+| Echo Stone   | Chain of 3+ waves  | The whole move's damage strikes again              |
+| Gilded Fang  | Coin match         | 50% chance 2 tiles turn wild                       |
+| Grave Bell   | Monster below 25%  | Every sword on the board strikes, after every move |
+| Mirror Shard | Bomb goes off      | 60% chance another bomb goes off somewhere         |
+
+Struck tiles act as if matched (they heal, armour, pay and charge
+skills), then the board cascades, which can set off more relics: that
+feedback loop is the Vampire Survivors feeling. Up to 20 relic effects
+per move (40 in a frenzy). A wave's chain bonus stops growing at ×3, so
+long chains add hits rather than multiplying them.
+
+**The dungeon snowballs too.** Past floor 10, monster health and damage
+multiply every floor, so only a build that has started chaining keeps
+up. Skills that hit for a share of a monster's health (Fireball, Shield
+Bash, Firebomb, Poison) use its health before that surge.
 
 **2. Evolutions.** A rank III skill plus the matching relic evolves into
 something much bigger, shown with a full-screen moment:
@@ -267,21 +280,20 @@ something much bigger, shown with a full-screen moment:
 - Rage III + Grave Bell → **Bloodstorm**: below half health, every
   sword match echoes twice.
 
-**3. Overdrive.** Big chains fill an Overdrive meter. When it's full,
-the next three moves are frenzied: every proc chance doubles, tiles are
-worth double, and the board shakes and glows.
+**3. Overdrive (built).** Chains (6 a wave) and relic effects (5 each)
+fill the Overdrive meter. When it's full, the next three moves are a
+frenzy: relic chances double, tiles hit twice as hard, the board burns.
 
 **4. The Abyss.** After floor 30, an endless descent with no cap.
 Monsters scale forever and relic slots keep opening. It gets its own
 leaderboard: deepest Abyss floor.
 
-**5. Making it read.** A particle layer over the board (lightning arcs,
-embers, meteor trails), a big combo counter ("×14 CHAIN"), damage
-numbers that stack, screen shake that scales with the chain. Particles
-are capped so iPhones stay smooth, and "reduce motion" calms it all.
+**5. Making it read (built).** Lightning bolts, fire bursts, bomb
+crosses and tolling swords drawn over the board as each relic goes off;
+a big "×7 chain" counter; screen shake that grows with the chain; the
+fight log names each relic. "Reduce motion" calms it all.
 
-**Build order:** relics and procs (with the safety cap) → particles and
-combo counter → evolutions → Overdrive → the Abyss.
+**Still to build:** evolutions (2), the Abyss (4).
 
 ## What changes from the earlier rebuild
 

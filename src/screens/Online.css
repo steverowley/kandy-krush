@@ -49,28 +49,29 @@
   color: var(--red);
 }
 
-/* Tabs: one per board, scrolling sideways on narrow phones. */
+/* Tabs: one per board. They wrap onto two rows on a phone, so every
+   board is always in view (no hidden sideways scroll). */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
   width: min(94vw, 460px);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .tab {
-  flex: 0 0 auto;
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 6px 12px;
   border: 2px solid var(--line);
   background: var(--deep);
   color: var(--cream-dim);
-  font: 700 0.95rem var(--font-display);
+  font: 700 0.92rem var(--font-display);
   cursor: pointer;
 }
 
 .tab.is-active {
   border-color: var(--red);
+  background: var(--panel);
   color: var(--cream);
 }
 
@@ -79,71 +80,128 @@
   outline-offset: 2px;
 }
 
-.board {
-  display: grid;
-  gap: 6px;
+/* The rankings. (Not ".board": that's the game board's class.) */
+.ranks-wrap {
   width: min(94vw, 460px);
   margin: 4px 0;
+}
+
+.ranks__head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  padding: 0 12px;
+  color: var(--cream-dim);
+  font: 600 0.7rem var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ranks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.board__row {
+.rank-row {
   display: grid;
-  grid-template-columns: 2.2em 32px 1fr auto;
+  grid-template-columns: 2.2rem 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px 8px 8px;
+  padding: 10px 12px 10px 6px;
   border: 1px solid var(--line);
   background: var(--panel);
   text-align: left;
+  animation: rise-in 240ms ease-out backwards;
 }
 
-.board__row.is-me {
-  border: 2px solid var(--red);
+.rank-row .tile-icon {
+  width: 34px;
+  height: 34px;
 }
 
-.board__row .tile-icon {
-  width: 32px;
-  height: 32px;
-}
-
-.board__rank {
+.rank-row__place {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
   color: var(--cream-dim);
-  font: 800 1.1rem var(--font-display);
+  font: 800 1.05rem/1 var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
-  text-align: right;
 }
 
-.board__row:nth-child(-n + 3) .board__rank {
-  color: var(--coin);
+/* The podium: gold, silver and bronze medals. */
+.rank-row--top .rank-row__place {
+  border-radius: 50%;
+  color: var(--deep);
+}
+.rank-row--1 .rank-row__place {
+  background: var(--coin);
+  box-shadow: 0 0 12px rgb(232 137 47 / 0.6);
+}
+.rank-row--2 .rank-row__place {
+  background: #c9c3b6;
+}
+.rank-row--3 .rank-row__place {
+  background: #a9693a;
+}
+.rank-row--1 {
+  border-color: var(--coin);
 }
 
-.board__name {
+.rank-row.is-me {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+
+.rank-row__name {
   min-width: 0;
   overflow: hidden;
-  font: 700 1.05rem var(--font-display);
+  font: 700 1.08rem/1.15 var(--font-display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.board__cls {
+.rank-row__you {
+  margin-left: 6px;
+  padding: 1px 5px;
+  background: var(--red);
+  color: var(--deep);
+  font: 700 0.62rem/1.3 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.rank-row__cls {
   display: block;
   color: var(--cream-dim);
-  font: 400 0.75rem var(--font-body);
+  font: 400 0.72rem var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.board__floor {
-  font-weight: 600;
+.rank-row__depth {
+  font: 700 1.05rem/1.1 var(--font-display);
   font-variant-numeric: lining-nums;
   text-align: right;
+  white-space: nowrap;
 }
 
-.board__moves {
+.rank-row__depth.is-cleared {
+  color: var(--coin);
+}
+
+.rank-row__moves {
   display: block;
   color: var(--cream-dim);
-  font-size: 0.75rem;
-  font-weight: 400;
+  font: 400 0.72rem var(--font-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-row {
+    animation: none;
+  }
 }

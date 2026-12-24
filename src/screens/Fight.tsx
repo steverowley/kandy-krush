@@ -2,9 +2,15 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { isAdjacent, swapTiles, type Cell } from "../game/engine";
 import {
   ABILITIES,
+  OVERDRIVE_FULL,
+  RELICS,
   SKILLS,
   activeSkills,
   attackDamage,
+  fightOffers,
+  levelProgress,
+  levelUp,
+  unspent,
   fireSkill,
   isReady,
   newFight,
@@ -17,9 +23,11 @@ import {
 } from "../game/fight";
 import { MonsterIcon } from "../art/MonsterIcon";
 import { isMuted, setMuted, sound } from "../audio/sound";
-import { Board } from "../game/view/Board";
+import { Board, type BoardFx } from "../game/view/Board";
+import { RelicIcon } from "../art/RelicIcon";
 import { TileIcon } from "../game/view/TileIcon";
 import { useCascadePlayer } from "../game/view/useCascadePlayer";
+import "./Descent.css";
 import "./Fight.css";
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
@@ -64,6 +72,15 @@ type Pop = {
   text: string;
   tone: "hurt" | "heal" | "guard";
   on: "foe" | "hero";
+};
+
+/** What the fight log says when each relic goes off. */
+const RELIC_LINE: Record<string, string> = {
+  storm: "Lightning!",
+  ember: "Flames!",
+  mirror: "The mirror sets off a bomb!",
+  fang: "Gilded!",
+  bell: "The Grave Bell tolls: every sword strikes!",
 };
 
 /** "The Cave Bat", but bosses' names already start with "The". */
@@ -150,6 +167,11 @@ export function Fight({
   const [resolving, setResolving] = useState(false);
   // A skill waiting for the player to tap its target tile.
   const [aiming, setAiming] = useState<SkillId | null>(null);
+  // Relic effects on the board, the chain counter and screen shake.
+  const [effects, setEffects] = useState<BoardFx[]>([]);
+  const [chain, setChain] = useState(0);
+  const [shake, setShake] = useState<0 | 1 | 2>(0);
+  const fxId = useRef(0);
   const [muted, setMutedState] = useState(isMuted);
   // Bumped when a new fight starts, so a stale turn stops mid-way.
   const turn = useRef(0);
@@ -214,6 +236,19 @@ export function Fight({
           }
           if (fx.heal) pop(`+${fx.heal}`, "heal", "hero");
           if (fx.armour) pop(`+${fx.armour}`, "guard", "hero");
+          if (step.proc && step.procCells) {
+            const id = ++fxId.current;
+            setEffects((e) => [
+              ...e.slice(-5),
+              { id, kind: step.proc!, cells: step.procCells! },
+            ]);
+            setLine(
+              `${RELIC_LINE[step.proc] ?? "A relic flares!"} ${describe(fx)}`,
+            );
+          }
+          if (step.depth >= 3) setChain(step.depth);
+          const big = step.depth >= 6 || step.bombBlasts >= 2 || step.proc;
+          if (big || step.depth >= 4) setShake(big ? 2 : 1);
           sound.wave(
             step.depth,
             step.matches.map((m) => m.suit),
@@ -224,7 +259,15 @@ export function Fight({
       if (!done || turn.current !== token) return;
 
       const { total, attack, poison, events, warded } = result;
+      setEffects([]);
+      setShake(0);
+      setTimeout(() => turn.current === token && setChain(0), 900);
       if (poison) pop(`−${poison}`, "hurt", "foe");
+      if (result.echo) pop(`echo −${result.echo}`, "hurt", "foe");
+      if (result.surged) {
+        sound.levelUp();
+        pop("OVERDRIVE", "guard", "hero");
+      }
       if (warded) pop(`ward −${warded}`, "guard", "foe");
       if (next.status === "won" && !attack) {
         setView(viewOf(next));
@@ -379,13 +422,36 @@ export function Fight({
     sound.deal();
   };
 
+  // A level earned mid-fight pauses it for a pick of three.
+  const levelling =
+    !resolving && fight.status === "fighting" && unspent(hero) > 0;
+  const shownLevel = hero.level ?? level;
+  const spend = (id: SkillId | null) => {
+    const next = levelUp(fight, id);
+    if (next === fight) return;
+    setFight(next);
+    setView(viewOf(next));
+    sound.levelUp();
+    if (id) setLine(`${SKILLS[id].name} learned.`);
+  };
+
   const countdown =
     monster.countdown === 1
       ? "Attacks next move"
       : `Attacks in ${monster.countdown} moves`;
 
   return (
-    <main class={`fight${aiming ? " is-aiming" : ""}`}>
+    <main
+      class={[
+        "fight",
+        aiming && "is-aiming",
+        (hero.frenzy ?? 0) > 0 && "is-frenzy",
+        shake === 1 && "is-shaking",
+        shake === 2 && "is-quaking",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <section
         class={`foe${hit === "monster" ? " is-hit" : ""}`}
         aria-label="Monster"
@@ -438,14 +504,26 @@ export function Fight({
         {line}
       </p>
 
-      <Board
-        board={player.shown}
-        selected={selected}
-        clearing={player.clearing}
-        busy={resolving || over}
-        onSelect={select}
-        onSwap={(a, b) => void swap(a, b)}
-      />
+      <div class="board-wrap">
+        {chain >= 3 && (
+          <p
+            key={chain}
+            class={`chain${chain >= 8 ? " chain--huge" : ""}`}
+            aria-hidden="true"
+          >
+            ×{chain} <span>chain</span>
+          </p>
+        )}
+        <Board
+          effects={effects}
+          board={player.shown}
+          selected={selected}
+          clearing={player.clearing}
+          busy={resolving || over}
+          onSelect={select}
+          onSwap={(a, b) => void swap(a, b)}
+        />
+      </div>
 
       {activeSkills(hero).length > 0 && (
         <section class="skills" aria-label="Skills">
@@ -485,7 +563,9 @@ export function Fight({
         class={`hero${level !== undefined ? " hero--levelled" : ""}${hit === "hero" ? " is-hit" : ""}`}
         aria-label="You"
       >
-        {level !== undefined && <span class="hero__level">Lv {level}</span>}
+        {shownLevel !== undefined && (
+          <span class="hero__level">Lv {shownLevel}</span>
+        )}
         <Meter
           label="Your health"
           value={view.heroHp}
@@ -502,6 +582,54 @@ export function Fight({
           <span data-testid="gold">{view.gold}</span>
           <span class="visually-hidden"> gold</span>
         </span>
+        {hero.xp !== undefined && (
+          <div
+            class="hero__xp"
+            role="meter"
+            aria-label="Experience"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(levelProgress(hero.xp) * 100)}
+          >
+            <div
+              class="hero__xp-fill"
+              style={{ width: `${levelProgress(hero.xp) * 100}%` }}
+            />
+          </div>
+        )}
+        <div
+          class={`hero__od${(hero.frenzy ?? 0) > 0 ? " is-frenzy" : ""}`}
+          role="meter"
+          aria-label="Overdrive"
+          aria-valuemin={0}
+          aria-valuemax={OVERDRIVE_FULL}
+          aria-valuenow={
+            (hero.frenzy ?? 0) > 0 ? OVERDRIVE_FULL : (hero.overdrive ?? 0)
+          }
+          title="Overdrive: big chains fill it; when full, 3 moves of frenzy"
+        >
+          <div
+            class="hero__od-fill"
+            style={{
+              width: `${(hero.frenzy ?? 0) > 0 ? ((hero.frenzy ?? 0) / 3) * 100 : ((hero.overdrive ?? 0) / OVERDRIVE_FULL) * 100}%`,
+            }}
+          />
+          <span class="hero__od-text">
+            {(hero.frenzy ?? 0) > 0
+              ? `Overdrive · ${hero.frenzy}`
+              : "Overdrive"}
+          </span>
+        </div>
+        {(hero.relics?.length ?? 0) > 0 && (
+          <ul class="hero__relics" aria-label="Relics">
+            {hero.relics!.map((id) => (
+              <li key={id} title={`${RELICS[id].name}: ${RELICS[id].text}`}>
+                <RelicIcon id={id} />
+                <span class="visually-hidden">{RELICS[id].name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <div class="pops pops--hero" aria-hidden="true">
           {pops
             .filter((p) => p.on === "hero")
@@ -529,6 +657,55 @@ export function Fight({
           {muted ? "Sound off" : "Sound on"}
         </button>
       </div>
+
+      {levelling && (
+        <div class="fight__over">
+          <div
+            class="verdict levelup"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="levelup-title"
+          >
+            <h2 id="levelup-title" class="verdict__title">
+              Level {(hero.level ?? 1) + 1}
+            </h2>
+            <p class="verdict__text">Max health +4. Choose one:</p>
+            <ul class="loot" role="list">
+              {fightOffers(fight).map(({ id, rank }) => {
+                const skill = SKILLS[id];
+                return (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      class="loot__card"
+                      onClick={() => spend(id)}
+                    >
+                      <TileIcon suit={skill.suit} />
+                      <span class="loot__name">
+                        {skill.name} {["", "I", "II", "III"][rank]}
+                        <span class="loot__tag">
+                          {rank === 1 ? "New" : "Upgrade"}
+                          {skill.kind === "passive" && " · Passive"}
+                        </span>
+                      </span>
+                      <span class="loot__text">{skill.ranks[rank - 1]}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {fightOffers(fight).length === 0 && (
+              <button
+                type="button"
+                class="btn btn--primary"
+                onClick={() => spend(null)}
+              >
+                Every skill is mastered: take the health
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {over && (
         <div class="fight__over">

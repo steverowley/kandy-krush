@@ -1,6 +1,6 @@
 import { plantBomb, type Cell, type Suit } from "../engine";
 import { CLASSES, type ClassId } from "./classes";
-import { hurt, type FightState, type Hero } from "./fight";
+import { hurt, shareBase, type FightState, type Hero } from "./fight";
 
 /**
  * Skills, learned and upgraded on level-ups (ranks I–III).
@@ -333,11 +333,11 @@ export function fireSkill(
 
   switch (id) {
     case "fireball":
-      damage = Math.round(monster.maxHp * FIREBALL[i]);
+      damage = Math.round(shareBase(monster) * FIREBALL[i]);
       break;
     case "bash":
       damage =
-        hero.armour * BASH[i] + Math.round(monster.maxHp * BASH_SHARE[i]);
+        hero.armour * BASH[i] + Math.round(shareBase(monster) * BASH_SHARE[i]);
       // The armour goes into the blow: Bash cashes in your defence.
       hero = { ...hero, armour: 0 };
       break;
@@ -358,7 +358,7 @@ export function fireSkill(
       if (!next) return { ok: false, reason: "needs-target" };
       game = next;
       planted = target;
-      damage = Math.round(monster.maxHp * FIREBOMB[i]);
+      damage = Math.round(shareBase(monster) * FIREBOMB[i]);
       break;
     }
     default:
