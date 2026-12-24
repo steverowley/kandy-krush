@@ -186,8 +186,15 @@ from the chalk-and-silhouette icons, which are still the tiles.
   characters. The fire changes with depth: red in the Cellars, teal in the
   Flooded Crypts, amber in the Bone Halls. It dims as you go deeper or get
   hurt, flares on long chains and blazes in Overdrive.
-- **Monsters react:** they lean in when their attack is next, flinch, lunge
-  and fall. Every boss has its own figure. Never cover a face with text.
+- **Monsters act:** 16 poses each, swapped like stop-motion. Three attacks and
+  three flinches picked at random (never the same twice running), a dazed pose
+  after heavy hits, and their own moves for Swarm, Curse, Divide, Regenerate,
+  Bone Ward and Enrage. When an attack is one move away they hold its wind-up,
+  and damage shows on the strike pose. Every boss has its own figure. Never
+  cover a face with text. Order and timing: `src/art/clips.ts`.
+- **Effects:** flat, chunky marks in ink, cream and red (slashes, teeth, claws,
+  bursts, chalk hexes). Bloom only on things that glow: eyes, fire, bombs,
+  wilds, clearing tiles. It never hides a face or a tile.
 - **Title:** the doorway's eyes are drawn in code (`Doorway.tsx`), so they
   blink like eyelids, not like a light switching off.
 - **Type:** Alegreya for titles, numbers and buttons; Fira Sans for the rest.
@@ -195,7 +202,9 @@ from the chalk-and-silhouette icons, which are still the tiles.
 - **One screen:** a fight never scrolls, down to an iPhone SE.
 
 Characters, the room and the arch were made with Higgsfield (GPT Image 2.5).
-For new ones, pass the original icons and the Rat King as style references.
+For new ones, pass the original icons and the Rat King as style references. For
+pose sheets, pass only that creature's own picture (another creature's sheet
+leaks its body in), then run `scripts/slice_sheet.py`.
 
 **Must NOT look like:** candy or pastel match-three, glossy 3D, gore or
 realistic horror, neon arcade, or a direct copy of the reference game.

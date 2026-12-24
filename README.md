@@ -62,6 +62,7 @@ src/
   screens/       one file per screen: title (Splash), hero select, Descent, Fight, Practice, Upgrades
 scripts/
   balance.ts     balance bot: plays many Descents per class (npx vite-node scripts/balance.ts 50)
+  slice_sheet.py cuts a generated pose sheet into a monster's sprite sheet and its glow
   styles.css     colour and type tokens for the chalk-and-silhouette style
 ```
 

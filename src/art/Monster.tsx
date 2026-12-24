@@ -1,47 +1,92 @@
+import { useEffect, useState } from "preact/hooks";
 import type { MonsterKind } from "../game/fight";
-import rat from "./img/rat.webp";
-import bat from "./img/bat.webp";
-import slime from "./img/slime.webp";
-import skeleton from "./img/skeleton.webp";
-import ratking from "./img/ratking.webp";
-import ooze from "./img/ooze.webp";
-import bonelord from "./img/bonelord.webp";
+import { Vfx } from "./Vfx";
+import type { Clip } from "./clips";
+import { GLOW, SHEET } from "./sheets";
+import "./Monster.css";
 
-const ART: Record<MonsterKind["id"], string> = { rat, bat, slime, skeleton };
+const sheetId = (kind: MonsterKind) =>
+  kind.boss ? (`${kind.id}-boss` as const) : kind.id;
 
-/** Each boss has a figure of its own, not a crowned copy of its kind. */
-const BOSS_ART: Record<MonsterKind["id"], string> = {
-  rat: ratking,
-  bat,
-  slime: ooze,
-  skeleton: bonelord,
-};
-
+/** The picture to fetch early for the next floor. */
 export const monsterArt = (kind: MonsterKind): string =>
-  (kind.boss ? BOSS_ART : ART)[kind.id];
+  SHEET[sheetId(kind)] ?? SHEET[kind.id]!;
 
-export type Mood = "idle" | "looming" | "striking" | "hurt" | "slain";
+export type Mood = "idle" | "looming" | "slain";
 
-/** The monster, standing in the room. Its mood drives how it moves. */
-export function Monster({ kind, mood }: { kind: MonsterKind; mood: Mood }) {
+/** A clip to play once. A new `id` starts it, cutting off the last. */
+export type Act = { id: number; clip: Clip };
+
+/** The monster, standing in the room. */
+export function Monster({
+  kind,
+  mood,
+  rest = 0,
+  act,
+}: {
+  kind: MonsterKind;
+  mood: Mood;
+  /** The pose it holds between clips. */
+  rest?: number;
+  act: Act | null;
+}) {
+  const [step, setStep] = useState(-1);
+
+  // Walk through the clip's frames, then back to resting.
+  useEffect(() => {
+    if (!act) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const show = (i: number) => {
+      const frame = act.clip.frames[i];
+      setStep(frame ? i : -1);
+      if (frame) timer = setTimeout(() => show(i + 1), frame[1]);
+    };
+    show(0);
+    return () => clearTimeout(timer);
+  }, [act]);
+
+  const pose = act?.clip.frames[step]?.[0] ?? rest;
+  const key = step >= 0 && act ? `${act.id}:${step}` : `rest:${rest}`;
+  const at = {
+    backgroundPosition: `${((pose % 4) * 100) / 3}% ${(Math.floor(pose / 4) * 100) / 3}%`,
+  };
+  const id = sheetId(kind);
+
   return (
     <div
       class={[
         "monster",
         `monster--${kind.id}`,
         `is-${mood}`,
+        step >= 0 && "is-acting",
         kind.boss && "monster--boss",
         kind.elite && "monster--elite",
       ]
         .filter(Boolean)
         .join(" ")}
+      role="img"
+      aria-label={kind.name}
     >
-      <img
-        class="monster__art"
-        src={monsterArt(kind)}
-        alt={kind.name}
-        draggable={false}
-      />
+      <div class="monster__stage">
+        <div class="monster__aura" />
+        {/* Re-keyed on each pose, so each one lands with a little squash. */}
+        <div key={key} class="monster__pose" data-pose={pose}>
+          <div
+            class="monster__art"
+            style={{ backgroundImage: `url(${monsterArt(kind)})`, ...at }}
+          />
+          <div
+            class="monster__bloom"
+            style={{
+              backgroundImage: `url(${GLOW[id] ?? GLOW[kind.id]!})`,
+              ...at,
+            }}
+          />
+        </div>
+        {act?.clip.vfx && step >= 0 && (
+          <Vfx key={act.id} kind={act.clip.vfx} clip={act.clip} />
+        )}
+      </div>
     </div>
   );
 }

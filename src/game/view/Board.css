@@ -58,6 +58,28 @@
   animation: pulse 0.8s ease-in-out infinite alternate;
 }
 
+/* Special tiles smoulder, so they're found at a glance. */
+.tile--bomb::before,
+.tile--wild::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgb(232 137 47 / 0.75), transparent 72%);
+  animation: smoulder 1.1s ease-in-out infinite alternate;
+}
+.tile--wild::before {
+  background: radial-gradient(circle, rgb(138 92 214 / 0.9), transparent 72%);
+}
+.tile .tile-icon {
+  position: relative;
+}
+
+@keyframes smoulder {
+  to {
+    opacity: 0.45;
+  }
+}
+
 .tile--selected {
   z-index: 2;
   transform: scale(1.1);
@@ -92,6 +114,8 @@
   .tile {
     transition: none;
   }
+  .tile--bomb::before,
+  .tile--wild::before,
   .tile--bomb .tile-icon__fuse {
     animation: none;
   }

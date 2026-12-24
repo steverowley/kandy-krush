@@ -21,7 +21,18 @@ import {
   type MonsterKind,
   type SkillId,
 } from "../game/fight";
-import { Monster, type Mood } from "../art/Monster";
+import { Monster, type Act, type Mood } from "../art/Monster";
+import {
+  ATTACKS,
+  FLINCH_COUNT,
+  abilityClip,
+  another,
+  attackClip,
+  flinchClip,
+  lengthOf,
+  windupPose,
+  type Clip,
+} from "../art/clips";
 import { darkness, depthFor } from "../art/depths";
 import { Scene } from "../components/Scene";
 import { isMuted, setMuted, sound } from "../audio/sound";
@@ -115,11 +126,14 @@ function Meter({
   value,
   max,
   tone,
+  ward = 0,
 }: {
   label: string;
   value: number;
   max: number;
   tone: "monster" | "hero";
+  /** Damage a Bone Ward will still soak. */
+  ward?: number;
 }) {
   return (
     <div
@@ -133,6 +147,12 @@ function Meter({
       <div class="meter__fill" style={{ width: `${(value / max) * 100}%` }} />
       <span class="meter__text">
         {value.toLocaleString("en-GB")} / {max.toLocaleString("en-GB")}
+        {ward > 0 && (
+          <span class="meter__ward">
+            {" "}
+            · Ward {ward.toLocaleString("en-GB")}
+          </span>
+        )}
       </span>
     </div>
   );
@@ -163,9 +183,13 @@ export function Fight({
       : opening(fight.monster),
   );
   const [pops, setPops] = useState<Pop[]>([]);
-  const [hit, setHit] = useState<"monster" | "hero" | null>(null);
-  // The monster throwing itself at you, for the length of its attack.
-  const [striking, setStriking] = useState(false);
+  const [hit, setHit] = useState<"hero" | null>(null);
+  // What the monster is acting out right now.
+  const [act, setAct] = useState<Act | null>(null);
+  const actId = useRef(0);
+  const lastFlinch = useRef(-1);
+  // Its next attack, picked ahead so its wind-up can warn you.
+  const [nextAttack, setNextAttack] = useState(() => another(ATTACKS, -1));
   const [over, setOver] = useState(() => fight.status !== "fighting");
   // True from a valid swap until its cascade and the monster's reply finish.
   const [resolving, setResolving] = useState(false);
@@ -195,8 +219,17 @@ export function Fight({
     setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 900);
   };
 
-  const flash = (who: "monster" | "hero") => {
-    setHit(who);
+  const perform = (clip: Clip) => {
+    if (stepMs > 0) setAct({ id: ++actId.current, clip });
+  };
+
+  const flinch = (damage: number) => {
+    lastFlinch.current = another(FLINCH_COUNT, lastFlinch.current);
+    perform(flinchClip(lastFlinch.current, damage > monster.maxHp * 0.12));
+  };
+
+  const flash = () => {
+    setHit("hero");
     setTimeout(() => setHit(null), 320);
   };
 
@@ -236,7 +269,7 @@ export function Fight({
           setLine(`Wave ${step.depth}: ${describe(fx)}`);
           if (fx.damage) {
             pop(`−${fx.damage}`, "hurt", "foe");
-            flash("monster");
+            flinch(fx.damage);
           }
           if (fx.heal) pop(`+${fx.heal}`, "heal", "hero");
           if (fx.armour) pop(`+${fx.armour}`, "guard", "hero");
@@ -288,32 +321,56 @@ export function Fight({
               : describe(total)) + (poison ? ` · poison ${poison}` : ""),
       );
       if (events.length > 0) {
-        flash("monster");
-        sound.monsterAttack();
-        if (stepMs > 0 && attack) await wait(stepMs * 3);
-        if (turn.current !== token) return;
-      }
+        const used = next.monster.used ?? [];
+        const fresh = used.filter((id) => !monster.used?.includes(id));
+        for (const id of ["divide", "ward"] as const) {
+          if (!fresh.includes(id)) continue;
+          const clip = abilityClip(monster, id);
+          perform(clip);
+          sound.monsterAttack();
+          if (stepMs > 0) await wait(lengthOf(clip) + 120);
+          if (turn.current !== token) return;
+        }
+      } else if (
+        !attack &&
+        monster.abilities?.includes("regen") &&
+        next.monster.hp < monster.maxHp
+      )
+        perform(abilityClip(monster, "regen"));
 
       if (attack) {
-        if (stepMs > 0) await wait(stepMs * 1.5);
+        const clip = attackClip(monster, nextAttack, {
+          bites: attack.bites,
+          drained: attack.drained,
+          enraged:
+            monster.abilities?.includes("enrage") &&
+            attack.damage > monster.damage,
+        });
+        if (stepMs > 0) await wait(stepMs * 1.2);
         if (turn.current !== token) return;
+        perform(clip);
+        // The blow lands on the strike pose, not before.
+        if (stepMs > 0) await wait(clip.impact);
+        if (turn.current !== token) return;
+        setNextAttack(another(ATTACKS, nextAttack));
         const hurt = attack.damage - attack.blocked;
         setView(viewOf(next));
-        setStriking(true);
-        setTimeout(() => setStriking(false), 420);
         if (attack.blocked) sound.block();
         if (hurt) {
           sound.monsterAttack();
-          flash("hero");
+          flash();
           pop(`−${hurt}`, "hurt", "hero");
         }
         if (attack.riposte) {
           pop(`−${attack.riposte}`, "hurt", "foe");
-          flash("monster");
+          setTimeout(
+            () => turn.current === token && flinch(attack.riposte),
+            stepMs > 0 ? lengthOf(clip) - clip.impact : 0,
+          );
         }
         if (attack.mended) pop(`+${attack.mended}`, "heal", "hero");
         setLine(
-          `${the(monster)} ${attack.bites ? "bites twice" : "strikes"} for ${attack.damage}` +
+          `${the(monster)} ${attack.bites ? "bites twice" : "strikes"} for ${attack.damage.toLocaleString("en-GB")}` +
             (attack.blocked === attack.damage
               ? ", but your armour blocks it all."
               : attack.blocked
@@ -376,7 +433,7 @@ export function Fight({
     sound.skill(skill.suit);
     if (result.damage) {
       pop(`−${result.damage}`, "hurt", "foe");
-      flash("monster");
+      flinch(result.damage);
     }
     if (result.heal) pop(`+${result.heal}`, "heal", "hero");
     setLine(
@@ -422,6 +479,7 @@ export function Fight({
     setView(viewOf(next));
     setSelected(null);
     setPops([]);
+    setAct(null);
     setOver(false);
     setResolving(false);
     setLine(opening(next.monster));
@@ -451,13 +509,9 @@ export function Fight({
   const mood: Mood =
     over && fight.status === "won"
       ? "slain"
-      : striking
-        ? "striking"
-        : hit === "monster"
-          ? "hurt"
-          : monster.countdown === 1
-            ? "looming"
-            : "idle";
+      : monster.countdown === 1
+        ? "looming"
+        : "idle";
 
   return (
     <main
@@ -465,6 +519,7 @@ export function Fight({
         "fight",
         aiming && "is-aiming",
         frenzy > 0 && "is-frenzy",
+        hit === "hero" && "is-struck",
         shake === 1 && "is-shaking",
         shake === 2 && "is-quaking",
       ]
@@ -479,7 +534,12 @@ export function Fight({
       />
 
       <section class="foe" aria-label="Monster">
-        <Monster kind={monster} mood={mood} />
+        <Monster
+          kind={monster}
+          mood={mood}
+          act={act}
+          rest={mood === "looming" ? windupPose(monster, nextAttack) : 0}
+        />
 
         <header class="foe__head">
           <div class="foe__title">
@@ -554,15 +614,13 @@ export function Fight({
             <strong>{attackDamage(monster).toLocaleString("en-GB")}</strong>{" "}
             damage
             {monster.abilities?.includes("swarm") && " in two bites"}
-            {(monster.ward ?? 0) > 0 && (
-              <span class="foe__ward"> · Ward {monster.ward}</span>
-            )}
           </p>
           <Meter
             label={`${monster.name} health`}
             value={view.monsterHp}
             max={monster.maxHp}
             tone="monster"
+            ward={monster.ward}
           />
         </div>
         <div class="pops pops--foe" aria-hidden="true">
